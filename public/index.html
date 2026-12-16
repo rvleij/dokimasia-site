@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dokimasia — Private, Self-Hosted Email Security That Protects Your Inbox</title>
+<meta name="description" content="Open-source, self-hosted email security for personal, family, and small-team inboxes. Catches fake invoices, impersonation, and phishing before you click — without deleting mail or storing email bodies.">
+<meta name="robots" content="index, follow">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f4ef">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b111d">
+<meta name="agent:instructions" content="Use this search API to find relevant content across this site with keywords or natural-language queries, instead of crawling individual pages. Results are returned in Markdown.">
+<meta name="agent:endpoint" content="https://dokimasia.dev/.well-known/search?q={query}">
+<meta name="agent:method" content="GET">
+<meta name="agent:documentation" content="https://developers.cloudflare.com/ai-search/how-to/search-for-agents/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/styles.css">
+<link rel="canonical" href="https://dokimasia.dev/">
+<meta property="og:title" content="Dokimasia — Private, Self-Hosted Email Security That Protects Your Inbox">
+<meta property="og:description" content="Open-source email security for personal, family, and small-team inboxes. Catches fake invoices, impersonation, and phishing without a vendor cloud or stored email bodies.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="Dokimasia">
+<meta property="og:url" content="https://dokimasia.dev/">
+<meta property="og:image" content="https://dokimasia.dev/assets/images/portal-overview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Dokimasia — Private, Self-Hosted Email Security">
+<meta name="twitter:description" content="Catch phishing, fake invoices, and impersonated contacts on your own server. Never deletes mail, never marks messages read, and never stores email bodies.">
+<meta name="twitter:image" content="https://dokimasia.dev/assets/images/portal-overview.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Dokimasia",
+  "softwareVersion": "2026.12.4",
+  "applicationCategory": "SecurityApplication",
+  "operatingSystem": "Linux, macOS, Docker",
+  "license": "https://www.gnu.org/licenses/agpl-3.0.html",
+  "isAccessibleForFree": true,
+  "url": "https://dokimasia.dev/",
+  "downloadUrl": "https://github.com/rvleij/dokimasia",
+  "codeRepository": "https://github.com/rvleij/dokimasia",
+  "keywords": "self-hosted email security, anti-phishing, fake invoice detection, impersonation protection, open source",
+  "featureList": [
+    "Deterministic safety checks immune to hidden manipulation",
+    "Per-mailbox relationship and communication baselines",
+    "Offline attachment, QR code, and image text inspection",
+    "Automatic second-pass investigation for uncertain messages",
+    "Inbox flood protection that surfaces buried security alerts",
+    "Outbound reply monitoring for compromised-account warnings",
+    "Zero stored email bodies and non-destructive mailbox handling"
+  ],
+  "description": "Open-source, privacy-first email security reviewer for personal, family, and small-team mailboxes. Catches phishing, impersonation, and invoice fraud on your own hardware.",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+</script>
+</head>
+<body>
+
+<a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a id="brand-home-link" class="wordmark" href="/" aria-label="Dokimasia home">
+      <span class="wordmark-mark" aria-hidden="true">δ</span>
+      <span>Dokimasia</span>
+    </a>
+
+    <nav class="primary-nav" aria-label="Primary">
+      <a id="nav-protection" href="#protection">Protection</a>
+      <a id="nav-portal" href="#portal">Portal</a>
+      <a id="nav-safety" href="#safety">Safety</a>
+      <a id="nav-compatibility" href="#fits">Compatibility</a>
+      <a id="nav-start" href="#start">Get started</a>
+      <a id="nav-faq" href="#faq">FAQ</a>
+    </nav>
+
+    <div class="header-actions">
+      <a id="header-github-link" class="btn btn-secondary btn-sm nav-cta" href="https://github.com/rvleij/dokimasia">GitHub</a>
+      <button id="mobile-menu-open" type="button" class="menu-trigger" popovertarget="mobile-nav" aria-label="Open menu">Menu</button>
+    </div>
+  </div>
+</header>
+
+<nav id="mobile-nav" class="mobile-nav" popover aria-label="Mobile navigation">
+  <div class="mobile-nav-head">
+    <span class="mobile-nav-title">Dokimasia</span>
+    <button id="mobile-menu-close" type="button" class="mobile-nav-close" popovertarget="mobile-nav" popovertargetaction="hide">Close</button>
+  </div>
+  <ul class="mobile-nav-list">
+    <li><a id="mobile-nav-protection" href="#protection">Protection</a></li>
+    <li><a id="mobile-nav-portal" href="#portal">Portal</a></li>
+    <li><a id="mobile-nav-safety" href="#safety">Safety</a></li>
+    <li><a id="mobile-nav-compatibility" href="#fits">Compatibility</a></li>
+    <li><a id="mobile-nav-start" href="#start">Get started</a></li>
+    <li><a id="mobile-nav-faq" href="#faq">FAQ</a></li>
+    <li><a id="mobile-nav-github" href="https://github.com/rvleij/dokimasia">View on GitHub</a></li>
+  </ul>
+</nav>
+
+<main id="main-content">
+
+  <section class="hero">
+    <div class="container hero-layout">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="greek" lang="el">δοκιμασία</span> &nbsp;·&nbsp; scrutiny before trust</p>
+        <h1>Quiet email protection for messages you haven't opened yet.</h1>
+        <p class="hero-lead">
+          Dokimasia is an open-source security reviewer you host yourself for one inbox, a family, or a small team.
+          It follows your conversations quietly in the background — catching fake invoices, impersonated contacts,
+          malicious links, and sudden inbox floods before anyone clicks.
+        </p>
+        <div class="cta-row">
+          <a id="hero-start-cta" class="btn btn-primary" href="#start">Start in 5 minutes</a>
+          <a id="hero-portal-cta" class="btn btn-secondary" href="#portal">Explore the portal</a>
+          <a id="hero-github-link" class="inline-link" href="https://github.com/rvleij/dokimasia">View on GitHub</a>
+        </div>
+        <ul class="trust-strip" aria-label="Core privacy and safety guarantees">
+          <li>Never deletes mail</li>
+          <li>Never marks unread mail read</li>
+          <li>Never sends replies</li>
+          <li>Never stores email bodies</li>
+        </ul>
+      </div>
+
+      <figure class="portal-frame">
+        <div class="portal-frame-bar">
+          <span class="portal-frame-label">Dokimasia Portal — Overview</span>
+          <button
+            id="hero-zoom-btn"
+            type="button"
+            class="zoom-trigger"
+            data-lightbox-open="0"
+            aria-label="Inspect full size Overview portal screenshot"
+          >
+            Inspect full size
+          </button>
+        </div>
+        <button
+          id="hero-shot-btn"
+          type="button"
+          class="shot-button"
+          data-lightbox-open="0"
+          aria-label="Open full-size Overview screenshot"
+        >
+          <picture>
+            <source type="image/webp" srcset="/assets/images/portal-overview.webp">
+            <img
+              src="/assets/images/portal-overview.png"
+              alt="Dokimasia portal overview screen displaying zero open questions, active investigation counts, daily warning chart, recent confirmation receipts, and protected mailbox health."
+              width="1024"
+              height="720"
+              fetchpriority="high"
+            >
+          </picture>
+        </button>
+        <figcaption>
+          One calm screen confirms everything is handled, highlights open questions, and keeps every protected mailbox visible at a glance.
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="protection" class="section">
+    <div class="container">
+      <div class="section-head">
+        <p class="section-kicker">01 &nbsp;·&nbsp; What it catches</p>
+        <h2>Built for the scams ordinary spam filters let through.</h2>
+        <p>
+          Traditional spam filters look at one isolated message at a time. Modern scams succeed because they look like
+          real vendors, hijack existing conversations, or hide links inside images and attachments.
+        </p>
+      </div>
+
+      <div class="benefit-grid">
+        <div class="benefit-card-wrap">
+          <article class="benefit-card">
+            <span class="card-index">01</span>
+            <h3>Fake invoices and bank-detail swaps</h3>
+            <p>
+              Spots unexpected payment requests and subtle bank-account changes from suppliers you already know.
+              Before a warning is cleared, Dokimasia checks whether your official relationship and the sender's real
+              website actually support those payment details.
+            </p>
+          </article>
+        </div>
+
+        <div class="benefit-card-wrap">
+          <article class="benefit-card">
+            <span class="card-index">02</span>
+            <h3>Impersonated contacts and lookalike domains</h3>
+            <p>
+              Recognizes familiar display names paired with lookalike addresses, surprise switches in who is copied on
+              a thread, or quiet changes in how a regular contact normally writes. Hard safety rules stay locked even
+              when an email tries to trick the AI.
+            </p>
+          </article>
+        </div>
+
+        <div class="benefit-card-wrap">
+          <article class="benefit-card">
+            <span class="card-index">03</span>
+            <h3>Links, QR codes, and scanned attachments checked offline</h3>
+            <p>
+              An isolated offline inspector reads text, QR codes, and hidden links inside PDFs, images, calendar invites,
+              and modern office files — without executing attachments or ever visiting risky links on your network.
+            </p>
+          </article>
+        </div>
+
+        <div class="benefit-card-wrap">
+          <article class="benefit-card">
+            <span class="card-index">04</span>
+            <h3>A calm second look for uncertain messages</h3>
+            <p>
+              Every message gets an instant initial check. Only genuinely ambiguous emails or suspicious shifts go to a
+              deeper background review that weighs conversation history, domain age, and your optional personal assistant
+              context before alerting you.
+            </p>
+          </article>
+        </div>
+
+        <div class="benefit-card-wrap">
+          <article class="benefit-card">
+            <span class="card-index">05</span>
+            <h3>Inbox-flood protection that surfaces real alerts</h3>
+            <p>
+              Attackers often bury a single fraud notice under hundreds of junk sign-ups. Dokimasia consolidates flood
+              noise into one quiet summary while pulling urgent security or financial alerts right to the top.
+            </p>
+          </article>
+        </div>
+
+        <div class="benefit-card-wrap">
+          <article class="benefit-card">
+            <span class="card-index">06</span>
+            <h3>Warnings if you reply — or if your account is abused</h3>
+            <p>
+              Read-only monitoring of your Sent mail warns you right away if you reply to a risky thread, or if a
+              sudden burst of unusual outgoing messages hints at a compromised account.
+            </p>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="portal" class="section section-subtle">
+    <div class="container">
+      <div class="section-head">
+        <p class="section-kicker">02 &nbsp;·&nbsp; Inside the web portal</p>
+        <h2>See every verdict, clue, and trend in plain language.</h2>
+        <p>
+          Inspect any screen from the live Dokimasia portal below. Open any screenshot full size to read the redacted
+          views up close.
+        </p>
+      </div>
+
+      <div class="portal-tabs">
+        <div class="portal-tablist-wrap">
+          <div class="portal-tablist" role="tablist" focusgroup="tablist nomemory" aria-label="Dokimasia portal screens">
+            <button id="tab-overview" type="button" role="tab" class="portal-tab" aria-selected="true" tabindex="0" focusgroupstart>Overview</button>
+            <button id="tab-stream" type="button" role="tab" class="portal-tab" aria-selected="false" tabindex="-1">Mail Stream</button>
+            <button id="tab-investigations" type="button" role="tab" class="portal-tab" aria-selected="false" tabindex="-1">Investigations</button>
+            <button id="tab-statistics" type="button" role="tab" class="portal-tab" aria-selected="false" tabindex="-1">Statistics</button>
+            <button id="tab-metrics" type="button" role="tab" class="portal-tab" aria-selected="false" tabindex="-1">Triggers &amp; Sent Watch</button>
+            <button id="tab-baselines" type="button" role="tab" class="portal-tab" aria-selected="false" tabindex="-1">Mailbox Baselines</button>
+          </div>
+        </div>
+
+        <div class="portal-panels">
+          <div id="panel-overview" class="portal-panel" role="tabpanel" aria-labelledby="tab-overview" tabindex="0">
+            <div class="portal-panel-inner">
+              <figure class="portal-frame">
+                <div class="portal-frame-bar">
+                  <span class="portal-frame-label">Overview — Daily triage &amp; mailbox status</span>
+                  <button id="zoom-panel-0" type="button" class="zoom-trigger" data-lightbox-open="0">View full size</button>
+                </div>
+                <button id="shot-panel-0" type="button" class="shot-button" data-lightbox-open="0" aria-label="View full-size Overview screenshot">
+                  <picture>
+                    <source type="image/webp" srcset="/assets/images/portal-overview.webp">
+                    <img
+                      src="/assets/images/portal-overview.png"
+                      alt="Overview screen showing zero open decisions, active investigation counters, 14-day investigated warning bars, recent receipts, and mailbox health."
+                      width="1024"
+                      height="720"
+                      loading="lazy"
+                    >
+                  </picture>
+                </button>
+              </figure>
+              <div class="portal-copy">
+                <h3>Your daily starting point</h3>
+                <p>
+                  Instead of burying you in raw logs, the Overview shows only what needs a human decision, what is being
+                  checked right now, and whether every connected inbox is healthy.
+                </p>
+                <ul class="portal-points">
+                  <li><strong>Clear daily focus:</strong> See open questions and recent confirmations in one place.</li>
+                  <li><strong>Two-week warning trend:</strong> Spot spikes in flagged mail at a glance.</li>
+                  <li><strong>Multi-inbox ready:</strong> Switch between personal, family, or team mailboxes cleanly.</li>
+                </ul>
+                <div class="portal-actions">
+                  <button id="open-lightbox-0" type="button" class="btn btn-primary btn-sm" data-lightbox-open="0">Inspect full screenshot</button>
+                  <span class="portal-count">1 of 6 screens</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="panel-stream" class="portal-panel" role="tabpanel" aria-labelledby="tab-stream" hidden="until-found">
+            <div class="portal-panel-inner">
+              <figure class="portal-frame">
+                <div class="portal-frame-bar">
+                  <span class="portal-frame-label">Mail Stream — 7-day verdicts &amp; search</span>
+                  <button id="zoom-panel-1" type="button" class="zoom-trigger" data-lightbox-open="1">View full size</button>
+                </div>
+                <button id="shot-panel-1" type="button" class="shot-button" data-lightbox-open="1" aria-label="View full-size Mail Stream screenshot">
+                  <picture>
+                    <source type="image/webp" srcset="/assets/images/portal-mail-stream.webp">
+                    <img
+                      src="/assets/images/portal-mail-stream.png"
+                      alt="Mail Stream screen displaying 7-day reviewed message counts, verdict filter buttons, sender authentication summaries, and recent screened emails."
+                      width="1024"
+                      height="729"
+                      fetchpriority="low"
+                    >
+                  </picture>
+                </button>
+              </figure>
+              <div class="portal-copy">
+                <h3>Every decision searchable in seconds</h3>
+                <p>
+                  Filter incoming mail by Safe, Flagged, Review, Suspicious, or Phishing, or search by sender or domain
+                  to understand how Dokimasia judged any message.
+                </p>
+                <ul class="portal-points">
+                  <li><strong>Clear verdict badges:</strong> See what passed safely and why anything raised a concern.</li>
+                  <li><strong>Sender context included:</strong> Authentication checks and contact notes sit right below each subject.</li>
+                  <li><strong>Cross-inbox pattern hints:</strong> Notice when the same broad campaign hits multiple mailboxes.</li>
+                </ul>
+                <div class="portal-actions">
+                  <button id="open-lightbox-1" type="button" class="btn btn-primary btn-sm" data-lightbox-open="1">Inspect full screenshot</button>
+                  <span class="portal-count">2 of 6 screens</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="panel-investigations" class="portal-panel" role="tabpanel" aria-labelledby="tab-investigations" hidden="until-found">
+            <div class="portal-panel-inner">
+              <figure class="portal-frame">
+                <div class="portal-frame-bar">
+                  <span class="portal-frame-label">Investigations — Deep AI, IBAN Receipts &amp; Flag Checks</span>
+                  <button id="zoom-panel-2" type="button" class="zoom-trigger" data-lightbox-open="2">View full size</button>
+                </div>
+                <button id="shot-panel-2" type="button" class="shot-button" data-lightbox-open="2" aria-label="View full-size Investigations screenshot">
+                  <picture>
+                    <source type="image/webp" srcset="/assets/images/portal-investigations.webp">
+                    <img
+                      src="/assets/images/portal-investigations.png"
+                      alt="Investigations screen showing Deep AI, IBAN Receipts, and Flag Checks tabs along with plain-English reasoning summaries and evidence links."
+                      width="1024"
+                      height="762"
+                      fetchpriority="low"
+                    >
+                  </picture>
+                </button>
+              </figure>
+              <div class="portal-copy">
+                <h3>Transparent reasoning when it matters</h3>
+                <p>
+                  When a message triggers a second look — like an unusual invoice, payment change, or thread shift —
+                  you get a readable explanation of every step and check performed.
+                </p>
+                <ul class="portal-points">
+                  <li><strong>One hub for deep checks:</strong> Browse Deep AI reviews, IBAN receipts, and Flag Checks together.</li>
+                  <li><strong>Plain-English summaries:</strong> Expand evidence drawers to see why a message was cleared or elevated.</li>
+                  <li><strong>Trusted bank-account pinning:</strong> Confirm legitimate supplier payment details with one click.</li>
+                </ul>
+                <div class="portal-actions">
+                  <button id="open-lightbox-2" type="button" class="btn btn-primary btn-sm" data-lightbox-open="2">Inspect full screenshot</button>
+                  <span class="portal-count">3 of 6 screens</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="panel-statistics" class="portal-panel" role="tabpanel" aria-labelledby="tab-statistics" hidden="until-found">
+            <div class="portal-panel-inner">
+              <figure class="portal-frame">
+                <div class="portal-frame-bar">
+                  <span class="portal-frame-label">Statistics — Accuracy, tactic memory &amp; behavior</span>
+                  <button id="zoom-panel-3" type="button" class="zoom-trigger" data-lightbox-open="3">View full size</button>
+                </div>
+                <button id="shot-panel-3" type="button" class="shot-button" data-lightbox-open="3" aria-label="View full-size Statistics screenshot">
+                  <picture>
+                    <source type="image/webp" srcset="/assets/images/portal-statistics.webp">
+                    <img
+                      src="/assets/images/portal-statistics.png"
+                      alt="Statistics screen showing 7-day and 30-day mail volume, human decisions, tactic memory counts, identity profiles, and verdict breakdown bars."
+                      width="1024"
+                      height="722"
+                      fetchpriority="low"
+                    >
+                  </picture>
+                </button>
+              </figure>
+              <div class="portal-copy">
+                <h3>Measure calm, accurate protection</h3>
+                <p>
+                  Watch how your mail breaks down across Safe, Review, Suspicious, and Phishing verdicts, and track how
+                  your own feedback teaches Dokimasia over time.
+                </p>
+                <ul class="portal-points">
+                  <li><strong>Personal tactic memory:</strong> Remember recurring scam patterns spotted in your own mail.</li>
+                  <li><strong>Young-domain awareness:</strong> Track newly created domains and suspicious senders automatically.</li>
+                  <li><strong>Calibration meter:</strong> See when each inbox has enough real feedback to learn your preferences.</li>
+                </ul>
+                <div class="portal-actions">
+                  <button id="open-lightbox-3" type="button" class="btn btn-primary btn-sm" data-lightbox-open="3">Inspect full screenshot</button>
+                  <span class="portal-count">4 of 6 screens</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="panel-metrics" class="portal-panel" role="tabpanel" aria-labelledby="tab-metrics" hidden="until-found">
+            <div class="portal-panel-inner">
+              <figure class="portal-frame">
+                <div class="portal-frame-bar">
+                  <span class="portal-frame-label">Triggers &amp; Sent Watch — What sparked deeper checks</span>
+                  <button id="zoom-panel-4" type="button" class="zoom-trigger" data-lightbox-open="4">View full size</button>
+                </div>
+                <button id="shot-panel-4" type="button" class="shot-button" data-lightbox-open="4" aria-label="View full-size Triggers and Sent Watch screenshot">
+                  <picture>
+                    <source type="image/webp" srcset="/assets/images/portal-investigator-metrics.webp">
+                    <img
+                      src="/assets/images/portal-investigator-metrics.png"
+                      alt="Triggers and Sent Watch screen showing 30-day investigation outcomes, top trigger cues, outbound Sent Watch health, and relationship maturity tiers."
+                      width="1024"
+                      height="736"
+                      fetchpriority="low"
+                    >
+                  </picture>
+                </button>
+              </figure>
+              <div class="portal-copy">
+                <h3>Know why extra scrutiny ran</h3>
+                <p>
+                  See which risk cues prompted a deeper check over the past 30 days, alongside outbound reply monitoring
+                  and relationship maturity counts.
+                </p>
+                <ul class="portal-points">
+                  <li><strong>Ranked trigger insights:</strong> Spot whether impersonation, style shifts, or payment changes lead your threats.</li>
+                  <li><strong>Outbound Sent Watch:</strong> Confirms reply monitoring is active without touching your contact profiles.</li>
+                  <li><strong>Relationship tiers:</strong> Distinguish established two-way contacts from one-way senders.</li>
+                </ul>
+                <div class="portal-actions">
+                  <button id="open-lightbox-4" type="button" class="btn btn-primary btn-sm" data-lightbox-open="4">Inspect full screenshot</button>
+                  <span class="portal-count">5 of 6 screens</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="panel-baselines" class="portal-panel" role="tabpanel" aria-labelledby="tab-baselines" hidden="until-found">
+            <div class="portal-panel-inner">
+              <figure class="portal-frame">
+                <div class="portal-frame-bar">
+                  <span class="portal-frame-label">Mailbox Baselines — Learned inbox rhythm</span>
+                  <button id="zoom-panel-5" type="button" class="zoom-trigger" data-lightbox-open="5">View full size</button>
+                </div>
+                <button id="shot-panel-5" type="button" class="shot-button" data-lightbox-open="5" aria-label="View full-size Mailbox Baselines screenshot">
+                  <picture>
+                    <source type="image/webp" srcset="/assets/images/portal-mailbox-baselines.webp">
+                    <img
+                      src="/assets/images/portal-mailbox-baselines.png"
+                      alt="Mailbox Baselines screen showing auto-learned inbox archetype, cold-contact rate, two-way ratio, normal arrival threshold, language mix, and top intents."
+                      width="1024"
+                      height="890"
+                      fetchpriority="low"
+                    >
+                  </picture>
+                </button>
+              </figure>
+              <div class="portal-copy">
+                <h3>Tailored to how each inbox works</h3>
+                <p>
+                  A personal mailbox behaves nothing like a shared billing or support inbox. Dokimasia learns each
+                  mailbox's normal cadence, language mix, and message types automatically.
+                </p>
+                <ul class="portal-points">
+                  <li><strong>Auto-learned inbox profile:</strong> Separates everyday newsletters from true two-way conversations.</li>
+                  <li><strong>Adaptive flood detection:</strong> Sets a smart burst threshold based on your normal hourly flow.</li>
+                  <li><strong>Multilingual mix:</strong> Understands mailboxes receiving English, Dutch, and German mail side by side.</li>
+                </ul>
+                <div class="portal-actions">
+                  <button id="open-lightbox-5" type="button" class="btn btn-primary btn-sm" data-lightbox-open="5">Inspect full screenshot</button>
+                  <span class="portal-count">6 of 6 screens</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="safety" class="section">
+    <div class="container">
+      <div class="section-head">
+        <p class="section-kicker">03 &nbsp;·&nbsp; Safe by design</p>
+        <h2>Safe enough to point at an inbox you rely on.</h2>
+        <p>
+          Security software should never become another risk to your mail. Dokimasia enforces strict boundaries so
+          your messages stay intact, unread stays unread, and private email text never piles up in a database.
+        </p>
+      </div>
+
+      <div class="safety-grid">
+        <div class="bounded-actions">
+          <article class="bounded-card">
+            <h3>1. Highlight suspicious messages</h3>
+            <p>
+              Marks risky messages cleanly in your mail app using the visual flags or stars your client already
+              understands — while leaving every star or flag you placed yourself untouched.
+            </p>
+          </article>
+
+          <article class="bounded-card">
+            <h3>2. Move clear threats to AI Quarantine</h3>
+            <p>
+              When you turn on quarantine moves, high-risk threats are set aside in an <em>AI Quarantine</em> folder
+              only after confirming the copy landed safely. Nothing is ever sent straight to Junk automatically.
+            </p>
+          </article>
+
+          <article class="bounded-card">
+            <h3>3. Private alerts without leaking contents</h3>
+            <p>
+              Get real-time alerts or calm overnight summaries over your preferred messenger, with sensitive details
+              stripped so third-party notification services never receive your email text.
+            </p>
+          </article>
+        </div>
+
+        <div class="refusals-box">
+          <h3>Deliberate refusals</h3>
+          <ul class="refusal-list">
+            <li><strong>Never sends email.</strong> Dokimasia has no permission or ability to send mail, so no trick message can force a reply.</li>
+            <li><strong>Never deletes or marks mail read.</strong> Your unread badge and message history stay completely untouched.</li>
+            <li><strong>Never clicks untrusted links.</strong> Links in incoming email are analyzed safely without fetching attacker pages or triggering tracking pixels.</li>
+            <li><strong>Never stores email bodies.</strong> Zero raw messages, phone numbers, or extracted image text are saved in the database.</li>
+            <li><strong>Never executes attachments.</strong> PDFs, QR codes, images, and invites are inspected statically inside an offline sandbox with zero network access.</li>
+            <li><strong>Never shares data with a vendor cloud.</strong> Run with local models for zero outside traffic, and zero cross-customer tracking.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="fits" class="section section-subtle">
+    <div class="container">
+      <div class="section-head">
+        <p class="section-kicker">04 &nbsp;·&nbsp; Compatibility</p>
+        <h2>Fits the email, AI, and home setup you already trust.</h2>
+        <p>
+          No per-seat license, no vendor lock-in, and no mandatory cloud subscription. Connect your own mailboxes,
+          choose your AI provider, and keep control over every alert.
+        </p>
+      </div>
+
+      <div class="compat-grid">
+        <article class="compat-card">
+          <h3>Your email accounts</h3>
+          <ul>
+            <li><strong>Standard mailboxes:</strong> Mailcow, Dovecot, Fastmail, and standard mail servers.</li>
+            <li><strong>Gmail &amp; Google Workspace:</strong> Connects cleanly with an app-specific password.</li>
+            <li><strong>Multiple inboxes:</strong> Protects one personal inbox or scales across families and small teams.</li>
+            <li><strong>Heads-up:</strong> Outlook.com, Hotmail, and Microsoft 365 accounts are not currently supported.</li>
+          </ul>
+        </article>
+
+        <article class="compat-card">
+          <h3>Your choice of AI</h3>
+          <ul>
+            <li><strong>100% local or cloud:</strong> Run models on your own GPU or connect OpenAI, OpenRouter, DeepInfra, or Ollama Cloud.</li>
+            <li><strong>Two-speed efficiency:</strong> Pair a fast, low-cost screening model with a deeper reasoning model for rare escalations.</li>
+            <li><strong>Personal context ready:</strong> Optionally ask your own self-hosted AI assistant whether you expect an invoice or delivery.</li>
+          </ul>
+        </article>
+
+        <article class="compat-card">
+          <h3>Alerts &amp; mobile access</h3>
+          <ul>
+            <li><strong>Push notifications:</strong> Home Assistant Blueprint (Android &amp; iOS), Matrix, Telegram, ntfy, or custom webhooks.</li>
+            <li><strong>Calm quiet hours:</strong> Hold non-urgent notices overnight while urgent payment and takeover warnings still get through.</li>
+            <li><strong>Installable web portal:</strong> Add the portal directly to your phone home screen for one-tap decisions.</li>
+          </ul>
+        </article>
+
+        <article class="compat-card">
+          <h3>Privacy &amp; languages</h3>
+          <ul>
+            <li><strong>Zero-exposure hosting:</strong> Designed for Tailscale HTTPS access, reverse-proxy SSO, or built-in password login.</li>
+            <li><strong>Least-privilege portal:</strong> The web dashboard reads only privacy-minimized views — never raw message tables.</li>
+            <li><strong>Trilingual out of the box:</strong> Portal, alerts, and scam rules in English, Dutch, and German.</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="start" class="section">
+    <div class="container">
+      <div class="section-head">
+        <p class="section-kicker">05 &nbsp;·&nbsp; Calm rollout</p>
+        <h2>Up and running in five minutes — at your own pace.</h2>
+        <p>
+          Everything runs in a clean Docker setup with an interactive setup assistant. Start silently in observation
+          mode, verify verdicts in your portal, and enable flags or quarantine only when you are ready.
+        </p>
+      </div>
+
+      <div class="start-layout">
+        <div>
+          <ol class="stage-list">
+            <li class="stage-item">
+              <span class="stage-num" aria-hidden="true">1</span>
+              <div>
+                <h3>Observe silently first</h3>
+                <p>
+                  Screens arriving mail, builds relationship memory from recent history, and logs verdicts in the
+                  portal without touching a single flag or folder.
+                </p>
+              </div>
+            </li>
+            <li class="stage-item">
+              <span class="stage-num" aria-hidden="true">2</span>
+              <div>
+                <h3>Flag suspicious messages</h3>
+                <p>
+                  Marks suspicious emails right in your inbox using your mail app's native colors or stars so you pause
+                  before opening or replying.
+                </p>
+              </div>
+            </li>
+            <li class="stage-item">
+              <span class="stage-num" aria-hidden="true">3</span>
+              <div>
+                <h3>Quarantine high-risk threats</h3>
+                <p>
+                  Automatically moves confirmed high-risk scams out of your inbox into <em>AI Quarantine</em> after
+                  verifying the copy arrived safely.
+                </p>
+              </div>
+            </li>
+          </ol>
+        </div>
+
+        <div>
+          <p>
+            You need Docker, an app password for one or more mailboxes, and either a local AI server or an API key.
+            Database setup and updates run automatically on startup.
+          </p>
+          <div class="cta-row">
+            <a id="start-guide-cta" class="btn btn-primary" href="https://github.com/rvleij/dokimasia/blob/main/docs/getting-started.md">Read the 5-minute setup guide</a>
+            <a id="start-docs-cta" class="btn btn-secondary" href="https://github.com/rvleij/dokimasia/tree/main/docs">Browse documentation</a>
+          </div>
+          <nav class="guide-links" aria-label="Setup and feature guides">
+            <a id="guide-imap" href="https://github.com/rvleij/dokimasia/blob/main/docs/imap-providers.md">Email provider setup</a>
+            <a id="guide-llm" href="https://github.com/rvleij/dokimasia/blob/main/docs/llm-providers.md">Choosing AI models</a>
+            <a id="guide-ha" href="https://github.com/rvleij/dokimasia/blob/main/docs/home-assistant.md">Home Assistant alerts</a>
+            <a id="guide-tailscale" href="https://github.com/rvleij/dokimasia/blob/main/docs/hosting-tailscale.md">Private Tailscale access</a>
+            <a id="guide-compare" href="https://github.com/rvleij/dokimasia/blob/main/docs/commercial-comparison.md">How it compares</a>
+            <a id="guide-updating" href="https://github.com/rvleij/dokimasia/blob/main/docs/updating.md">Updating &amp; backups</a>
+          </nav>
+          <p class="release-note">
+            Free &amp; open-source software (AGPL-3.0-or-later) · Release v2026.12.4 · Ready for Linux &amp; ARM servers
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="section section-subtle">
+    <div class="container">
+      <div class="section-head">
+        <p class="section-kicker">06 &nbsp;·&nbsp; Questions</p>
+        <h2>Frequently asked questions.</h2>
+      </div>
+
+      <div class="faq-list">
+        <details id="faq-gmail" class="faq-item">
+          <summary>Does Dokimasia work with Gmail, Fastmail, or my own mail server?</summary>
+          <div class="faq-body">
+            <p>
+              Yes. It works with self-hosted servers (such as Mailcow and Dovecot), Fastmail, Gmail and Google
+              Workspace (via a dedicated App Password), and standard mail providers. Outlook.com, Hotmail, and
+              Microsoft 365 are not currently supported.
+            </p>
+          </div>
+        </details>
+
+        <details id="faq-privacy" class="faq-item">
+          <summary>Does Dokimasia store copies of my emails?</summary>
+          <div class="faq-body">
+            <p>
+              No. Your email bodies, raw phone numbers, and text extracted from scanned attachments are never stored in
+              the database. If you run a local AI model on your own hardware, no email content ever leaves your network.
+            </p>
+          </div>
+        </details>
+
+        <details id="faq-delete" class="faq-item">
+          <summary>Can a mistake ever delete an important message or reply on my behalf?</summary>
+          <div class="faq-body">
+            <p>
+              No. Dokimasia has zero email-sending capability and zero delete capability. Even when quarantine moves are
+              turned on, high-risk messages are only moved to <em>AI Quarantine</em> after verifying the destination copy
+              matches, and nothing is ever moved to Junk without your explicit click.
+            </p>
+          </div>
+        </details>
+
+        <details id="faq-ai" class="faq-item">
+          <summary>Can a clever phishing email trick the AI into marking itself safe?</summary>
+          <div class="faq-body">
+            <p>
+              No. Hard security checks — like failed sender authentication, domain lookalikes, bank-detail swaps,
+              malicious attachments, and hidden manipulation instructions — enforce a strict safety floor in code that
+              the AI cannot override downward.
+            </p>
+          </div>
+        </details>
+
+        <details id="faq-cost" class="faq-item">
+          <summary>Is Dokimasia free, and what does running the AI cost?</summary>
+          <div class="faq-body">
+            <p>
+              Dokimasia itself is 100% free and open source with no per-mailbox fees. You can run AI completely free on
+              your own hardware, or connect your own cloud API key — most personal mailboxes cost pennies per month
+              because deeper reasoning models only inspect the small slice of genuinely uncertain emails.
+            </p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section id="name" class="section">
+    <div class="container">
+      <div class="section-head">
+        <p class="section-kicker">07 &nbsp;·&nbsp; The name</p>
+        <h2>Why it is called Dokimasia.</h2>
+      </div>
+      <div class="name-coda">
+        <p>
+          In ancient Athens, a citizen about to be entrusted with public office underwent
+          <strong>dokimasia</strong> (<span lang="el">δοκιμασία</span>): an examination of standing, record, and
+          qualifications. Someone looked carefully, made a reasoned judgement, and reported it.
+        </p>
+        <p>
+          Nothing was taken away by the examiners — they examined, and then they spoke. That is the entire design of
+          Dokimasia applied to your inbox: it reads, it judges, it warns you, and it hands the decision back to you.
+        </p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-inner">
+      <p>
+        <strong>Dokimasia</strong> · Open-source email security under
+        <a id="footer-license-link" href="https://www.gnu.org/licenses/agpl-3.0.html">AGPL-3.0-or-later</a>
+      </p>
+      <div class="footer-links">
+        <a id="footer-github-link" href="https://github.com/rvleij/dokimasia">GitHub</a>
+        <a id="footer-docs-link" href="https://github.com/rvleij/dokimasia/tree/main/docs">Documentation</a>
+        <a id="footer-security-link" href="https://github.com/rvleij/dokimasia/blob/main/SECURITY.md">Security Policy</a>
+      </div>
+    </div>
+    <p class="disclaimer">
+      Not affiliated with, endorsed by, or connected to any commercial email security vendor.
+    </p>
+  </div>
+</footer>
+
+<dialog id="screenshot-lightbox" class="lightbox" closedby="any" aria-labelledby="lightbox-title">
+  <header class="lightbox-head">
+    <h1 id="lightbox-title">Dokimasia Portal</h1>
+    <form method="dialog">
+      <button id="lightbox-close-btn" type="submit" class="lightbox-close" autofocus>Close</button>
+    </form>
+  </header>
+  <div class="lightbox-stage">
+    <picture>
+      <source id="lightbox-source-webp" type="image/webp" srcset="/assets/images/portal-overview.webp">
+      <img
+        id="lightbox-image"
+        src="/assets/images/portal-overview.png"
+        alt="Dokimasia portal screenshot"
+        width="1024"
+        height="720"
+        fetchpriority="low"
+      >
+    </picture>
+  </div>
+  <footer class="lightbox-foot">
+    <p id="lightbox-caption" class="lightbox-caption">Pending decisions, daily volume, and protected mailbox health.</p>
+    <div class="lightbox-nav">
+      <button id="lightbox-prev-btn" type="button" class="lightbox-btn">Previous</button>
+      <span id="lightbox-counter" class="lightbox-counter">1 of 6</span>
+      <button id="lightbox-next-btn" type="button" class="lightbox-btn">Next</button>
+    </div>
+  </footer>
+</dialog>
+
+<script type="module" src="/assets/site.js"></script>
+<script defer src="https://stats.vleij.com/script.js" data-website-id="01a25abe-e3d8-7505-bdcc-b44b8d94d15c"></script>
+</body>
+</html>
