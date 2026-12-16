@@ -90,7 +90,10 @@
 
 <nav id="mobile-nav" class="mobile-nav" popover aria-label="Mobile navigation">
   <div class="mobile-nav-head">
-    <span class="mobile-nav-title">Dokimasia</span>
+    <span class="mobile-nav-brand">
+      <span class="wordmark-mark" aria-hidden="true">δ</span>
+      <span class="mobile-nav-title">Dokimasia</span>
+    </span>
     <button id="mobile-menu-close" type="button" class="mobile-nav-close" popovertarget="mobile-nav" popovertargetaction="hide">Close</button>
   </div>
   <ul class="mobile-nav-list">
@@ -100,7 +103,7 @@
     <li><a id="mobile-nav-compatibility" href="#fits">Compatibility</a></li>
     <li><a id="mobile-nav-start" href="#start">Get started</a></li>
     <li><a id="mobile-nav-faq" href="#faq">FAQ</a></li>
-    <li><a id="mobile-nav-github" href="https://github.com/rvleij/dokimasia">View on GitHub</a></li>
+    <li class="mobile-nav-divider"><a id="mobile-nav-github" href="https://github.com/rvleij/dokimasia">View on GitHub</a></li>
   </ul>
 </nav>
 
@@ -799,9 +802,12 @@
 <dialog id="screenshot-lightbox" class="lightbox" closedby="any" aria-labelledby="lightbox-title">
   <header class="lightbox-head">
     <h1 id="lightbox-title">Dokimasia Portal</h1>
-    <form method="dialog">
-      <button id="lightbox-close-btn" type="submit" class="lightbox-close" autofocus>Close</button>
-    </form>
+    <div class="lightbox-head-actions">
+      <button id="lightbox-zoom-btn" type="button" class="lightbox-btn" aria-pressed="false">Zoom 100%</button>
+      <form method="dialog">
+        <button id="lightbox-close-btn" type="submit" class="lightbox-close" autofocus>Close</button>
+      </form>
+    </div>
   </header>
   <div class="lightbox-stage">
     <picture>

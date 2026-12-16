@@ -162,11 +162,26 @@ function initLightbox() {
   const counterEl = document.getElementById("lightbox-counter");
   const prevBtn = document.getElementById("lightbox-prev-btn");
   const nextBtn = document.getElementById("lightbox-next-btn");
+  const zoomBtn = document.getElementById("lightbox-zoom-btn");
+  const stageEl = dialog.querySelector(".lightbox-stage");
 
   let currentIndex = 0;
   let closing = false;
 
+  function setZoomed(zoomed) {
+    dialog.classList.toggle("is-zoomed", zoomed);
+    if (zoomBtn) {
+      zoomBtn.setAttribute("aria-pressed", zoomed ? "true" : "false");
+      zoomBtn.textContent = zoomed ? "Fit screen" : "Zoom 100%";
+    }
+    if (!zoomed && stageEl) {
+      stageEl.scrollTop = 0;
+      stageEl.scrollLeft = 0;
+    }
+  }
+
   function renderSlide(index) {
+    setZoomed(false);
     const normalized = ((index % SCREENSHOTS.length) + SCREENSHOTS.length) % SCREENSHOTS.length;
     currentIndex = normalized;
     const item = SCREENSHOTS[normalized];
@@ -226,6 +241,18 @@ function initLightbox() {
     dialog.showModal();
   });
 
+  if (zoomBtn) {
+    zoomBtn.addEventListener("click", () => {
+      setZoomed(!dialog.classList.contains("is-zoomed"));
+    });
+  }
+
+  if (imgEl) {
+    imgEl.addEventListener("click", () => {
+      setZoomed(!dialog.classList.contains("is-zoomed"));
+    });
+  }
+
   if (prevBtn) {
     prevBtn.addEventListener("click", () => {
       renderSlide(currentIndex - 1);
@@ -255,6 +282,7 @@ function initLightbox() {
   });
 
   dialog.addEventListener("close", () => {
+    setZoomed(false);
     dialog.removeAttribute("data-closing");
     dialog.returnValue = "";
     closing = false;
