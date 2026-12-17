@@ -34,7 +34,7 @@
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   "name": "Dokimasia",
-  "softwareVersion": "2026.12.4",
+  "softwareVersion": "2026.12.7",
   "applicationCategory": "SecurityApplication",
   "operatingSystem": "Linux, macOS, Docker",
   "license": "https://www.gnu.org/licenses/agpl-3.0.html",
@@ -462,7 +462,7 @@
                 </p>
                 <ul class="portal-points">
                   <li><strong>Ranked trigger insights:</strong> Spot whether impersonation, style shifts, or payment changes lead your threats.</li>
-                  <li><strong>Outbound Sent Watch:</strong> Confirms reply monitoring is active without touching your contact profiles.</li>
+                  <li><strong>Outbound Sent Watch:</strong> Confirms reply monitoring is active while keeping flagged phishing recipients and sudden bursts out of your contact profiles.</li>
                   <li><strong>Relationship tiers:</strong> Distinguish established two-way contacts from one-way senders.</li>
                 </ul>
                 <div class="portal-actions">
@@ -640,8 +640,9 @@
               <div>
                 <h3>Observe silently first</h3>
                 <p>
-                  Screens arriving mail, builds relationship memory from recent history, and logs verdicts in the
-                  portal without touching a single flag or folder.
+                  Screens new arrivals right away, quietly catches up the past 30 days without alert spam while building
+                  180-day relationship memory, and leaves older mail for your explicit choice in the portal — without
+                  touching a single flag or folder.
                 </p>
               </div>
             </li>
@@ -671,7 +672,8 @@
         <div>
           <p>
             You need Docker, an app password for one or more mailboxes, and either a local AI server or an API key.
-            Database setup and updates run automatically on startup.
+            Database setup and schema updates run automatically on startup, with optional release notifications or
+            hands-free updates (including automatic database backups).
           </p>
           <div class="cta-row">
             <a id="start-guide-cta" class="btn btn-primary" href="https://github.com/rvleij/dokimasia/blob/main/docs/getting-started.md">Read the 5-minute setup guide</a>
@@ -686,7 +688,7 @@
             <a id="guide-updating" href="https://github.com/rvleij/dokimasia/blob/main/docs/updating.md">Updating &amp; backups</a>
           </nav>
           <p class="release-note">
-            Free &amp; open-source software (AGPL-3.0-or-later) · Release v2026.12.4 · Ready for Linux &amp; ARM servers
+            Free &amp; open-source software (AGPL-3.0-or-later) · Release v2026.12.7 · Ready for Linux &amp; ARM servers
           </p>
         </div>
       </div>
@@ -750,7 +752,9 @@
             <p>
               Dokimasia itself is 100% free and open source with no per-mailbox fees. You can run AI completely free on
               your own hardware, or connect your own cloud API key — most personal mailboxes cost pennies per month
-              because deeper reasoning models only inspect the small slice of genuinely uncertain emails.
+              because deeper reasoning models only inspect the small slice of genuinely uncertain emails. First-run inbox
+              catch-up stops automatically at the past 30 days — older history is strictly opt-in from the portal with
+              upfront usage estimates.
             </p>
           </div>
         </details>

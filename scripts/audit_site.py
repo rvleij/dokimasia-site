@@ -192,6 +192,17 @@ def main() -> int:
             if req_header not in headers_text:
                 errors.append(f"Missing {req_header} in public/_headers")
 
+    jsonld_ver = re.search(r'"softwareVersion"\s*:\s*"([^"]+)"', index_html)
+    visible_ver = re.search(r"Release v([0-9]+\.[0-9]+\.[0-9]+)", visible_text)
+    if not jsonld_ver:
+        errors.append("Missing JSON-LD softwareVersion in index.html")
+    if not visible_ver:
+        errors.append("Missing visible 'Release vX.Y.Z' text in index.html")
+    if jsonld_ver and visible_ver and jsonld_ver.group(1) != visible_ver.group(1):
+        errors.append(
+            f"Version mismatch: JSON-LD softwareVersion={jsonld_ver.group(1)!r} != Release v{visible_ver.group(1)}"
+        )
+
     if errors:
         print("AUDIT FAILED:")
         for err in errors:
