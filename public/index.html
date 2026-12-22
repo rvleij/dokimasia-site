@@ -30,7 +30,9 @@
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   "name": "Dokimasia",
-  "softwareVersion": "2026.12.9",
+  "softwareVersion": "2026.12.14",
+  "dateModified": "2026-12-22",
+  "releaseNotes": "https://github.com/rvleij/dokimasia/blob/main/docs/releases/v2026.12.14.md",
   "applicationCategory": "SecurityApplication",
   "operatingSystem": "Linux, macOS, Docker",
   "license": "https://www.gnu.org/licenses/agpl-3.0.html",
@@ -40,10 +42,13 @@
   "codeRepository": "https://github.com/rvleij/dokimasia",
   "keywords": "self-hosted email security, anti-phishing, fake invoice detection, impersonation protection, open source",
   "featureList": [
-    "Deterministic safety checks immune to hidden manipulation",
-    "Per-mailbox relationship and communication baselines",
+    "Narrow, non-overridable safety floors immune to hidden manipulation",
+    "Configurable mailbox role presets and learned per-mailbox baselines",
+    "Smart bank-account lifecycle tracking observed, verified, and revoked IBANs",
     "Offline attachment, QR code, and image text inspection",
-    "Automatic second-pass investigation for uncertain messages",
+    "Unified background investigation grounded in read-only evidence",
+    "Step-by-step Message Analysis Timeline and privacy-safe Case Diagnostics",
+    "Native mail tags, Gmail labels, and opt-in Checked marker",
     "Inbox flood protection that surfaces buried security alerts",
     "Outbound reply monitoring for compromised-account warnings",
     "Zero stored email bodies and non-destructive mailbox handling"
@@ -152,9 +157,9 @@
             <source type="image/webp" srcset="/assets/images/portal-overview.webp">
             <img
               src="/assets/images/portal-overview.png"
-              alt="Dokimasia portal overview screen displaying zero open questions, active investigation counts, daily warning chart, recent confirmation receipts, and protected mailbox health."
-              width="1024"
-              height="720"
+              alt="Dokimasia portal overview screen displaying one open decision, active investigation counters, 14-day investigated warning bars, recent confirmation receipts, and three healthy protected mailboxes."
+              width="1280"
+              height="981"
               fetchpriority="high"
             >
           </picture>
@@ -183,9 +188,10 @@
             <span class="card-index">01</span>
             <h3>Fake invoices and bank-detail swaps</h3>
             <p>
-              Spots unexpected payment requests and subtle bank-account changes from suppliers you already know.
-              Before a warning is cleared, Dokimasia checks whether your official relationship and the sender's real
-              website actually support those payment details.
+              Passive bank numbers in footers or newsletters stay quiet. Logical first-time invoices are tracked as
+              <em>observed</em> with one-click Verify or Revoke controls (plus optional official-website checks and
+              manual verification for properly signed senders). Any changed or revoked bank account stays strictly
+              locked for human review.
             </p>
           </article>
         </div>
@@ -195,9 +201,10 @@
             <span class="card-index">02</span>
             <h3>Impersonated contacts and lookalike domains</h3>
             <p>
-              Recognizes familiar display names paired with lookalike addresses, surprise switches in who is copied on
-              a thread, or quiet changes in how a regular contact normally writes. Hard safety rules stay locked even
-              when an email tries to trick the AI.
+              Recognizes familiar display names paired with lookalike addresses, mixed-script or invisible-character
+              tricks, disguised or raw-IP links, surprise switches in who is copied on a thread, or quiet changes in
+              how a regular contact normally writes. Hard safety floors stay locked even when an email tries to trick
+              the AI.
             </p>
           </article>
         </div>
@@ -209,6 +216,7 @@
             <p>
               An isolated offline inspector reads text, QR codes, and hidden links inside PDFs, images, calendar invites,
               and modern office files — without executing attachments or ever visiting risky links on your network.
+              Harmless unsupported attachments (like digital signature files) never block safe clearance.
             </p>
           </article>
         </div>
@@ -218,9 +226,9 @@
             <span class="card-index">04</span>
             <h3>A calm second look for uncertain messages</h3>
             <p>
-              Every message gets an instant initial check. Only genuinely ambiguous emails or suspicious shifts go to a
-              deeper background review that weighs conversation history, domain age, and your optional personal assistant
-              context before alerting you.
+              Deterministic checks feed facts and history into one unified background investigator. When context
+              matters, it weighs your conversation history, domain age, and optional personal assistant context —
+              clearing uncertain warnings only when affirmative read-only evidence supports it.
             </p>
           </article>
         </div>
@@ -256,8 +264,8 @@
         <p class="section-kicker">02 &nbsp;·&nbsp; Inside the web portal</p>
         <h2>See every verdict, clue, and trend in plain language.</h2>
         <p>
-          Inspect any screen from the live Dokimasia portal below. Open any screenshot full size to read the redacted
-          views up close.
+          Inspect any screen from the live Dokimasia portal below. Open any screenshot full size to explore sample
+          views rendered from the v2026.12.14 portal using fictional demo data.
         </p>
       </div>
 
@@ -286,9 +294,9 @@
                     <source type="image/webp" srcset="/assets/images/portal-overview.webp">
                     <img
                       src="/assets/images/portal-overview.png"
-                      alt="Overview screen showing zero open decisions, active investigation counters, 14-day investigated warning bars, recent receipts, and mailbox health."
-                      width="1024"
-                      height="720"
+                      alt="Overview screen showing one open decision, active investigation counters, 14-day investigated warning bars, recent confirmation receipts, and three healthy protected mailboxes."
+                      width="1280"
+                      height="981"
                       loading="lazy"
                     >
                   </picture>
@@ -325,9 +333,9 @@
                     <source type="image/webp" srcset="/assets/images/portal-mail-stream.webp">
                     <img
                       src="/assets/images/portal-mail-stream.png"
-                      alt="Mail Stream screen displaying 7-day reviewed message counts, verdict filter buttons, sender authentication summaries, and recent screened emails."
-                      width="1024"
-                      height="729"
+                      alt="Mail Stream screen displaying 7-day reviewed message counts, verdict filter buttons, sender authentication summaries, expandable timeline links, and recent screened emails."
+                      width="1280"
+                      height="880"
                       fetchpriority="low"
                     >
                   </picture>
@@ -341,7 +349,7 @@
                 </p>
                 <ul class="portal-points">
                   <li><strong>Clear verdict badges:</strong> See what passed safely and why anything raised a concern.</li>
-                  <li><strong>Sender context included:</strong> Authentication checks and contact notes sit right below each subject.</li>
+                  <li><strong>Message Analysis Timeline &amp; diagnostics:</strong> Open step-by-step explanations in English, Dutch, or German and copy privacy-safe Case Diagnostics reports.</li>
                   <li><strong>Cross-inbox pattern hints:</strong> Notice when the same broad campaign hits multiple mailboxes.</li>
                 </ul>
                 <div class="portal-actions">
@@ -364,9 +372,9 @@
                     <source type="image/webp" srcset="/assets/images/portal-investigations.webp">
                     <img
                       src="/assets/images/portal-investigations.png"
-                      alt="Investigations screen showing Deep AI, IBAN Receipts, and Flag Checks tabs along with plain-English reasoning summaries and evidence links."
-                      width="1024"
-                      height="762"
+                      alt="Investigations screen showing Deep AI, IBAN Receipts, and Flag Checks tabs with telemetry, auto-cleared and upgraded review cards, and evidence summaries."
+                      width="1280"
+                      height="1126"
                       fetchpriority="low"
                     >
                   </picture>
@@ -380,8 +388,8 @@
                 </p>
                 <ul class="portal-points">
                   <li><strong>One hub for deep checks:</strong> Browse Deep AI reviews, IBAN receipts, and Flag Checks together.</li>
-                  <li><strong>Plain-English summaries:</strong> Expand evidence drawers to see why a message was cleared or elevated.</li>
-                  <li><strong>Trusted bank-account pinning:</strong> Confirm legitimate supplier payment details with one click.</li>
+                  <li><strong>Plain-language summaries (EN, NL, DE):</strong> Expand evidence drawers to see why a message was cleared or elevated.</li>
+                  <li><strong>Observed, verified &amp; revoked IBAN receipts:</strong> Track bank-account states clearly with one-click Verify and Revoke controls.</li>
                 </ul>
                 <div class="portal-actions">
                   <button id="open-lightbox-2" type="button" class="btn btn-primary btn-sm" data-lightbox-open="2">Inspect full screenshot</button>
@@ -403,9 +411,9 @@
                     <source type="image/webp" srcset="/assets/images/portal-statistics.webp">
                     <img
                       src="/assets/images/portal-statistics.png"
-                      alt="Statistics screen showing 7-day and 30-day mail volume, human decisions, tactic memory counts, identity profiles, and verdict breakdown bars."
-                      width="1024"
-                      height="722"
+                      alt="Statistics screen showing 7-day and 30-day mail and decision counts, mailbox profile metrics, 7-day verdict breakdown bars, and behavior calibration meters."
+                      width="1280"
+                      height="1019"
                       fetchpriority="low"
                     >
                   </picture>
@@ -442,9 +450,9 @@
                     <source type="image/webp" srcset="/assets/images/portal-investigator-metrics.webp">
                     <img
                       src="/assets/images/portal-investigator-metrics.png"
-                      alt="Triggers and Sent Watch screen showing 30-day investigation outcomes, top trigger cues, outbound Sent Watch health, and relationship maturity tiers."
-                      width="1024"
-                      height="736"
+                      alt="Triggers and Sent Watch screen showing 30-day investigation outcomes, top review trigger gates, outbound Sent Watch health, and conversation identity maturity."
+                      width="1280"
+                      height="988"
                       fetchpriority="low"
                     >
                   </picture>
@@ -458,7 +466,7 @@
                 </p>
                 <ul class="portal-points">
                   <li><strong>Ranked trigger insights:</strong> Spot whether impersonation, style shifts, or payment changes lead your threats.</li>
-                  <li><strong>Outbound Sent Watch:</strong> Confirms reply monitoring is active while keeping flagged phishing recipients and sudden bursts out of your contact profiles.</li>
+                  <li><strong>Outbound Sent Watch:</strong> Confirms reply monitoring is active, keeps flagged phishing recipients out of profiles, and lets you dismiss individual alerts from Overview while keeping 30-day stats intact.</li>
                   <li><strong>Relationship tiers:</strong> Distinguish established two-way contacts from one-way senders.</li>
                 </ul>
                 <div class="portal-actions">
@@ -481,9 +489,9 @@
                     <source type="image/webp" srcset="/assets/images/portal-mailbox-baselines.webp">
                     <img
                       src="/assets/images/portal-mailbox-baselines.png"
-                      alt="Mailbox Baselines screen showing auto-learned inbox archetype, cold-contact rate, two-way ratio, normal arrival threshold, language mix, and top intents."
-                      width="1024"
-                      height="890"
+                      alt="Mailbox Baselines screen showing mailbox profile cards, two-way ratio, normal arrival thresholds, and the conversation identity graph."
+                      width="1280"
+                      height="768"
                       fetchpriority="low"
                     >
                   </picture>
@@ -492,11 +500,13 @@
               <div class="portal-copy">
                 <h3>Tailored to how each inbox works</h3>
                 <p>
-                  A personal mailbox behaves nothing like a shared billing or support inbox. Dokimasia learns each
-                  mailbox's normal cadence, language mix, and message types automatically.
+                  A personal mailbox behaves nothing like a shared billing or support inbox. Dokimasia pairs four
+                  configurable <strong>mailbox role presets</strong> (<em>Strict personal</em>, <em>Balanced</em>,
+                  <em>Business billing</em>, and <em>Inbound support</em>) with each mailbox's automatically learned
+                  cadence, language mix, and message types.
                 </p>
                 <ul class="portal-points">
-                  <li><strong>Auto-learned inbox profile:</strong> Separates everyday newsletters from true two-way conversations.</li>
+                  <li><strong>Role presets &amp; learned profiles:</strong> Separates everyday newsletters from true two-way conversations across personal, billing, and support queues.</li>
                   <li><strong>Adaptive flood detection:</strong> Sets a smart burst threshold based on your normal hourly flow.</li>
                   <li><strong>Multilingual mix:</strong> Understands mailboxes receiving English, Dutch, and German mail side by side.</li>
                 </ul>
@@ -528,16 +538,20 @@
           <article class="bounded-card">
             <h3>1. Highlight suspicious messages</h3>
             <p>
-              Marks risky messages cleanly in your mail app using the visual flags or stars your client already
-              understands — while leaving every star or flag you placed yourself untouched.
+              Marks risky messages cleanly in your mail app using native <code>Dokimasia-*</code> mail tags (plus
+              Thunderbird tags), native <code>Dokimasia/*</code> Gmail labels (with an optional labels-only mode that
+              leaves stars untouched), and opt-in <code>Dokimasia-Checked</code> markers — while leaving every star
+              or flag you placed yourself untouched.
             </p>
           </article>
 
           <article class="bounded-card">
             <h3>2. Move clear threats to AI Quarantine</h3>
             <p>
-              When you turn on quarantine moves, high-risk threats are set aside in an <em>AI Quarantine</em> folder
-              only after confirming the copy landed safely. Nothing is ever sent straight to Junk automatically.
+              When you turn on quarantine moves, upgraded phishing alerts stay red-flagged in your inbox unless
+              independent evidence supports moving them to <em>AI Quarantine</em>. Every move confirms the copied
+              message landed safely before removing the inbox copy, and nothing is ever sent straight to Junk
+              automatically.
             </p>
           </article>
 
@@ -580,8 +594,8 @@
         <article class="compat-card">
           <h3>Your email accounts</h3>
           <ul>
-            <li><strong>Standard mailboxes:</strong> Mailcow, Dovecot, Fastmail, and standard mail servers.</li>
-            <li><strong>Gmail &amp; Google Workspace:</strong> Connects cleanly with an app-specific password.</li>
+            <li><strong>Standard mailboxes:</strong> Mailcow, Dovecot, Fastmail, and standard mail servers — full parity with or without spam-scanner headers.</li>
+            <li><strong>Gmail &amp; Google Workspace:</strong> Connects cleanly with an app-specific password and applies native <code>Dokimasia/*</code> Gmail labels.</li>
             <li><strong>Multiple inboxes:</strong> Protects one personal inbox or scales across families and small teams.</li>
             <li><strong>Heads-up:</strong> Outlook.com, Hotmail, and Microsoft 365 accounts are not currently supported.</li>
           </ul>
@@ -609,7 +623,7 @@
           <h3>Privacy &amp; languages</h3>
           <ul>
             <li><strong>Zero-exposure hosting:</strong> Designed for Tailscale HTTPS access, reverse-proxy SSO, or built-in password login.</li>
-            <li><strong>Least-privilege portal:</strong> The web dashboard reads only privacy-minimized views — never raw message tables.</li>
+            <li><strong>Least-privilege portal &amp; diagnostics:</strong> Reads only privacy-minimized views — never raw message tables — and exports metadata-only Case Diagnostics.</li>
             <li><strong>Trilingual out of the box:</strong> Portal, alerts, and scam rules in English, Dutch, and German.</li>
           </ul>
         </article>
@@ -647,8 +661,8 @@
               <div>
                 <h3>Flag suspicious messages</h3>
                 <p>
-                  Marks suspicious emails right in your inbox using your mail app's native colors or stars so you pause
-                  before opening or replying.
+                  Marks suspicious emails right in your inbox using native mail tags, Gmail labels, or stars (plus an
+                  optional Checked marker) so you pause before opening or replying.
                 </p>
               </div>
             </li>
@@ -657,8 +671,8 @@
               <div>
                 <h3>Quarantine high-risk threats</h3>
                 <p>
-                  Automatically moves confirmed high-risk scams out of your inbox into <em>AI Quarantine</em> after
-                  verifying the copy arrived safely.
+                  Automatically moves confirmed or corroborated high-risk scams out of your inbox into
+                  <em>AI Quarantine</em> after verifying the copy arrived safely.
                 </p>
               </div>
             </li>
@@ -682,9 +696,12 @@
             <a id="guide-tailscale" href="https://github.com/rvleij/dokimasia/blob/main/docs/hosting-tailscale.md">Private Tailscale access</a>
             <a id="guide-compare" href="https://github.com/rvleij/dokimasia/blob/main/docs/commercial-comparison.md">How it compares</a>
             <a id="guide-updating" href="https://github.com/rvleij/dokimasia/blob/main/docs/updating.md">Updating &amp; backups</a>
+            <a id="guide-decision-flow" href="https://github.com/rvleij/dokimasia/blob/main/docs/decision-flow.md">Decision flow</a>
+            <a id="guide-diagnostics" href="https://github.com/rvleij/dokimasia/blob/main/docs/case-diagnostics.md">Timeline &amp; diagnostics</a>
+            <a id="guide-release" href="https://github.com/rvleij/dokimasia/blob/main/docs/releases/v2026.12.14.md">v2026.12.14 release notes</a>
           </nav>
           <p class="release-note">
-            Free &amp; open-source software (AGPL-3.0-or-later) · Release v2026.12.9 · Ready for Linux &amp; ARM servers
+            Free &amp; open-source software (AGPL-3.0-or-later) · Release v2026.12.14 · Ready for Linux &amp; ARM servers
           </p>
         </div>
       </div>
@@ -735,9 +752,11 @@
           <summary>Can a clever phishing email trick the AI into marking itself safe?</summary>
           <div class="faq-body">
             <p>
-              No. Hard security checks — like failed sender authentication, domain lookalikes, bank-detail swaps,
-              malicious attachments, and hidden manipulation instructions — enforce a strict safety floor in code that
-              the AI cannot override downward.
+              No. Narrow, explicit safety floors — failed brand verification, high-confidence domain lookalikes,
+              bank-detail swaps, active malicious attachments, verified threat hits, hidden manipulation instructions,
+              and dangerous combinations such as a reply redirect or off-channel switch paired with a sensitive request —
+              stay locked in code so the AI cannot override them downward. Softer contextual cues can be cleared only
+              when grounded read-only evidence backs the decision.
             </p>
           </div>
         </details>
@@ -815,9 +834,9 @@
       <img
         id="lightbox-image"
         src="/assets/images/portal-overview.png"
-        alt="Dokimasia portal screenshot"
-        width="1024"
-        height="720"
+        alt="Overview screen showing one open decision, active investigation counters, 14-day investigated warning bars, recent confirmation receipts, and three healthy protected mailboxes."
+        width="1280"
+        height="981"
         fetchpriority="low"
       >
     </picture>

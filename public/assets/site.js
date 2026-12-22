@@ -7,55 +7,55 @@ const SCREENSHOTS = [
     title: "Overview — Daily triage & mailbox status",
     webp: "/assets/images/portal-overview.webp",
     png: "/assets/images/portal-overview.png",
-    width: 1024,
-    height: 720,
-    alt: "Overview screen showing zero open decisions, active investigation counters, 14-day investigated warning bars, recent confirmation receipts, and protected mailbox health.",
-    caption: "One calm overview confirms whether anything needs your input, tracks two-week warning trends, and monitors connected mailboxes."
+    width: 1280,
+    height: 981,
+    alt: "Overview screen showing one open decision, active investigation counters, 14-day investigated warning bars, recent confirmation receipts, and three healthy protected mailboxes.",
+    caption: "One calm overview highlights anything needing your input, tracks two-week investigated warning trends, and monitors connected mailboxes."
   },
   {
     title: "Mail Stream — 7-day verdicts & search",
     webp: "/assets/images/portal-mail-stream.webp",
     png: "/assets/images/portal-mail-stream.png",
-    width: 1024,
-    height: 729,
-    alt: "Mail Stream screen displaying 7-day reviewed message counts, verdict filter buttons, sender authentication summaries, and recent screened emails.",
-    caption: "Filter every reviewed message by verdict or search by sender and domain to see why an email passed safely or raised a warning."
+    width: 1280,
+    height: 880,
+    alt: "Mail Stream screen displaying 7-day reviewed message counts, verdict filter buttons, sender authentication summaries, expandable timeline links, and recent screened emails.",
+    caption: "Filter every reviewed message by verdict, search by sender or domain, and open a step-by-step Message Analysis Timeline or privacy-safe Case Diagnostics report."
   },
   {
     title: "Investigations — Deep AI, IBAN Receipts & Flag Checks",
     webp: "/assets/images/portal-investigations.webp",
     png: "/assets/images/portal-investigations.png",
-    width: 1024,
-    height: 762,
-    alt: "Investigations screen showing Deep AI, IBAN Receipts, and Flag Checks tabs along with plain-English reasoning summaries and evidence links.",
-    caption: "Inspect full reasoning summaries, evidence checks, and one-click bank-account verification receipts for deeper reviews."
+    width: 1280,
+    height: 1126,
+    alt: "Investigations screen showing Deep AI, IBAN Receipts, and Flag Checks tabs with telemetry, auto-cleared and upgraded review cards, and evidence summaries.",
+    caption: "Inspect plain-language summaries in English, Dutch, or German alongside explicit observed, verified, and revoked IBAN receipts with one-click Verify or Revoke controls."
   },
   {
     title: "Statistics — Accuracy, tactic memory & behavior",
     webp: "/assets/images/portal-statistics.webp",
     png: "/assets/images/portal-statistics.png",
-    width: 1024,
-    height: 722,
-    alt: "Statistics screen showing 7-day and 30-day mail volume, human decisions, tactic memory counts, identity profiles, and verdict breakdown bars.",
-    caption: "Track verdict breakdowns, personal tactic memory, newly registered domains, and real user feedback calibration."
+    width: 1280,
+    height: 1019,
+    alt: "Statistics screen showing 7-day and 30-day mail and decision counts, mailbox profile metrics, 7-day verdict breakdown bars, and behavior calibration meters.",
+    caption: "Track verdict breakdowns, personal tactic memory, newly registered domains, and per-mailbox behavior calibration."
   },
   {
     title: "Triggers & Sent Watch — What sparked deeper checks",
     webp: "/assets/images/portal-investigator-metrics.webp",
     png: "/assets/images/portal-investigator-metrics.png",
-    width: 1024,
-    height: 736,
-    alt: "Triggers and Sent Watch screen showing 30-day investigation outcomes, top trigger cues, outbound Sent Watch health, and relationship maturity tiers.",
-    caption: "See which warning signs triggered deeper checks alongside outbound reply watch and relationship maturity counts."
+    width: 1280,
+    height: 988,
+    alt: "Triggers and Sent Watch screen showing 30-day investigation outcomes, top review trigger gates, outbound Sent Watch health, and conversation identity maturity.",
+    caption: "See which risk cues prompted deeper checks alongside outbound reply watch, dismissible alerts on Overview, and conversation maturity counts."
   },
   {
     title: "Mailbox Baselines — Learned inbox rhythm",
     webp: "/assets/images/portal-mailbox-baselines.webp",
     png: "/assets/images/portal-mailbox-baselines.png",
-    width: 1024,
-    height: 890,
-    alt: "Mailbox Baselines screen showing auto-learned inbox archetype, cold-contact rate, two-way ratio, normal arrival threshold, language mix, and top intents.",
-    caption: "Each protected inbox automatically learns its normal arrival pace, reply ratio, language mix, and message categories."
+    width: 1280,
+    height: 768,
+    alt: "Mailbox Baselines screen showing mailbox profile cards, two-way ratio, normal arrival thresholds, and the conversation identity graph.",
+    caption: "Each protected inbox combines an optional role preset with automatically learned arrival pace, reply ratio, language mix, and message categories."
   }
 ];
 
