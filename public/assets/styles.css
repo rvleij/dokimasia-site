@@ -401,6 +401,12 @@ h3 {
   color: var(--ink);
 }
 
+.primary-nav a[aria-current="page"] {
+  color: var(--accent);
+  font-weight: 700;
+  border-block-end: 2px solid var(--accent);
+}
+
 .header-actions {
   display: flex;
   align-items: center;
@@ -568,6 +574,13 @@ h3 {
 .mobile-nav-list a:hover {
   background: var(--surface-subtle);
   color: var(--accent);
+}
+
+.mobile-nav-list a[aria-current="page"] {
+  background: var(--surface-subtle);
+  color: var(--accent);
+  font-weight: 700;
+  border-inline-start: 3px solid var(--accent);
 }
 
 /* ---------- 6. Buttons ---------- */
@@ -1972,6 +1985,209 @@ h3 {
   }
 }
 
+/* ---------- 17c. Comparison Page & Responsive Data Table ---------- */
+
+.compare-hero-copy {
+  max-inline-size: 52rem;
+}
+
+.compare-hero-copy .hero-lead {
+  max-inline-size: 64ch;
+}
+
+.table-wrapper {
+  container-type: inline-size;
+  overflow: auto;
+  max-inline-size: 100%;
+}
+
+.compare-table {
+  inline-size: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+  overflow: clip;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  text-align: start;
+  --label-2: "Commercial ICES / SEG";
+  --label-3: "Dokimasia (Self-Hosted)";
+  --label-4: "Standing";
+}
+
+.compare-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+}
+
+.compare-table thead th {
+  padding: 0.9rem 1.05rem;
+  background: var(--surface-subtle);
+  color: var(--ink);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: start;
+  border-block-end: 1px solid var(--border-strong);
+  white-space: nowrap;
+}
+
+.compare-table tbody th,
+.compare-table tbody td {
+  padding: 1rem 1.05rem;
+  vertical-align: top;
+  border-block-end: 1px solid var(--border);
+}
+
+.compare-table tbody tr:last-child th,
+.compare-table tbody tr:last-child td {
+  border-block-end: 0;
+}
+
+.compare-table tbody th {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  min-inline-size: 12.5rem;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-serif);
+  font-size: 1.04rem;
+  font-weight: 600;
+  text-align: start;
+}
+
+.compare-table tbody td {
+  color: var(--ink-muted);
+}
+
+.compare-table tbody td:last-child {
+  white-space: nowrap;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-subtle);
+  color: var(--ink);
+}
+
+.status-parity {
+  color: var(--accent);
+  border-color: color-mix(in oklab, var(--accent) 40%, transparent);
+  background: color-mix(in oklab, var(--accent) 10%, var(--surface));
+}
+
+.status-advantage {
+  color: var(--gold);
+  border-color: color-mix(in oklab, var(--gold) 45%, transparent);
+  background: color-mix(in oklab, var(--gold) 12%, var(--surface));
+}
+
+.status-narrower,
+.status-commercial {
+  color: var(--ink-muted);
+  border-color: var(--border-strong);
+  background: var(--surface-subtle);
+}
+
+@container (width < 46rem) {
+  .compare-table {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    overflow: visible;
+  }
+
+  .compare-table,
+  .compare-table thead,
+  .compare-table tbody,
+  .compare-table tr,
+  .compare-table th,
+  .compare-table td {
+    display: block;
+  }
+
+  .compare-table thead {
+    display: none;
+  }
+
+  .compare-table tbody tr {
+    margin-block-end: 1rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    overflow: clip;
+  }
+
+  .compare-table tbody tr:last-child {
+    margin-block-end: 0;
+  }
+
+  .compare-table tbody th {
+    position: static;
+    min-inline-size: 0;
+    padding: 0.9rem 1.05rem;
+    background: var(--surface-subtle);
+    border-block-end: 1px solid var(--border);
+  }
+
+  .compare-table tbody td {
+    padding: 0.75rem 1.05rem;
+    white-space: normal;
+  }
+
+  .compare-table tbody td:last-child {
+    white-space: normal;
+  }
+
+  .compare-table td:nth-child(2)::before {
+    content: var(--label-2);
+    display: block;
+    margin-block-end: 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+
+  .compare-table td:nth-child(3)::before {
+    content: var(--label-3);
+    display: block;
+    margin-block-end: 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+
+  .compare-table td:nth-child(4)::before {
+    content: var(--label-4);
+    display: block;
+    margin-block-end: 0.35rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+}
+
 /* ---------- 18. Forced Colors Mode ---------- */
 
 @media (forced-colors: active) {
@@ -1985,11 +2201,20 @@ h3 {
   .faq-item,
   .portal-frame,
   .lightbox,
-  .mobile-nav[popover] {
+  .mobile-nav[popover],
+  .table-wrapper,
+  .compare-table tbody tr,
+  .status-badge {
     border: 1px solid CanvasText;
     box-shadow: none;
     background: Canvas;
     color: CanvasText;
+  }
+
+  .primary-nav a[aria-current="page"],
+  .mobile-nav-list a[aria-current="page"] {
+    color: Highlight;
+    border-color: Highlight;
   }
 
   .btn-primary {

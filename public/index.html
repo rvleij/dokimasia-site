@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dokimasia — Private, Self-Hosted Email Security That Protects Your Inbox</title>
-<meta name="description" content="Open-source, self-hosted email security for personal, family, and small-team inboxes. Catches fake invoices, impersonation, and phishing before you click — without deleting mail or storing email bodies.">
+<title>Dokimasia — Self-Hosted AI Email Security &amp; Anti-Phishing</title>
+<meta name="description" content="Open-source, self-hosted AI email security and anti-phishing for IMAP, Gmail, and small teams. Stops BEC, fake invoices, and impersonation without a vendor cloud.">
 <meta name="robots" content="index, follow">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f4ef">
@@ -14,16 +14,16 @@
 <link rel="preload" href="/assets/fonts/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/styles.css">
 <link rel="canonical" href="https://dokimasia.dev/">
-<meta property="og:title" content="Dokimasia — Private, Self-Hosted Email Security That Protects Your Inbox">
-<meta property="og:description" content="Open-source email security for personal, family, and small-team inboxes. Catches fake invoices, impersonation, and phishing without a vendor cloud or stored email bodies.">
+<meta property="og:title" content="Dokimasia — Self-Hosted AI Email Security &amp; Anti-Phishing">
+<meta property="og:description" content="Open-source, self-hosted AI email security and anti-phishing for personal, family, and small-team IMAP &amp; Gmail inboxes. Catches BEC, fake invoices, and impersonation without a vendor cloud.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="en_US">
 <meta property="og:site_name" content="Dokimasia">
 <meta property="og:url" content="https://dokimasia.dev/">
 <meta property="og:image" content="https://dokimasia.dev/assets/images/portal-overview.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Dokimasia — Private, Self-Hosted Email Security">
-<meta name="twitter:description" content="Catch phishing, fake invoices, and impersonated contacts on your own server. Never deletes mail, never marks messages read, and never stores email bodies.">
+<meta name="twitter:title" content="Dokimasia — Self-Hosted AI Email Security &amp; Anti-Phishing">
+<meta name="twitter:description" content="Self-hosted alternative to cloud email security (ICES). Stops phishing, BEC, fake invoices, and impersonation on your own server without storing email bodies.">
 <meta name="twitter:image" content="https://dokimasia.dev/assets/images/portal-overview.png">
 <script type="application/ld+json">
 {
@@ -31,7 +31,7 @@
   "@type": "SoftwareApplication",
   "name": "Dokimasia",
   "softwareVersion": "2026.12.14",
-  "dateModified": "2026-12-22",
+  "dateModified": "2026-12-23",
   "releaseNotes": "https://github.com/rvleij/dokimasia/blob/main/docs/releases/v2026.12.14.md",
   "applicationCategory": "SecurityApplication",
   "operatingSystem": "Linux, macOS, Docker",
@@ -40,25 +40,81 @@
   "url": "https://dokimasia.dev/",
   "downloadUrl": "https://github.com/rvleij/dokimasia",
   "codeRepository": "https://github.com/rvleij/dokimasia",
-  "keywords": "self-hosted email security, anti-phishing, fake invoice detection, impersonation protection, open source",
+  "keywords": "self-hosted email security, anti-phishing, AI email security, business email compromise, BEC, invoice fraud, impersonation protection, integrated cloud email security, ICES alternative, IMAP email security, open source",
   "featureList": [
     "Narrow, non-overridable safety floors immune to hidden manipulation",
     "Configurable mailbox role presets and learned per-mailbox baselines",
     "Smart bank-account lifecycle tracking observed, verified, and revoked IBANs",
-    "Offline attachment, QR code, and image text inspection",
-    "Unified background investigation grounded in read-only evidence",
+    "Offline attachment, QR-code phishing, and image text inspection",
+    "Unified background AI investigation grounded in read-only evidence",
     "Step-by-step Message Analysis Timeline and privacy-safe Case Diagnostics",
     "Native mail tags, Gmail labels, and opt-in Checked marker",
-    "Inbox flood protection that surfaces buried security alerts",
-    "Outbound reply monitoring for compromised-account warnings",
-    "Zero stored email bodies and non-destructive mailbox handling"
+    "Email-bombing and inbox flood protection that surfaces buried security alerts",
+    "Outbound reply monitoring for account-takeover warnings",
+    "Zero stored email bodies and non-destructive IMAP mailbox handling"
   ],
-  "description": "Open-source, privacy-first email security reviewer for personal, family, and small-team mailboxes. Catches phishing, impersonation, and invoice fraud on your own hardware.",
+  "description": "Open-source, self-hosted AI email security and anti-phishing reviewer for personal, family, and small-team IMAP and Gmail mailboxes. Catches phishing, business email compromise (BEC), impersonation, and invoice fraud on your own hardware.",
   "offers": {
     "@type": "Offer",
     "price": "0",
     "priceCurrency": "USD"
   }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How does Dokimasia compare to commercial Cloud Email Security (ICES) tools like Abnormal, Darktrace, or Armorblox?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Commercial Integrated Cloud Email Security (ICES) platforms such as Abnormal AI, Darktrace/Email, Cisco (Armorblox), and Sublime Security focus on enterprise Microsoft 365 and Google Workspace tenants and ingest full mailboxes into a vendor cloud. Dokimasia brings the same behavioral baselines, conversation memory, and AI phishing and BEC investigation to self-hosted IMAP servers and Gmail on your own hardware, with zero per-seat fees and zero stored email bodies."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does Dokimasia work with Gmail, Fastmail, or my own IMAP mail server?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Dokimasia works with self-hosted IMAP servers (such as Mailcow and Dovecot), Fastmail, Gmail and Google Workspace (via a dedicated App Password), and standard IMAP providers. Outlook.com, Hotmail, and Microsoft 365 are not currently supported."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does Dokimasia store copies of my emails?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Your email bodies, raw phone numbers, and text extracted from scanned attachments are never stored in the database. If you run a local AI model on your own hardware, no email content ever leaves your network."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can a mistake ever delete an important message or reply on my behalf?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Dokimasia has zero email-sending capability and zero delete capability. Even when quarantine moves are turned on, high-risk messages are only moved to AI Quarantine after verifying the destination copy matches, and nothing is ever moved to Junk without your explicit click."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can a clever phishing email trick the AI into marking itself safe?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Narrow, explicit safety floors — failed brand verification, high-confidence domain lookalikes, bank-detail swaps, active malicious attachments, verified threat hits, hidden manipulation instructions, and dangerous combinations such as a reply redirect or off-channel switch paired with a sensitive request — stay locked in code so the AI cannot override them downward. Softer contextual cues can be cleared only when grounded read-only evidence backs the decision."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is Dokimasia free, and what does running the AI cost?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Dokimasia itself is 100% free and open source with no per-mailbox fees. You can run AI completely free on your own hardware, or connect your own cloud API key — most personal mailboxes cost pennies per month because deeper reasoning models only inspect the small slice of genuinely uncertain emails."
+      }
+    }
+  ]
 }
 </script>
 </head>
@@ -78,6 +134,7 @@
       <a id="nav-portal" href="#portal">Portal</a>
       <a id="nav-safety" href="#safety">Safety</a>
       <a id="nav-compatibility" href="#fits">Compatibility</a>
+      <a id="nav-compare" href="/compare/">Compare</a>
       <a id="nav-start" href="#start">Get started</a>
       <a id="nav-faq" href="#faq">FAQ</a>
     </nav>
@@ -102,6 +159,7 @@
     <li><a id="mobile-nav-portal" href="#portal">Portal</a></li>
     <li><a id="mobile-nav-safety" href="#safety">Safety</a></li>
     <li><a id="mobile-nav-compatibility" href="#fits">Compatibility</a></li>
+    <li><a id="mobile-nav-compare" href="/compare/">Compare vs. Cloud Email Security</a></li>
     <li><a id="mobile-nav-start" href="#start">Get started</a></li>
     <li><a id="mobile-nav-faq" href="#faq">FAQ</a></li>
     <li class="mobile-nav-divider"><a id="mobile-nav-github" href="https://github.com/rvleij/dokimasia">View on GitHub</a></li>
@@ -113,17 +171,17 @@
   <section class="hero">
     <div class="container hero-layout">
       <div class="hero-copy">
-        <p class="eyebrow"><span class="greek" lang="el">δοκιμασία</span> &nbsp;·&nbsp; scrutiny before trust</p>
-        <h1>Quiet email protection for messages you haven't opened yet.</h1>
+        <p class="eyebrow"><span class="greek" lang="el">δοκιμασία</span> &nbsp;·&nbsp; self-hosted email security</p>
+        <h1>Quiet, self-hosted AI email security for messages you haven't opened yet.</h1>
         <p class="hero-lead">
-          Dokimasia is an open-source security reviewer you host yourself for one inbox, a family, or a small team.
-          It follows your conversations quietly in the background — catching fake invoices, impersonated contacts,
-          malicious links, and sudden inbox floods before anyone clicks.
+          Dokimasia is an open-source, self-hosted anti-phishing and email security reviewer for one inbox, a family,
+          or a small team. It brings the behavioral AI protection of cloud email security (ICES) to your own hardware —
+          catching fake invoices, business email compromise (BEC), impersonated contacts, and inbox floods before anyone clicks.
         </p>
         <div class="cta-row">
           <a id="hero-start-cta" class="btn btn-primary" href="#start">Start in 5 minutes</a>
           <a id="hero-portal-cta" class="btn btn-secondary" href="#portal">Explore the portal</a>
-          <a id="hero-github-link" class="inline-link" href="https://github.com/rvleij/dokimasia">View on GitHub</a>
+          <a id="hero-compare-link" class="inline-link" href="/compare/">Compare vs. Cloud ICES</a>
         </div>
         <ul class="trust-strip" aria-label="Core privacy and safety guarantees">
           <li>Never deletes mail</li>
@@ -174,11 +232,12 @@
   <section id="protection" class="section">
     <div class="container">
       <div class="section-head">
-        <p class="section-kicker">01 &nbsp;·&nbsp; What it catches</p>
-        <h2>Built for the scams ordinary spam filters let through.</h2>
+        <p class="section-kicker">01 &nbsp;·&nbsp; Anti-phishing &amp; BEC protection</p>
+        <h2>Built for phishing and scams ordinary spam filters miss.</h2>
         <p>
-          Traditional spam filters look at one isolated message at a time. Modern scams succeed because they look like
-          real vendors, hijack existing conversations, or hide links inside images and attachments.
+          Traditional spam filters and secure email gateways inspect one isolated message at a time. Modern phishing,
+          business email compromise (BEC), and social engineering succeed because they look like real vendors, hijack
+          existing conversations, or hide links inside images and attachments.
         </p>
       </div>
 
@@ -186,12 +245,12 @@
         <div class="benefit-card-wrap">
           <article class="benefit-card">
             <span class="card-index">01</span>
-            <h3>Fake invoices and bank-detail swaps</h3>
+            <h3>Invoice fraud, BEC, and bank-detail swaps</h3>
             <p>
-              Passive bank numbers in footers or newsletters stay quiet. Logical first-time invoices are tracked as
-              <em>observed</em> with one-click Verify or Revoke controls (plus optional official-website checks and
-              manual verification for properly signed senders). Any changed or revoked bank account stays strictly
-              locked for human review.
+              Stops invoice fraud and business email compromise without drowning you in noise. Passive bank numbers in
+              footers or newsletters stay quiet. Logical first-time invoices are tracked as <em>observed</em> with
+              one-click Verify or Revoke controls (plus optional official-website checks and manual verification for
+              properly signed senders). Any changed or revoked bank account stays strictly locked for human review.
             </p>
           </article>
         </div>
@@ -199,12 +258,12 @@
         <div class="benefit-card-wrap">
           <article class="benefit-card">
             <span class="card-index">02</span>
-            <h3>Impersonated contacts and lookalike domains</h3>
+            <h3>Impersonation, spear-phishing, and lookalike domains</h3>
             <p>
               Recognizes familiar display names paired with lookalike addresses, mixed-script or invisible-character
-              tricks, disguised or raw-IP links, surprise switches in who is copied on a thread, or quiet changes in
-              how a regular contact normally writes. Hard safety floors stay locked even when an email tries to trick
-              the AI.
+              tricks, disguised or raw-IP phishing links, surprise switches in who is copied on a thread, or quiet
+              changes in how a regular contact normally writes. Hard safety floors stay locked even when an email tries
+              to trick the AI.
             </p>
           </article>
         </div>
@@ -212,11 +271,12 @@
         <div class="benefit-card-wrap">
           <article class="benefit-card">
             <span class="card-index">03</span>
-            <h3>Links, QR codes, and scanned attachments checked offline</h3>
+            <h3>QR-code phishing, links, and attachments checked offline</h3>
             <p>
-              An isolated offline inspector reads text, QR codes, and hidden links inside PDFs, images, calendar invites,
-              and modern office files — without executing attachments or ever visiting risky links on your network.
-              Harmless unsupported attachments (like digital signature files) never block safe clearance.
+              An isolated offline inspector catches QR-code phishing (quishing), hidden links, and suspicious text
+              inside PDFs, images, calendar invites, and modern office files — without executing attachments or ever
+              visiting risky links on your network. Harmless unsupported attachments (like digital signature files)
+              never block safe clearance.
             </p>
           </article>
         </div>
@@ -224,9 +284,9 @@
         <div class="benefit-card-wrap">
           <article class="benefit-card">
             <span class="card-index">04</span>
-            <h3>A calm second look for uncertain messages</h3>
+            <h3>AI email investigation for uncertain messages</h3>
             <p>
-              Deterministic checks feed facts and history into one unified background investigator. When context
+              Deterministic checks feed facts and history into one unified background AI investigator. When context
               matters, it weighs your conversation history, domain age, and optional personal assistant context —
               clearing uncertain warnings only when affirmative read-only evidence supports it.
             </p>
@@ -236,10 +296,11 @@
         <div class="benefit-card-wrap">
           <article class="benefit-card">
             <span class="card-index">05</span>
-            <h3>Inbox-flood protection that surfaces real alerts</h3>
+            <h3>Email-bombing and inbox-flood protection</h3>
             <p>
-              Attackers often bury a single fraud notice under hundreds of junk sign-ups. Dokimasia consolidates flood
-              noise into one quiet summary while pulling urgent security or financial alerts right to the top.
+              Attackers often use email bombing to bury a single fraud notice under hundreds of junk sign-ups. Dokimasia
+              consolidates flood noise into one quiet summary while pulling urgent security or financial alerts right to
+              the top.
             </p>
           </article>
         </div>
@@ -247,10 +308,10 @@
         <div class="benefit-card-wrap">
           <article class="benefit-card">
             <span class="card-index">06</span>
-            <h3>Warnings if you reply — or if your account is abused</h3>
+            <h3>Account-takeover and risky-reply warnings</h3>
             <p>
-              Read-only monitoring of your Sent mail warns you right away if you reply to a risky thread, or if a
-              sudden burst of unusual outgoing messages hints at a compromised account.
+              Read-only monitoring of your Sent mail warns you right away if you reply to a suspected phishing thread,
+              or if a sudden burst of unusual outgoing messages hints at account takeover.
             </p>
           </article>
         </div>
@@ -592,9 +653,9 @@
 
       <div class="compat-grid">
         <article class="compat-card">
-          <h3>Your email accounts</h3>
+          <h3>Your IMAP &amp; Gmail accounts</h3>
           <ul>
-            <li><strong>Standard mailboxes:</strong> Mailcow, Dovecot, Fastmail, and standard mail servers — full parity with or without spam-scanner headers.</li>
+            <li><strong>Standard IMAP mailboxes:</strong> Mailcow, Dovecot, Fastmail, and standard IMAP servers — full parity with or without spam-scanner headers.</li>
             <li><strong>Gmail &amp; Google Workspace:</strong> Connects cleanly with an app-specific password and applies native <code>Dokimasia/*</code> Gmail labels.</li>
             <li><strong>Multiple inboxes:</strong> Protects one personal inbox or scales across families and small teams.</li>
             <li><strong>Heads-up:</strong> Outlook.com, Hotmail, and Microsoft 365 accounts are not currently supported.</li>
@@ -690,11 +751,11 @@
             <a id="start-docs-cta" class="btn btn-secondary" href="https://github.com/rvleij/dokimasia/tree/main/docs">Browse documentation</a>
           </div>
           <nav class="guide-links" aria-label="Setup and feature guides">
-            <a id="guide-imap" href="https://github.com/rvleij/dokimasia/blob/main/docs/imap-providers.md">Email provider setup</a>
+            <a id="guide-imap" href="https://github.com/rvleij/dokimasia/blob/main/docs/imap-providers.md">IMAP &amp; Gmail setup</a>
             <a id="guide-llm" href="https://github.com/rvleij/dokimasia/blob/main/docs/llm-providers.md">Choosing AI models</a>
             <a id="guide-ha" href="https://github.com/rvleij/dokimasia/blob/main/docs/home-assistant.md">Home Assistant alerts</a>
             <a id="guide-tailscale" href="https://github.com/rvleij/dokimasia/blob/main/docs/hosting-tailscale.md">Private Tailscale access</a>
-            <a id="guide-compare" href="https://github.com/rvleij/dokimasia/blob/main/docs/commercial-comparison.md">How it compares</a>
+            <a id="guide-compare" href="/compare/">Compare vs. Cloud Email Security</a>
             <a id="guide-updating" href="https://github.com/rvleij/dokimasia/blob/main/docs/updating.md">Updating &amp; backups</a>
             <a id="guide-decision-flow" href="https://github.com/rvleij/dokimasia/blob/main/docs/decision-flow.md">Decision flow</a>
             <a id="guide-diagnostics" href="https://github.com/rvleij/dokimasia/blob/main/docs/case-diagnostics.md">Timeline &amp; diagnostics</a>
@@ -716,12 +777,26 @@
       </div>
 
       <div class="faq-list">
-        <details id="faq-gmail" class="faq-item">
-          <summary>Does Dokimasia work with Gmail, Fastmail, or my own mail server?</summary>
+        <details id="faq-compare" class="faq-item">
+          <summary>How does Dokimasia compare to commercial Cloud Email Security (ICES) tools like Abnormal, Darktrace, or Armorblox?</summary>
           <div class="faq-body">
             <p>
-              Yes. It works with self-hosted servers (such as Mailcow and Dovecot), Fastmail, Gmail and Google
-              Workspace (via a dedicated App Password), and standard mail providers. Outlook.com, Hotmail, and
+              Commercial Integrated Cloud Email Security (ICES) platforms such as Abnormal AI, Darktrace/Email,
+              Cisco (Armorblox), and Sublime Security focus on enterprise Microsoft 365 and Google Workspace tenants and
+              ingest full mailboxes into a vendor cloud. Dokimasia brings the same behavioral baselines, conversation
+              memory, and AI phishing and BEC investigation to self-hosted IMAP servers and Gmail on your own hardware,
+              with zero per-seat fees and zero stored email bodies.
+              <a id="faq-compare-link" href="/compare/">See the full comparison vs. commercial ICES and secure email gateways.</a>
+            </p>
+          </div>
+        </details>
+
+        <details id="faq-gmail" class="faq-item">
+          <summary>Does Dokimasia work with Gmail, Fastmail, or my own IMAP mail server?</summary>
+          <div class="faq-body">
+            <p>
+              Yes. It works with self-hosted IMAP servers (such as Mailcow and Dovecot), Fastmail, Gmail and Google
+              Workspace (via a dedicated App Password), and standard IMAP providers. Outlook.com, Hotmail, and
               Microsoft 365 are not currently supported.
             </p>
           </div>
@@ -803,10 +878,11 @@
   <div class="container">
     <div class="footer-inner">
       <p>
-        <strong>Dokimasia</strong> · Open-source email security under
+        <strong>Dokimasia</strong> · Open-source, self-hosted email security under
         <a id="footer-license-link" href="https://www.gnu.org/licenses/agpl-3.0.html">AGPL-3.0-or-later</a>
       </p>
       <div class="footer-links">
+        <a id="footer-compare-link" href="/compare/">Compare vs. Cloud ICES</a>
         <a id="footer-github-link" href="https://github.com/rvleij/dokimasia">GitHub</a>
         <a id="footer-docs-link" href="https://github.com/rvleij/dokimasia/tree/main/docs">Documentation</a>
         <a id="footer-security-link" href="https://github.com/rvleij/dokimasia/blob/main/SECURITY.md">Security Policy</a>

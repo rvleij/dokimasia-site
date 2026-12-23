@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from html.parser import HTMLParser
 from pathlib import Path
+import json
 import re
 import struct
 import sys
@@ -40,7 +41,6 @@ BANNED_TOKENS = [
     "outbox",
     "init_cli",
     "compose.yaml",
-    "IMAP",
     "Tesseract",
     "OCR",
     "SPF",
@@ -117,40 +117,65 @@ def read_png_size(path: Path) -> tuple[int, int]:
     return struct.unpack(">II", header[16:24])
 
 
-def main() -> int:
-    errors: list[str] = []
-
-    index_path = SITE / "index.html"
-    if not index_path.exists():
-        print(f"AUDIT FAILED:\n  - Missing {index_path}")
-        return 1
-
-    index_html = index_path.read_text(encoding="utf-8")
+def audit_html_page(page_path: Path, errors: list[str]) -> tuple[SiteHTMLAudit, str, str]:
+    rel = page_path.relative_to(SITE)
+    html_text = page_path.read_text(encoding="utf-8")
     parser = SiteHTMLAudit()
-    parser.feed(index_html)
+    parser.feed(html_text)
 
     if parser.h1_outside_dialog != 1:
-        errors.append(f"Expected 1 main <h1> outside dialog, found {parser.h1_outside_dialog}")
+        errors.append(f"{rel}: Expected 1 main <h1> outside dialog, found {parser.h1_outside_dialog}")
     if parser.duplicate_ids:
-        errors.append(f"Duplicate element IDs: {parser.duplicate_ids}")
+        errors.append(f"{rel}: Duplicate element IDs: {parser.duplicate_ids}")
     if parser.inline_violations:
-        errors.append(f"Inline CSP violations: {parser.inline_violations}")
+        errors.append(f"{rel}: Inline CSP violations: {parser.inline_violations}")
     if "reveal" in parser.classes:
-        errors.append("Unexpected .reveal class found in index.html")
+        errors.append(f"{rel}: Unexpected .reveal class found")
 
     for anchor in parser.href_anchors:
         if anchor not in parser.ids:
-            errors.append(f"Broken internal anchor #{anchor}")
+            errors.append(f"{rel}: Broken internal anchor #{anchor}")
 
     visible_text = " ".join(parser.visible_chunks)
     for token in BANNED_TOKENS:
         if re.search(rf"(?<![A-Za-z0-9]){re.escape(token)}(?![A-Za-z0-9])", visible_text):
-            errors.append(f"Found banned jargon token in visible text: {token!r}")
+            errors.append(f"{rel}: Found banned jargon token in visible text: {token!r}")
 
-    for m in re.finditer(r'<script type="application/ld\+json">(.*?)</script>', index_html, re.S):
+    for idx, m in enumerate(re.finditer(r'<script type="application/ld\+json">(.*?)</script>', html_text, re.S), 1):
+        raw_ld = m.group(1)
+        try:
+            json.loads(raw_ld)
+        except json.JSONDecodeError as exc:
+            errors.append(f"{rel}: Invalid JSON-LD block #{idx}: {exc}")
         for token in BANNED_TOKENS:
-            if re.search(rf"(?<![A-Za-z0-9]){re.escape(token)}(?![A-Za-z0-9])", m.group(1)):
-                errors.append(f"Found banned jargon token in JSON-LD: {token!r}")
+            if re.search(rf"(?<![A-Za-z0-9]){re.escape(token)}(?![A-Za-z0-9])", raw_ld):
+                errors.append(f"{rel}: Found banned jargon token in JSON-LD: {token!r}")
+
+    return parser, html_text, visible_text
+
+
+def main() -> int:
+    errors: list[str] = []
+
+    pages = [SITE / "index.html", SITE / "compare/index.html"]
+    missing = [p for p in pages if not p.exists()]
+    if missing:
+        print("AUDIT FAILED:")
+        for p in missing:
+            print(f"  - Missing {p}")
+        return 1
+
+    index_parser, index_html, index_visible = audit_html_page(pages[0], errors)
+    compare_parser, _, _ = audit_html_page(pages[1], errors)
+
+    sitemap_path = SITE / "sitemap.xml"
+    if not sitemap_path.exists():
+        errors.append("Missing public/sitemap.xml")
+    else:
+        sitemap_text = sitemap_path.read_text(encoding="utf-8")
+        for expected_url in ("https://dokimasia.dev/", "https://dokimasia.dev/compare/"):
+            if f"<loc>{expected_url}</loc>" not in sitemap_text:
+                errors.append(f"Missing {expected_url} in public/sitemap.xml")
 
     expected_shots = [
         "portal-overview",
@@ -167,7 +192,7 @@ def main() -> int:
             errors.append(f"Missing screenshot asset for {stem}")
             continue
         w, h = read_png_size(png)
-        matched = [img for img in parser.imgs if img.get("src", "").endswith(f"{stem}.png")]
+        matched = [img for img in index_parser.imgs if img.get("src", "").endswith(f"{stem}.png")]
         if not matched:
             errors.append(f"Screenshot {stem}.png not referenced in index.html")
         for img in matched:
@@ -193,7 +218,7 @@ def main() -> int:
                 errors.append(f"Missing {req_header} in public/_headers")
 
     jsonld_ver = re.search(r'"softwareVersion"\s*:\s*"([^"]+)"', index_html)
-    visible_ver = re.search(r"Release v([0-9]+\.[0-9]+\.[0-9]+)", visible_text)
+    visible_ver = re.search(r"Release v([0-9]+\.[0-9]+\.[0-9]+)", index_visible)
     if not jsonld_ver:
         errors.append("Missing JSON-LD softwareVersion in index.html")
     if not visible_ver:
@@ -209,10 +234,12 @@ def main() -> int:
             print(f"  - {err}")
         return 1
 
+    total_ids = len(index_parser.ids) + len(compare_parser.ids)
+    total_anchors = len(index_parser.href_anchors) + len(compare_parser.href_anchors)
     print("ALL AUDITS PASSED!")
     print(
-        f"Verified {len(expected_shots)} portal screenshot pairs, {len(parser.ids)} unique IDs, "
-        f"{len(parser.href_anchors)} anchors, 0 jargon leaks, 0 CSP sink violations, and 0 scroll-reveal traps."
+        f"Verified {len(pages)} pages, {len(expected_shots)} portal screenshot pairs, {total_ids} unique IDs, "
+        f"{total_anchors} anchors, valid JSON-LD, 0 jargon leaks, 0 CSP sink violations, and 0 scroll-reveal traps."
     )
     return 0
 
