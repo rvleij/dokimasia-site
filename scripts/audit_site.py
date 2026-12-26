@@ -193,6 +193,17 @@ def main() -> int:
                     errors.append(f"{dp.relative_to(SITE)}: Broken local docs link {target}")
             elif not local.is_file():
                 errors.append(f"{dp.relative_to(SITE)}: Broken local docs file link {target}")
+        # Ensure Mermaid diagrams are rendered as SVG figures, not bare code blocks
+        stripped_src = re.sub(r'<details class="doc-diagram-source">.*?</details>', "", dp_html, flags=re.S)
+        if 'data-lang="mermaid"' in stripped_src:
+            errors.append(f"{dp.relative_to(SITE)}: Raw unrendered Mermaid code block found outside .doc-diagram-source")
+        for m in re.finditer(r'(?:src|srcset)="(/assets/diagrams/[^"]+\.svg)"', dp_html):
+            svg_rel = m.group(1)
+            svg_path = SITE / svg_rel.lstrip("/")
+            if not svg_path.is_file():
+                errors.append(f"{dp.relative_to(SITE)}: Missing diagram SVG {svg_rel}")
+            elif "<foreignObject" in svg_path.read_text(encoding="utf-8"):
+                errors.append(f"{svg_rel}: Diagram SVG must not contain <foreignObject> (use pure SVG labels)")
 
     for agent_file in ("llms.txt", "llms-full.txt"):
         af = SITE / agent_file

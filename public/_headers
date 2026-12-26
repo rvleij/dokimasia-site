@@ -14,6 +14,9 @@
 /assets/images/*
   Cache-Control: public, max-age=86400
 
+/assets/diagrams/*
+  Cache-Control: public, max-age=86400
+
 /
   Link: </llms.txt>; rel="describedby"; type="text/markdown", </llms-full.txt>; rel="alternate"; type="text/markdown"
 

@@ -248,7 +248,19 @@
 
 <p>Defined in <a href="https://github.com/rvleij/dokimasia/blob/main/compose.yaml"><code>compose.yaml</code></a> (with local-build <a href="https://github.com/rvleij/dokimasia/blob/main/compose.build.yaml"><code>compose.build.yaml</code></a>, optional <code>--profile attachments</code>, <code>--profile operator</code>, and <a href="https://github.com/rvleij/dokimasia/blob/main/deploy/compose.auto-update.yaml"><code>deploy/compose.auto-update.yaml</code></a>). All 8 runtime services enforce <a href="https://github.com/rvleij/dokimasia/blob/main/deploy/seccomp-app.json"><code>deploy/seccomp-app.json</code></a> on <code>linux/amd64</code> and <code>linux/arm64</code> (<code>attachment-extractor</code> uses <a href="https://github.com/rvleij/dokimasia/blob/main/deploy/seccomp-extractor.json"><code>deploy/seccomp-extractor.json</code></a>). See <a href="/docs/hardening-isolation/"><code>docs/hardening-isolation.md</code></a> for the full isolation matrix.</p>
 
-<pre data-lang="mermaid"><code class="language-mermaid">flowchart TB
+<figure class="doc-diagram">
+  <div class="doc-diagram-stage">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="/assets/diagrams/architecture-1-dark.svg">
+      <img src="/assets/diagrams/architecture-1-light.svg" alt="Dokimasia Architecture flowchart 1" width="1675" height="769" loading="lazy">
+    </picture>
+  </div>
+  <figcaption class="doc-diagram-actions">
+    <span>Rendered flowchart · Open full-size SVG: <a href="/assets/diagrams/architecture-1-light.svg">light</a> / <a href="/assets/diagrams/architecture-1-dark.svg">dark</a></span>
+  </figcaption>
+  <details class="doc-diagram-source">
+    <summary>View Mermaid source</summary>
+    <pre data-lang="mermaid"><code class="language-mermaid">flowchart TB
   IMAP["IMAP Server (Mailcow / Fastmail / Gmail / IMAP)"]
   LLM["OpenAI-Compatible LLM API ([llm] + [investigator_llm])"]
   WebA2A["Passive DNS/RDAP/CT + Opt-In Web/A2A/VT"]
@@ -279,6 +291,8 @@
   Egress --&gt; Notify
   User --&gt; Portal
   Operator -. read-only / snapshots .-&gt; PG</code></pre>
+  </details>
+</figure>
 
 <div tabindex="0" role="region" aria-label="Documentation table" class="table-wrapper doc-table-wrap">
 <table class="doc-table">
