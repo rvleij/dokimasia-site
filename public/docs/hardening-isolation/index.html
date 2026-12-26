@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Container, Database, Egress &amp; Host Isolation (v2026.12.20 / Compose Schema 2) — Dokimasia Docs</title>
+<meta name="description" content="Starting with v2026.12.20 (Compose Schema 2), PostgreSQL roles, network boundaries, syscall filters, and a separate Docker controller strictly limit what…">
+<meta name="robots" content="index, follow">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f4ef">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b111d">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/styles.css">
+<link rel="canonical" href="https://dokimasia.dev/docs/hardening-isolation/">
+<link rel="alternate" type="text/markdown" href="/docs/hardening-isolation.md" title="Markdown version of Container, Database, Egress &amp; Host Isolation (v2026.12.20 / Compose Schema 2)">
+<link rel="alternate" type="text/markdown" href="/llms.txt" title="LLM-friendly documentation index">
+<meta property="og:title" content="Container, Database, Egress &amp; Host Isolation (v2026.12.20 / Compose Schema 2) — Dokimasia Docs">
+<meta property="og:description" content="Starting with v2026.12.20 (Compose Schema 2), PostgreSQL roles, network boundaries, syscall filters, and a separate Docker controller strictly limit what…">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="Dokimasia">
+<meta property="og:url" content="https://dokimasia.dev/docs/hardening-isolation/">
+<meta property="og:image" content="https://dokimasia.dev/assets/images/portal-overview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Container, Database, Egress &amp; Host Isolation (v2026.12.20 / Compose Schema 2) — Dokimasia Docs">
+<meta name="twitter:description" content="Starting with v2026.12.20 (Compose Schema 2), PostgreSQL roles, network boundaries, syscall filters, and a separate Docker controller strictly limit what…">
+<meta name="twitter:image" content="https://dokimasia.dev/assets/images/portal-overview.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Container, Database, Egress & Host Isolation (v2026.12.20 / Compose Schema 2)",
+  "description": "Starting with v2026.12.20 (Compose Schema 2), PostgreSQL roles, network boundaries, syscall filters, and a separate Docker controller strictly limit what\u2026",
+  "url": "https://dokimasia.dev/docs/hardening-isolation/",
+  "dateModified": "2026-12-26",
+  "inLanguage": "en",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "Dokimasia",
+    "url": "https://dokimasia.dev/"
+  },
+  "author": {
+    "@type": "Organization",
+    "name": "Dokimasia",
+    "url": "https://dokimasia.dev/"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Dokimasia",
+      "item": "https://dokimasia.dev/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Documentation",
+      "item": "https://dokimasia.dev/docs/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Hardening & isolation",
+      "item": "https://dokimasia.dev/docs/hardening-isolation/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a id="doc-hardening-isolation-brand-home-link" class="wordmark" href="/" aria-label="Dokimasia home">
+      <span class="wordmark-mark" aria-hidden="true">δ</span>
+      <span>Dokimasia</span>
+    </a>
+
+    <nav class="primary-nav" aria-label="Primary">
+      <a id="doc-hardening-isolation-nav-protection" href="/#protection">Protection</a>
+      <a id="doc-hardening-isolation-nav-portal" href="/#portal">Portal</a>
+      <a id="doc-hardening-isolation-nav-safety" href="/#safety">Safety</a>
+      <a id="doc-hardening-isolation-nav-compare" href="/compare/">Compare</a>
+      <a id="doc-hardening-isolation-nav-docs" href="/docs/" aria-current="page">Docs</a>
+      <a id="doc-hardening-isolation-nav-start" href="/#start">Get started</a>
+      <a id="doc-hardening-isolation-nav-faq" href="/#faq">FAQ</a>
+    </nav>
+
+    <div class="header-actions">
+      <a id="doc-hardening-isolation-header-github-link" class="btn btn-secondary btn-sm nav-cta" href="https://github.com/rvleij/dokimasia">GitHub</a>
+      <button id="doc-hardening-isolation-mobile-menu-open" type="button" class="menu-trigger" popovertarget="mobile-nav" aria-label="Open menu">Menu</button>
+    </div>
+  </div>
+</header>
+
+<nav id="mobile-nav" class="mobile-nav" popover aria-label="Mobile navigation">
+  <div class="mobile-nav-head">
+    <span class="mobile-nav-brand">
+      <span class="wordmark-mark" aria-hidden="true">δ</span>
+      <span class="mobile-nav-title">Dokimasia</span>
+    </span>
+    <button id="doc-hardening-isolation-mobile-menu-close" type="button" class="mobile-nav-close" popovertarget="mobile-nav" popovertargetaction="hide">Close</button>
+  </div>
+  <ul class="mobile-nav-list">
+    <li><a id="doc-hardening-isolation-mobile-protection" href="/#protection">Protection</a></li>
+    <li><a id="doc-hardening-isolation-mobile-portal" href="/#portal">Portal</a></li>
+    <li><a id="doc-hardening-isolation-mobile-safety" href="/#safety">Safety</a></li>
+    <li><a id="doc-hardening-isolation-mobile-compare" href="/compare/">Compare vs. Cloud Email Security</a></li>
+    <li><a id="doc-hardening-isolation-mobile-docs" href="/docs/" aria-current="page">Documentation</a></li>
+    <li><a id="doc-hardening-isolation-mobile-start" href="/#start">Get started</a></li>
+    <li><a id="doc-hardening-isolation-mobile-faq" href="/#faq">FAQ</a></li>
+    <li class="mobile-nav-divider"><a id="doc-hardening-isolation-mobile-llms" href="/llms.txt">llms.txt (AI agent index)</a></li>
+    <li><a id="doc-hardening-isolation-mobile-github" href="https://github.com/rvleij/dokimasia">View on GitHub</a></li>
+  </ul>
+</nav>
+
+<main id="main-content" class="docs-main">
+  <div class="container docs-layout">
+    <nav class="docs-sidebar" aria-label="Documentation navigation">
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Getting started</p>
+<ul>
+<li><a href="/docs/getting-started/">Getting started &amp; installation</a></li>
+<li><a href="/docs/imap-providers/">IMAP provider setup</a></li>
+<li><a href="/docs/llm-providers/">LLM models &amp; providers</a></li>
+<li><a href="/docs/updating/">Updating &amp; recovery</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Hosting &amp; integrations</p>
+<ul>
+<li><a href="/docs/hosting-tailscale/">Tailscale Serve hosting</a></li>
+<li><a href="/docs/hosting-lan-session/">LAN &amp; VPN hosting</a></li>
+<li><a href="/docs/hosting-reverse-proxy/">Reverse proxy hosting</a></li>
+<li><a href="/docs/home-assistant/">Home Assistant alerts</a></li>
+<li><a href="/docs/a2a-agents/">A2A specialist agents</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Security, privacy &amp; detection</p>
+<ul>
+<li><a href="/docs/architecture/">Architecture</a></li>
+<li><a href="/docs/decision-flow/">Decision flow</a></li>
+<li><a href="/docs/threat-model/">Threat model</a></li>
+<li><a href="/docs/privacy-and-outbound-data/">Privacy &amp; outbound data</a></li>
+<li><a href="/docs/hardening-isolation/" aria-current="page">Hardening &amp; isolation</a></li>
+<li><a href="/docs/attachment-extraction/">Attachment sandbox</a></li>
+<li><a href="/docs/campaign-metadata/">Campaign &amp; flood detection</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Operations &amp; portal</p>
+<ul>
+<li><a href="/docs/case-diagnostics/">Case diagnostics</a></li>
+<li><a href="/docs/flag-answers/">Portal decision choices</a></li>
+<li><a href="/docs/decision-quiet-hours/">Notification quiet hours</a></li>
+<li><a href="/docs/fp-domain-sources/">Domain comparison evidence</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Evaluation</p>
+<ul>
+<li><a href="/docs/commercial-comparison/">Commercial comparison</a></li>
+</ul>
+</div>
+<div class="docs-nav-group docs-nav-agent">
+<p class="docs-nav-heading">For AI agents</p>
+<ul>
+<li><a href="/llms.txt">llms.txt (index)</a></li>
+<li><a href="/llms-full.txt">llms-full.txt (bundle)</a></li>
+</ul>
+</div>
+</nav>
+
+    <article class="docs-article">
+      <nav class="docs-breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span aria-hidden="true">/</span>
+        <a href="/docs/">Docs</a>
+        <span aria-hidden="true">/</span>
+        <span>Security, privacy &amp; detection</span>
+      </nav>
+
+      <header class="docs-article-head">
+        <p class="eyebrow">Security, privacy &amp; detection</p>
+        <h1>Container, Database, Egress &amp; Host Isolation (v2026.12.20 / Compose Schema 2)</h1>
+        <div class="docs-meta">
+          <span>Synced from <code>rvleij/dokimasia@v2026.12.21.1 (9180ddf)</code> (2026-12-26)</span>
+          <span aria-hidden="true">·</span>
+          <a href="/docs/hardening-isolation.md">View Markdown</a>
+          <span aria-hidden="true">·</span>
+          <a href="https://github.com/rvleij/dokimasia/blob/main/docs/hardening-isolation.md">Edit on GitHub</a>
+        </div>
+      </header>
+
+      <details class="docs-toc" open>
+<summary>On this page</summary>
+<ul>
+<li><a href="#1-service--authority-matrix">1. Service &amp; Authority Matrix</a></li>
+<li><a href="#2-zero-owner-credentials--least-privilege-postgresql-roles">2. Zero Owner Credentials &amp; Least-Privilege PostgreSQL Roles</a></li>
+<li><a href="#3-imap-free-ops--per-mailbox-container-isolation">3. IMAP-Free ops &amp; Per-Mailbox Container Isolation</a></li>
+<li><a href="#4-two-path-egress-proxy--bounded-local-dns">4. Two-Path Egress Proxy &amp; Bounded Local DNS</a></li>
+<li><a href="#5-multi-arch-seccomp--extractor-fairness">5. Multi-Arch Seccomp &amp; Extractor Fairness</a></li>
+<li><a href="#6-complete-signed-mailbox-recovery">6. Complete Signed Mailbox Recovery</a></li>
+</ul>
+</details>
+
+      <div class="docs-prose">
+<p>Starting with <strong>v2026.12.20</strong> (Compose Schema 2), PostgreSQL roles, network boundaries, syscall filters, and a separate Docker controller strictly limit what each container can read or run.</p>
+
+<hr>
+
+<h2 id="1-service--authority-matrix">1. Service &amp; Authority Matrix</h2>
+
+<div tabindex="0" role="region" aria-label="Documentation table" class="table-wrapper doc-table-wrap">
+<table class="doc-table">
+<thead><tr><th scope="col">Service</th><th scope="col">Network Access</th><th scope="col">PostgreSQL Login</th><th scope="col">Secrets Held</th><th scope="col">Docker Socket</th><th scope="col">Seccomp</th></tr></thead>
+<tbody>
+<tr><td><strong><code>dokimasia</code></strong> <em>(or <code>dokimasia-&lt;label&gt;</code>)</em></td><td><code>db_worker_net</code> + <code>egress_net</code></td><td><code>dokimasia_worker</code> <em>(or <code>dokimasia_mb_&lt;slug&gt;</code> with PG17 RLS)</em></td><td>Own mailbox IMAP + LLM keys only</td><td><strong>None</strong></td><td><code>deploy/seccomp-app.json</code></td></tr>
+<tr><td><strong><code>ops</code></strong></td><td><code>db_worker_net</code> + <code>egress_net</code></td><td><code>dokimasia_ops</code></td><td><strong>Zero IMAP</strong>, LLM/embeddings + notify only</td><td><strong>None</strong></td><td><code>deploy/seccomp-app.json</code></td></tr>
+<tr><td><strong><code>portal</code></strong></td><td><code>db_portal_net</code> + <code>status_net</code> + <code>portal_ingress</code></td><td><code>dokimasia_cards</code> (views + RPCs only)</td><td>Portal session &amp; card signing keys only</td><td><strong>None</strong></td><td><code>deploy/seccomp-app.json</code></td></tr>
+<tr><td><strong><code>watchdog</code></strong> <em>(<code>operator</code>)</em></td><td><code>db_worker_net</code> + <code>egress_net</code></td><td><code>dokimasia_monitor</code> (read-only)</td><td>Notify credentials only</td><td><strong>None</strong></td><td><code>deploy/seccomp-app.json</code></td></tr>
+<tr><td><strong><code>status</code></strong> <em>(<code>operator</code>)</em></td><td><code>status_net</code></td><td><strong>None</strong> <em>(reads read-only state/admin-pub volumes)</em></td><td><strong>None</strong></td><td><strong>None</strong></td><td><code>deploy/seccomp-app.json</code></td></tr>
+<tr><td><strong><code>egress-proxy</code></strong></td><td><code>egress_net</code> + <code>worker_egress</code></td><td><strong>None</strong></td><td>Per-role proxy auth tokens only</td><td><strong>None</strong></td><td><code>deploy/seccomp-app.json</code></td></tr>
+<tr><td><strong><code>attachment-extractor</code></strong> <em>(<code>attachments</code>)</em></td><td><code>network_mode: none</code></td><td><strong>None</strong></td><td><strong>None</strong></td><td><strong>None</strong></td><td><code>deploy/seccomp-extractor.json</code></td></tr>
+<tr><td><strong><code>migrate</code></strong> <em>(one-shot)</em></td><td><code>db_worker_net</code></td><td>Owner (<code>dokimasia</code>) during migration only</td><td><strong>Zero IMAP / LLM / portal secrets</strong></td><td><strong>None</strong></td><td><code>deploy/seccomp-app.json</code></td></tr>
+<tr><td><strong><code>admin</code></strong> <em>(<code>operator</code> or <code>compose.auto-update.yaml</code>)</em></td><td><code>egress_net</code></td><td><strong>None</strong></td><td><strong>Zero IMAP / LLM / DB / portal / notify secrets</strong></td><td><code>/var/run/docker.sock</code> <em>(host-root equivalent)</em></td><td><code>deploy/seccomp-app.json</code></td></tr>
+</tbody>
+</table>
+</div>
+
+<blockquote class="doc-callout">
+<p><strong>Residual authority note:</strong> When <code>--profile operator</code> or <code>deploy/compose.auto-update.yaml</code> is enabled, <code>admin</code> (and its detached update executor) mounts <code>/var/run/docker.sock</code>, which is host-root equivalent despite holding zero app secrets. Default <code>compose.yaml</code> (and socketless <code>mode = "notify_only"</code>) never mounts <code>/var/run/docker.sock</code>.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="2-zero-owner-credentials--least-privilege-postgresql-roles">2. Zero Owner Credentials &amp; Least-Privilege PostgreSQL Roles</h2>
+
+<ul>
+<li><strong>No owner passwords in runtime containers:</strong> <code>PGPASSWORD</code>, <code>POSTGRES_PASSWORD</code>, and owner <code>DOKIMASIA_DSN</code> values go only to <code>postgres</code> and the one-shot <code>migrate</code> job (<code>deploy/env/*</code> + <code>dokimasia/service_env.py</code>). <code>service_env.validate_rendered()</code> and <code>migrate --verify-logins</code> fail closed if any runtime service references an owner role.</li>
+<li><strong>Scoped runtime roles (<code>025</code>–<code>031</code>):</strong>
+<ul>
+<li><code>dokimasia_worker</code> / <code>dokimasia_mb_&lt;slug&gt;</code> (isolated per-mailbox mode): scoped mail, baseline, decision, non-proof <code>profile_manual_portal</code> reads (<code>029</code>), and opt-in live-relation access (<code>029</code>, <code>031</code>). <code>028-mailbox-rls-isolation.sql</code> and <code>030-mailbox-recipients-and-campaigns.sql</code> enforce PostgreSQL 17 <strong><code>RESTRICTIVE</code> Row-Level Security</strong> bound to <code>session_user</code> via <code>STABLE</code> lookup so Mailbox A cannot read or mutate Mailbox B's mail, recipients, contacts, decisions, relation corpus, or notice batches.</li>
+<li><code>dokimasia_ops</code>: scheduled digest, feed, calibration, and cleanup jobs with <strong>zero IMAP credentials</strong> and zero direct mailbox writes.</li>
+<li><code>dokimasia_monitor</code>: read-only health views for <code>watchdog</code>.</li>
+<li><code>dokimasia_cards</code>: portal security-barrier views and guarded decision/recovery RPCs.</li>
+<li><code>dokimasia_backup</code>: isolated <code>BYPASSRLS</code> read-only role used solely by <code>dokimasia.backup_job</code> into a private <code>0700</code> volume (<code>dokimasia_admin_backups</code>), verified via <code>scripts/dokimasia-restore-verify.py</code>.</li>
+</ul></li>
+</ul>
+
+<hr>
+
+<h2 id="3-imap-free-ops--per-mailbox-container-isolation">3. IMAP-Free <code>ops</code> &amp; Per-Mailbox Container Isolation</h2>
+
+<ul>
+<li><strong>IMAP-free <code>ops</code>:</strong> Hourly <code>baseline</code>, 15-minute <code>profile-backfill</code>, and (when <code>operator_integrity = true</code>) periodic read-only <code>EXAMINE</code> moved-message review verification (<code>review_verify:&lt;mailbox&gt;</code> in RLS-scoped <code>dokimasia.meta</code>) run inside each mailbox worker (<code>dokimasia/worker_jobs.py</code>), keeping one writer per mailbox and removing all IMAP secrets and mailbox configs from <code>ops</code>. Docker-side integrity and deploy-watch observations for <code>operator_integrity = true</code> run inside the secret-free <code>admin</code> controller and publish read-only snapshots (<code>/admin-pub/admin-integrity.json</code>, <code>/admin-pub/admin-deploy-watch.json</code>) consumed by socketless <code>ops</code>, <code>status</code>, and <code>portal</code>.</li>
+<li><strong>Opt-in per-mailbox containers:</strong> Multi-mailbox hosts can run one isolated container, state volume, and <code>dokimasia_mb_&lt;slug&gt;</code> login per mailbox: Include any existing <code>-f</code> overrides and <code>--profile</code> flags. The helper checks each isolated login and confirms the old shared worker stopped before starting isolated workers. Revoke a removed mailbox's DB login with:
+<pre data-lang="bash"><code class="language-bash">python3 -m dokimasia.compose_isolation generate --write-env
+python3 scripts/dokimasia-upgrade-host.py --apply -f compose.yaml -f compose.isolated.yaml</code></pre>
+<pre data-lang="bash"><code class="language-bash">docker compose run --rm --no-deps migrate --revoke-mailbox &lt;label&gt;</code></pre></li>
+</ul>
+
+<hr>
+
+<h2 id="4-two-path-egress-proxy--bounded-local-dns">4. Two-Path Egress Proxy &amp; Bounded Local DNS</h2>
+
+<p>Runtime services sit on internal <code>egress_net</code> with no direct internet or LAN route. Permitted outbound traffic flows through <code>egress-proxy</code> (non-root, read-only, <code>cap_drop: [ALL]</code>, no host ports):</p>
+
+<ol>
+<li><strong>Path A — Per-role static allowlist proxy (<code>:3128</code> worker, <code>:3129</code> ops, <code>:3130</code> watchdog, <code>:3131</code> admin):</strong>
+<ul>
+<li>Authenticated per role via <code>DOKIMASIA_EGRESS_TOKEN_&lt;ROLE&gt;</code>.</li>
+<li>Allowlist generated into <code>config/.egress-allowlist.json</code> from <code>config/instance.toml</code> and <code>config/mailboxes/*.toml</code> (IMAP for <code>worker</code> only; configured LLM/embedding/web-search/VT/crt.sh/IANA/alerts/feeds/OCI registries).</li>
+<li>Configured LAN endpoints (e.g., local Ollama or LAN IMAP) are permitted via <code>allow_private = true</code>; loopback (<code>127.0.0.0/8</code>, <code>::1</code>), cloud metadata (<code>169.254.169.254</code>), and unallowlisted hosts are blocked (<code>403</code>).</li>
+<li>Supports optional corporate proxy chaining via <code>DOKIMASIA_UPSTREAM_PROXY</code> (configured LAN targets bypass it automatically).</li>
+</ul></li>
+<li><strong>Path B — Worker-only <code>GET</code>-only broker (<code>POST /fetch/public-get</code>):</strong>
+<ul>
+<li>Serves dynamic public lookups (<code>sender_website</code> IBAN checks and RFC 9224 IANA RDAP lookups + bounded same-domain redirects/referrals) without allowing wildcard HTTPS <code>CONNECT</code>.</li>
+<li>Enforces HTTPS port 443, zero query strings, public unicast IP pinning on every hop against DNS rebinding, and per-mailbox rate limits.</li>
+</ul></li>
+<li><strong>Bounded UDP + TCP local DNS forwarder (<code>:5353</code>, zero DoH):</strong>
+<ul>
+<li>Uses your host/LAN <code>/etc/resolv.conf</code> resolvers without DNS-over-HTTPS.</li>
+<li>Permits <code>A</code>, <code>AAAA</code>, <code>TXT</code>, <code>MX</code>, <code>NS</code>, <code>CNAME</code>, <code>SOA</code>, <code>CAA</code> only, refuses <code>ANY</code>/<code>AXFR</code>/<code>IXFR</code>/<code>NULL</code>/<code>PTR</code>, verifies transaction IDs, falls back to TCP on <code>TC=1</code>, and rate-limits per client.</li>
+</ul></li>
+</ol>
+
+<h3 id="verifying-provider-connectivity-after-config-changes">Verifying provider connectivity after config changes</h3>
+
+<ol>
+<li>Configure provider hostnames and ports (use a routable LAN IP or Compose service name for local models — <code>127.0.0.1</code> inside a container points to itself).</li>
+<li>Regenerate the policy and recreate <code>egress-proxy</code> plus affected services (the proxy loads <code>config/.egress-allowlist.json</code> at startup):
+<pre data-lang="bash"><code class="language-bash">python3 -m dokimasia.service_env
+docker compose up -d egress-proxy dokimasia ops</code></pre></li>
+<li>Check <code>docker compose logs --since 30m egress-proxy</code> for <code>egress failure</code> notices (rate-limited, never exposes URLs or credentials), and verify actual triage, investigation, DNS, and RDAP results with synthetic test messages.</li>
+</ol>
+
+<hr>
+
+<h2 id="5-multi-arch-seccomp--extractor-fairness">5. Multi-Arch Seccomp &amp; Extractor Fairness</h2>
+
+<ul>
+<li><strong>Default-on <code>deploy/seccomp-app.json</code>:</strong> Enforced across all 8 runtime services and per-mailbox workers on <code>linux/amd64</code> and <code>linux/arm64</code> (blocks <code>ptrace</code>, <code>mount</code>, <code>bpf</code>, <code>io_uring_*</code>, <code>setns</code>/<code>unshare</code>, <code>CLONE_NEW*</code>, <code>memfd_*</code>, exotic sockets, etc.; returns <code>ENOSYS</code> on <code>clone3</code>). Set <code>DOKIMASIA_APP_SECCOMP=unconfined</code> in <code>.env</code> only if an unusual kernel requires it.</li>
+<li><strong>Extractor probe &amp; fairness isolation (<code>dokimasia/attachment_server.py</code>):</strong> Health probes use dedicated <code>probe_slots</code> independent of <code>work_slots</code> (3), keeping healthchecks <code>&lt; 200ms</code> under 100% PDF/OCR load, while header-first per-mailbox admission caps (<code>max_per_mailbox = 2</code>, round-robin turns) stop one busy mailbox from starving others.</li>
+</ul>
+
+<hr>
+
+<h2 id="6-complete-signed-mailbox-recovery">6. Complete Signed Mailbox Recovery</h2>
+
+<ul>
+<li>Resuming a mailbox paused on uncertain IMAP receipts displays <strong>every</strong> unacknowledged action (ID, operation, timestamp, reason, checklist) under <code>MANAGE_WRITES</code>, strict <code>Origin</code>, and CSRF protection.</li>
+<li>Confirmation uses a compact, expiring HMAC token bound to principal, mailbox, policy generation, and exact action IDs/states, rechecked atomically under the mailbox lock.</li>
+<li>Original <code>profile_action_receipt</code> rows remain immutable; resolutions record in <code>profile_action_receipt_resolution</code> (<code>024</code>) with no automatic retry or undo. Large action sets use the zero-argv CLI:
+<pre data-lang="bash"><code class="language-bash">python3 -m dokimasia.profile_actions recovery-review --mailbox &lt;addr&gt; --out-manifest /tmp/recovery.json
+python3 -m dokimasia.profile_actions resume --mailbox &lt;addr&gt; --review-manifest /tmp/recovery.json --confirm-stdin</code></pre></li>
+</ul>
+      </div>
+
+      <nav class="docs-pager" aria-label="Adjacent documentation">
+        <a class="docs-pager-link docs-pager-prev" href="/docs/privacy-and-outbound-data/"><span>Previous</span><strong>Privacy &amp; outbound data</strong></a>
+        <a class="docs-pager-link docs-pager-next" href="/docs/attachment-extraction/"><span>Next</span><strong>Attachment sandbox</strong></a>
+      </nav>
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-inner">
+      <p>
+        <strong>Dokimasia</strong> · Open-source, self-hosted email security under
+        <a id="doc-hardening-isolation-footer-license-link" href="https://www.gnu.org/licenses/agpl-3.0.html">AGPL-3.0-or-later</a>
+      </p>
+      <div class="footer-links">
+        <a id="doc-hardening-isolation-footer-home-link" href="/">Overview</a>
+        <a id="doc-hardening-isolation-footer-compare-link" href="/compare/">Compare</a>
+        <a id="doc-hardening-isolation-footer-docs-link" href="/docs/">Documentation</a>
+        <a id="doc-hardening-isolation-footer-llms-link" href="/llms.txt">llms.txt</a>
+        <a id="doc-hardening-isolation-footer-github-link" href="https://github.com/rvleij/dokimasia">GitHub</a>
+        <a id="doc-hardening-isolation-footer-security-link" href="https://github.com/rvleij/dokimasia/blob/main/SECURITY.md">Security Policy</a>
+      </div>
+    </div>
+    <p class="disclaimer">
+      Independent open-source project. Not affiliated with, endorsed by, or connected to any commercial email security vendor.
+    </p>
+  </div>
+</footer>
+
+<script type="module" src="/assets/site.js"></script>
+<script defer src="https://stats.vleij.com/script.js" data-website-id="01a25abe-e3d8-7505-bdcc-b44b8d94d15c"></script>
+</body>
+</html>

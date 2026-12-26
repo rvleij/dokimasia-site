@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Metadata Campaign Correlation, Arrival Anomalies &amp; Flood Detection — Dokimasia Docs</title>
+<meta name="description" content="Cross-mailbox metadata correlation is strictly an observation hint — never a sender reputation score, verdict, or routing permission. Every mailbox&#x27;s…">
+<meta name="robots" content="index, follow">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f4ef">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b111d">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/styles.css">
+<link rel="canonical" href="https://dokimasia.dev/docs/campaign-metadata/">
+<link rel="alternate" type="text/markdown" href="/docs/campaign-metadata.md" title="Markdown version of Metadata Campaign Correlation, Arrival Anomalies &amp; Flood Detection">
+<link rel="alternate" type="text/markdown" href="/llms.txt" title="LLM-friendly documentation index">
+<meta property="og:title" content="Metadata Campaign Correlation, Arrival Anomalies &amp; Flood Detection — Dokimasia Docs">
+<meta property="og:description" content="Cross-mailbox metadata correlation is strictly an observation hint — never a sender reputation score, verdict, or routing permission. Every mailbox&#x27;s…">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="Dokimasia">
+<meta property="og:url" content="https://dokimasia.dev/docs/campaign-metadata/">
+<meta property="og:image" content="https://dokimasia.dev/assets/images/portal-overview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Metadata Campaign Correlation, Arrival Anomalies &amp; Flood Detection — Dokimasia Docs">
+<meta name="twitter:description" content="Cross-mailbox metadata correlation is strictly an observation hint — never a sender reputation score, verdict, or routing permission. Every mailbox&#x27;s…">
+<meta name="twitter:image" content="https://dokimasia.dev/assets/images/portal-overview.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Metadata Campaign Correlation, Arrival Anomalies & Flood Detection",
+  "description": "Cross-mailbox metadata correlation is strictly an observation hint \u2014 never a sender reputation score, verdict, or routing permission. Every mailbox's\u2026",
+  "url": "https://dokimasia.dev/docs/campaign-metadata/",
+  "dateModified": "2026-12-26",
+  "inLanguage": "en",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "Dokimasia",
+    "url": "https://dokimasia.dev/"
+  },
+  "author": {
+    "@type": "Organization",
+    "name": "Dokimasia",
+    "url": "https://dokimasia.dev/"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Dokimasia",
+      "item": "https://dokimasia.dev/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Documentation",
+      "item": "https://dokimasia.dev/docs/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Campaign & flood detection",
+      "item": "https://dokimasia.dev/docs/campaign-metadata/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a id="doc-campaign-metadata-brand-home-link" class="wordmark" href="/" aria-label="Dokimasia home">
+      <span class="wordmark-mark" aria-hidden="true">δ</span>
+      <span>Dokimasia</span>
+    </a>
+
+    <nav class="primary-nav" aria-label="Primary">
+      <a id="doc-campaign-metadata-nav-protection" href="/#protection">Protection</a>
+      <a id="doc-campaign-metadata-nav-portal" href="/#portal">Portal</a>
+      <a id="doc-campaign-metadata-nav-safety" href="/#safety">Safety</a>
+      <a id="doc-campaign-metadata-nav-compare" href="/compare/">Compare</a>
+      <a id="doc-campaign-metadata-nav-docs" href="/docs/" aria-current="page">Docs</a>
+      <a id="doc-campaign-metadata-nav-start" href="/#start">Get started</a>
+      <a id="doc-campaign-metadata-nav-faq" href="/#faq">FAQ</a>
+    </nav>
+
+    <div class="header-actions">
+      <a id="doc-campaign-metadata-header-github-link" class="btn btn-secondary btn-sm nav-cta" href="https://github.com/rvleij/dokimasia">GitHub</a>
+      <button id="doc-campaign-metadata-mobile-menu-open" type="button" class="menu-trigger" popovertarget="mobile-nav" aria-label="Open menu">Menu</button>
+    </div>
+  </div>
+</header>
+
+<nav id="mobile-nav" class="mobile-nav" popover aria-label="Mobile navigation">
+  <div class="mobile-nav-head">
+    <span class="mobile-nav-brand">
+      <span class="wordmark-mark" aria-hidden="true">δ</span>
+      <span class="mobile-nav-title">Dokimasia</span>
+    </span>
+    <button id="doc-campaign-metadata-mobile-menu-close" type="button" class="mobile-nav-close" popovertarget="mobile-nav" popovertargetaction="hide">Close</button>
+  </div>
+  <ul class="mobile-nav-list">
+    <li><a id="doc-campaign-metadata-mobile-protection" href="/#protection">Protection</a></li>
+    <li><a id="doc-campaign-metadata-mobile-portal" href="/#portal">Portal</a></li>
+    <li><a id="doc-campaign-metadata-mobile-safety" href="/#safety">Safety</a></li>
+    <li><a id="doc-campaign-metadata-mobile-compare" href="/compare/">Compare vs. Cloud Email Security</a></li>
+    <li><a id="doc-campaign-metadata-mobile-docs" href="/docs/" aria-current="page">Documentation</a></li>
+    <li><a id="doc-campaign-metadata-mobile-start" href="/#start">Get started</a></li>
+    <li><a id="doc-campaign-metadata-mobile-faq" href="/#faq">FAQ</a></li>
+    <li class="mobile-nav-divider"><a id="doc-campaign-metadata-mobile-llms" href="/llms.txt">llms.txt (AI agent index)</a></li>
+    <li><a id="doc-campaign-metadata-mobile-github" href="https://github.com/rvleij/dokimasia">View on GitHub</a></li>
+  </ul>
+</nav>
+
+<main id="main-content" class="docs-main">
+  <div class="container docs-layout">
+    <nav class="docs-sidebar" aria-label="Documentation navigation">
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Getting started</p>
+<ul>
+<li><a href="/docs/getting-started/">Getting started &amp; installation</a></li>
+<li><a href="/docs/imap-providers/">IMAP provider setup</a></li>
+<li><a href="/docs/llm-providers/">LLM models &amp; providers</a></li>
+<li><a href="/docs/updating/">Updating &amp; recovery</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Hosting &amp; integrations</p>
+<ul>
+<li><a href="/docs/hosting-tailscale/">Tailscale Serve hosting</a></li>
+<li><a href="/docs/hosting-lan-session/">LAN &amp; VPN hosting</a></li>
+<li><a href="/docs/hosting-reverse-proxy/">Reverse proxy hosting</a></li>
+<li><a href="/docs/home-assistant/">Home Assistant alerts</a></li>
+<li><a href="/docs/a2a-agents/">A2A specialist agents</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Security, privacy &amp; detection</p>
+<ul>
+<li><a href="/docs/architecture/">Architecture</a></li>
+<li><a href="/docs/decision-flow/">Decision flow</a></li>
+<li><a href="/docs/threat-model/">Threat model</a></li>
+<li><a href="/docs/privacy-and-outbound-data/">Privacy &amp; outbound data</a></li>
+<li><a href="/docs/hardening-isolation/">Hardening &amp; isolation</a></li>
+<li><a href="/docs/attachment-extraction/">Attachment sandbox</a></li>
+<li><a href="/docs/campaign-metadata/" aria-current="page">Campaign &amp; flood detection</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Operations &amp; portal</p>
+<ul>
+<li><a href="/docs/case-diagnostics/">Case diagnostics</a></li>
+<li><a href="/docs/flag-answers/">Portal decision choices</a></li>
+<li><a href="/docs/decision-quiet-hours/">Notification quiet hours</a></li>
+<li><a href="/docs/fp-domain-sources/">Domain comparison evidence</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Evaluation</p>
+<ul>
+<li><a href="/docs/commercial-comparison/">Commercial comparison</a></li>
+</ul>
+</div>
+<div class="docs-nav-group docs-nav-agent">
+<p class="docs-nav-heading">For AI agents</p>
+<ul>
+<li><a href="/llms.txt">llms.txt (index)</a></li>
+<li><a href="/llms-full.txt">llms-full.txt (bundle)</a></li>
+</ul>
+</div>
+</nav>
+
+    <article class="docs-article">
+      <nav class="docs-breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span aria-hidden="true">/</span>
+        <a href="/docs/">Docs</a>
+        <span aria-hidden="true">/</span>
+        <span>Security, privacy &amp; detection</span>
+      </nav>
+
+      <header class="docs-article-head">
+        <p class="eyebrow">Security, privacy &amp; detection</p>
+        <h1>Metadata Campaign Correlation, Arrival Anomalies &amp; Flood Detection</h1>
+        <div class="docs-meta">
+          <span>Synced from <code>rvleij/dokimasia@v2026.12.21.1 (9180ddf)</code> (2026-12-26)</span>
+          <span aria-hidden="true">·</span>
+          <a href="/docs/campaign-metadata.md">View Markdown</a>
+          <span aria-hidden="true">·</span>
+          <a href="https://github.com/rvleij/dokimasia/blob/main/docs/campaign-metadata.md">Edit on GitHub</a>
+        </div>
+      </header>
+
+      <details class="docs-toc" open>
+<summary>On this page</summary>
+<ul>
+<li><a href="#privacy--authority-boundaries">Privacy &amp; Authority Boundaries</a></li>
+<li><a href="#correlation-windows--retention">Correlation Windows &amp; Retention</a></li>
+<li><a href="#per-correspondent-arrival-anomalies">Per-Correspondent Arrival Anomalies</a></li>
+<li><a href="#mailbox-wide-email-bombing-flood-detection">Mailbox-Wide Email-Bombing Flood Detection</a></li>
+<li><a href="#cross-mailbox-privacy-boundary">Cross-Mailbox Privacy Boundary</a></li>
+<li><a href="#offline--postgresql-verification">Offline &amp; PostgreSQL Verification</a></li>
+</ul>
+</details>
+
+      <div class="docs-prose">
+<h2 id="privacy--authority-boundaries">Privacy &amp; Authority Boundaries</h2>
+
+<p>Cross-mailbox metadata correlation is strictly an observation hint — <strong>never</strong> a sender reputation score, verdict, or routing permission. Every mailbox's sender reputation and campaign decisions stay completely isolated per mailbox. Matching a shared metadata shape never elevates risk on its own, since newsletters and ordinary transactional alerts commonly share structure across mailboxes.</p>
+
+<p>Correlation keys use only the offline Public Suffix List registrable sender domain paired with eight coarse structural booleans (such as whether an attachment container, mailing-list header, or reply header is present). No subject, body, link, filename, attachment content, content hash, or sender local-part enters shared tables.</p>
+
+<p>The bundled Mozilla Public Suffix List (sourced verbatim from <code>/usr/share/publicsuffix/public_suffix_list.dat</code> with its MPL-2.0 notice at <code>dokimasia/public_suffix_list.dat</code>, SHA-256 <code>f3604fee29f4a2234547ca068da1e4c6a1c480418f1c418d4b4040633be501b4</code>) handles ICANN and private sections, longest-match rules, wildcards, and exceptions completely offline with zero runtime network traffic. Unknown suffixes keep the exact host instead of guessing two labels; bare public suffixes and invalid hosts are ignored. Internationalized DNS names are normalized carefully without merging unrelated tenants via lossy Unicode mappings.</p>
+
+<h2 id="correlation-windows--retention">Correlation Windows &amp; Retention</h2>
+
+<ul>
+<li><strong>Rolling 24-hour campaign grouping:</strong> Each newly seen message joins an existing random campaign reference when a matching observation was seen in the previous 24 hours (<code>arrival - 24h &lt; observed_at &lt;= arrival</code>), rather than rigid calendar-day buckets. Repeated observations of the same mailbox and <code>Message-ID</code> never extend or inflate counts.</li>
+<li><strong>Lazy 30-day expiration:</strong> During shared campaign writes, observations older than 30 days and unreferenced campaigns anchored over 30 days ago expire automatically. Existing mailbox audit logs and <code>Message-ID</code> histories are never deleted by campaign cleanup.</li>
+<li><strong>Transactional updates:</strong> Campaign observations and decision evidence commit atomically alongside the classified message record (never on dry runs, skipped mail, duplicates, or failed model calls).</li>
+</ul>
+
+<h2 id="per-correspondent-arrival-anomalies">Per-Correspondent Arrival Anomalies</h2>
+
+<p>Only successfully classified messages with a valid <code>Message-ID</code> contribute to arrival statistics (duplicates, errors, and skipped messages are excluded). On live incoming mail, arrival time comes from first observation rather than the sender's <code>Date</code> header; during historical <code>INBOX</code> catch-up slices, arrival time uses the message's <code>Date</code> header clamped to <code>&lt;= now</code> so older mail never inflates current-hour bursts.</p>
+
+<p>For each exact mailbox and correspondent, current rolling hour, day, and week counts are compared against a historical baseline ending 24 hours earlier (looking back up to 28 days, using only complete observed baseline windows rather than fabricated zeros):</p>
+
+<ul>
+<li><strong>Hour anomaly:</strong> At least 20 messages in the past hour <strong>and</strong> at least 10× the prior hourly rate (requires at least 7 measured days and 7 baseline messages).</li>
+<li><strong>Day anomaly:</strong> Strictly above <code>max(20, 5 × median, median + 6 × max(1, MAD))</code> across complete observed 24-hour windows (7–28 days).</li>
+<li><strong>Week anomaly:</strong> Strictly above <code>max(50, 5 × median, median + 6 × max(1, MAD))</code> across four complete 7-day windows.</li>
+</ul>
+
+<p>Arrival-volume anomalies can raise a warning floor only to <code>review</code> — never to <code>suspicious</code> or <code>phishing</code> — and can never lower an existing security floor. Unseen UTC send hours (requiring at least 20 prior classified messages across 7+ days) are surfaced as context for review without raising risk on their own.</p>
+
+<h2 id="mailbox-wide-email-bombing-flood-detection">Mailbox-Wide Email-Bombing Flood Detection</h2>
+
+<p>Dokimasia also detects <strong>subscription-bombing / email-bombing floods</strong> designed to bury genuine bank, MFA, or account-takeover alerts under sudden waves of confirmation signups — without false-triggering on legitimate company or family message threads:</p>
+
+<ul>
+<li><strong>Distinct domains &amp; exclusions:</strong> Scans classified arrivals in the mailbox over a rolling <strong>15-minute window</strong> (up to 500 recent messages, including the current arrival), <strong>excluding</strong> established two-way contacts, reply turns (<code>In-Reply-To</code> or <code>Re:</code>/<code>Aw:</code>/<code>Antw:</code>/<code>Sv:</code> subjects), and historical <code>INBOX</code> catch-up slices (catch-up bypasses live flood detection completely so backlog triage never triggers false flood alerts). Grouping by <strong>registrable sender domain</strong> collapses bursts from a single company or consumer provider cleanly.</li>
+<li><strong>Corroborated adaptive trigger (primary):</strong>
+<ul>
+<li>Adaptive threshold: <code>max(adaptive_floor, 5.0 × baseline_p95_15m)</code>, where each mailbox's normal 15-minute pace comes from its 90-day learned baseline, and <code>adaptive_floor</code> is <strong>12</strong> for low-volume or personal mailboxes and <strong>25</strong> for high-cold support or billing mailboxes (or baseline <code>p95 &gt; 2.0</code>).</li>
+<li><strong>Corroboration requirement:</strong> At least <strong>50%</strong> (and at least <strong>8</strong> distinct domains) of the surge must carry bulk, mailing-list, automated signup (<code>noreply</code>/<code>newsletter</code>/<code>welcome</code>/<code>confirm</code>), or multilingual signup/confirmation cues — never raw volume alone.</li>
+</ul></li>
+<li><strong>Extreme multi-domain safety net:</strong> Even without subscription cues, an extraordinary surge exceeding <code>max(40, 8.0 × baseline_p95_15m)</code> distinct non-reply, non-mature domains triggers flood mode.</li>
+<li><strong>Alert consolidation &amp; cooldown:</strong> When a flood activates, Dokimasia holds flood status active for 30 minutes (extending while the surge continues), emits <strong>one consolidated high-priority flood alert</strong> per 6-hour cooldown, and shows an urgent flood banner on the portal <strong>Overview</strong> page.</li>
+<li><strong>Protecting buried real alerts:</strong>
+<ul>
+<li>Any arriving security, MFA, password-reset, or bank alert while flood mode is active is flagged as a likely <strong>buried flood alert</strong> and pushed immediately without waiting for background investigation.</li>
+<li>Routine low-severity cold-sender notifications are temporarily suppressed during an active flood to prevent notification fatigue, while hard security signals, IBAN warnings, and IMAP flagging remain unaffected.</li>
+</ul></li>
+</ul>
+
+<h2 id="cross-mailbox-privacy-boundary">Cross-Mailbox Privacy Boundary</h2>
+
+<p>Evidence records shared with a worker carry only the anonymous campaign reference, sender domain, coarse shape booleans, and whether another local mailbox observed the same metadata — never another mailbox's address, <code>Message-ID</code>, subject, body, or human conclusion.</p>
+
+<h2 id="offline--postgresql-verification">Offline &amp; PostgreSQL Verification</h2>
+
+<p>Run the isolated offline test suite (zero network or database credentials required) or the disposable PostgreSQL suite:</p>
+
+<pre data-lang="bash"><code class="language-bash">env -i PATH="$PATH" PYTHONDONTWRITEBYTECODE=1 python3 -B tests/run_campaign_offline.py
+python3 scripts/test_disposable_pg.py tests/test_campaign_pg.py</code></pre>
+
+<p>Never point PostgreSQL tests at a production database.</p>
+      </div>
+
+      <nav class="docs-pager" aria-label="Adjacent documentation">
+        <a class="docs-pager-link docs-pager-prev" href="/docs/attachment-extraction/"><span>Previous</span><strong>Attachment sandbox</strong></a>
+        <a class="docs-pager-link docs-pager-next" href="/docs/case-diagnostics/"><span>Next</span><strong>Case diagnostics</strong></a>
+      </nav>
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-inner">
+      <p>
+        <strong>Dokimasia</strong> · Open-source, self-hosted email security under
+        <a id="doc-campaign-metadata-footer-license-link" href="https://www.gnu.org/licenses/agpl-3.0.html">AGPL-3.0-or-later</a>
+      </p>
+      <div class="footer-links">
+        <a id="doc-campaign-metadata-footer-home-link" href="/">Overview</a>
+        <a id="doc-campaign-metadata-footer-compare-link" href="/compare/">Compare</a>
+        <a id="doc-campaign-metadata-footer-docs-link" href="/docs/">Documentation</a>
+        <a id="doc-campaign-metadata-footer-llms-link" href="/llms.txt">llms.txt</a>
+        <a id="doc-campaign-metadata-footer-github-link" href="https://github.com/rvleij/dokimasia">GitHub</a>
+        <a id="doc-campaign-metadata-footer-security-link" href="https://github.com/rvleij/dokimasia/blob/main/SECURITY.md">Security Policy</a>
+      </div>
+    </div>
+    <p class="disclaimer">
+      Independent open-source project. Not affiliated with, endorsed by, or connected to any commercial email security vendor.
+    </p>
+  </div>
+</footer>
+
+<script type="module" src="/assets/site.js"></script>
+<script defer src="https://stats.vleij.com/script.js" data-website-id="01a25abe-e3d8-7505-bdcc-b44b8d94d15c"></script>
+</body>
+</html>

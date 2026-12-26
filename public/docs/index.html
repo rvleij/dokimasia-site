@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Documentation — Dokimasia Self-Hosted Email Security</title>
+<meta name="description" content="Complete Dokimasia documentation: Docker Compose setup, IMAP providers (Mailcow, Dovecot, Fastmail, Gmail), local and cloud LLM guides, threat model, privacy matrix, and hardening.">
+<meta name="robots" content="index, follow">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f4ef">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b111d">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/styles.css">
+<link rel="canonical" href="https://dokimasia.dev/docs/">
+<link rel="alternate" type="text/markdown" href="/llms.txt" title="LLM-friendly documentation index">
+<link rel="alternate" type="text/markdown" href="/llms-full.txt" title="Full documentation bundle in Markdown">
+<meta property="og:title" content="Documentation — Dokimasia">
+<meta property="og:description" content="Installation, IMAP &amp; LLM setup, privacy matrix, threat model, hardening, and operations guides for self-hosted Dokimasia.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="Dokimasia">
+<meta property="og:url" content="https://dokimasia.dev/docs/">
+<meta property="og:image" content="https://dokimasia.dev/assets/images/portal-overview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Documentation — Dokimasia">
+<meta name="twitter:description" content="Self-hosted email security docs in HTML for humans and clean Markdown (llms.txt / llms-full.txt) for AI agents.">
+<meta name="twitter:image" content="https://dokimasia.dev/assets/images/portal-overview.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "name": "Dokimasia Documentation",
+  "url": "https://dokimasia.dev/docs/",
+  "dateModified": "2026-12-26",
+  "description": "Self-hosted AI email security documentation for Dokimasia: Docker Compose setup, IMAP providers (Mailcow, Dovecot, Fastmail, Gmail), LLM models, threat model, privacy matrix, and hardening.",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "Dokimasia",
+    "url": "https://dokimasia.dev/"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Dokimasia",
+      "item": "https://dokimasia.dev/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Documentation",
+      "item": "https://dokimasia.dev/docs/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a id="docs-hub-brand-home-link" class="wordmark" href="/" aria-label="Dokimasia home">
+      <span class="wordmark-mark" aria-hidden="true">δ</span>
+      <span>Dokimasia</span>
+    </a>
+
+    <nav class="primary-nav" aria-label="Primary">
+      <a id="docs-hub-nav-protection" href="/#protection">Protection</a>
+      <a id="docs-hub-nav-portal" href="/#portal">Portal</a>
+      <a id="docs-hub-nav-safety" href="/#safety">Safety</a>
+      <a id="docs-hub-nav-compare" href="/compare/">Compare</a>
+      <a id="docs-hub-nav-docs" href="/docs/" aria-current="page">Docs</a>
+      <a id="docs-hub-nav-start" href="/#start">Get started</a>
+      <a id="docs-hub-nav-faq" href="/#faq">FAQ</a>
+    </nav>
+
+    <div class="header-actions">
+      <a id="docs-hub-header-github-link" class="btn btn-secondary btn-sm nav-cta" href="https://github.com/rvleij/dokimasia">GitHub</a>
+      <button id="docs-hub-mobile-menu-open" type="button" class="menu-trigger" popovertarget="mobile-nav" aria-label="Open menu">Menu</button>
+    </div>
+  </div>
+</header>
+
+<nav id="mobile-nav" class="mobile-nav" popover aria-label="Mobile navigation">
+  <div class="mobile-nav-head">
+    <span class="mobile-nav-brand">
+      <span class="wordmark-mark" aria-hidden="true">δ</span>
+      <span class="mobile-nav-title">Dokimasia</span>
+    </span>
+    <button id="docs-hub-mobile-menu-close" type="button" class="mobile-nav-close" popovertarget="mobile-nav" popovertargetaction="hide">Close</button>
+  </div>
+  <ul class="mobile-nav-list">
+    <li><a id="docs-hub-mobile-protection" href="/#protection">Protection</a></li>
+    <li><a id="docs-hub-mobile-portal" href="/#portal">Portal</a></li>
+    <li><a id="docs-hub-mobile-safety" href="/#safety">Safety</a></li>
+    <li><a id="docs-hub-mobile-compare" href="/compare/">Compare vs. Cloud Email Security</a></li>
+    <li><a id="docs-hub-mobile-docs" href="/docs/" aria-current="page">Documentation</a></li>
+    <li><a id="docs-hub-mobile-start" href="/#start">Get started</a></li>
+    <li><a id="docs-hub-mobile-faq" href="/#faq">FAQ</a></li>
+    <li class="mobile-nav-divider"><a id="docs-hub-mobile-llms" href="/llms.txt">llms.txt (AI agent index)</a></li>
+    <li><a id="docs-hub-mobile-github" href="https://github.com/rvleij/dokimasia">View on GitHub</a></li>
+  </ul>
+</nav>
+
+<main id="main-content">
+  <section class="hero">
+    <div class="container">
+      <div class="hero-copy compare-hero-copy">
+        <p class="eyebrow">Documentation &nbsp;·&nbsp; Synced from <code>rvleij/dokimasia@v2026.12.21.1 (9180ddf)</code></p>
+        <h1>Dokimasia documentation, for humans and AI agents.</h1>
+        <p class="hero-lead">
+          Every public guide from the Dokimasia repository is published here as clean, searchable HTML — and mirrored
+          as raw Markdown alongside <code>llms.txt</code> and <code>llms-full.txt</code> so coding and research agents
+          can read the entire reference in a single request.
+        </p>
+        <div class="cta-row">
+          <a id="docs-hub-start-cta" class="btn btn-primary" href="/docs/getting-started/">Start with installation</a>
+          <a id="docs-hub-llms-cta" class="btn btn-secondary" href="/llms.txt">Open llms.txt</a>
+          <a id="docs-hub-llms-full-link" class="inline-link" href="/llms-full.txt">Download llms-full.txt (full bundle)</a>
+        </div>
+        <ul class="trust-strip" aria-label="Documentation formats">
+          <li>21 HTML guides</li>
+          <li>Per-page .md mirrors</li>
+          <li>llms.txt index</li>
+          <li>llms-full.txt bundle</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+<section id="cat-getting-started" class="section">
+  <div class="container">
+    <div class="section-head">
+      <p class="section-kicker">01 &nbsp;·&nbsp; Getting started</p>
+      <h2>Getting started</h2>
+      <p>Install with Docker Compose, connect your IMAP mailbox and LLM provider, and keep the stack updated.</p>
+    </div>
+    <div class="docs-card-grid">
+<article class="docs-card">
+  <h3><a href="/docs/getting-started/">Getting started &amp; installation</a></h3>
+  <p>Prerequisites, Docker Compose setup, rollout modes (dark, flag_only, move), and first verification.</p>
+  <p class="docs-card-links"><a href="/docs/getting-started/">Read HTML</a> · <a href="/docs/getting-started.md">Markdown</a></p>
+</article>
+<article class="docs-card">
+  <h3><a href="/docs/imap-providers/">IMAP provider setup</a></h3>
+  <p>Configuration for Mailcow, Dovecot, Fastmail, Gmail (App Password), and generic IMAP servers.</p>
+  <p class="docs-card-links"><a href="/docs/imap-providers/">Read HTML</a> · <a href="/docs/imap-providers.md">Markdown</a></p>
+</article>
+<article class="docs-card">
+  <h3><a href="/docs/llm-providers/">LLM models &amp; providers</a></h3>
+  <p>Using OpenAI, OpenRouter, DeepInfra, Ollama Cloud, or local Ollama/vLLM for triage and investigation.</p>
+  <p class="docs-card-links"><a href="/docs/llm-providers/">Read HTML</a> · <a href="/docs/llm-providers.md">Markdown</a></p>
+</article>
+<article class="docs-card">
+  <h3><a href="/docs/updating/">Updating &amp; recovery</a></h3>
+  <p>Upgrading containers, release tags, backups, rollbacks, and schema migration recovery.</p>
+  <p class="docs-card-links"><a href="/docs/updating/">Read HTML</a> · <a href="/docs/updating.md">Markdown</a></p>
+</article>
+    </div>
+  </div>
+</section>
+<section id="cat-hosting" class="section section-subtle">
+  <div class="container">
+    <div class="section-head">
+      <p class="section-kicker">02 &nbsp;·&nbsp; Hosting &amp; integrations</p>
+      <h2>Hosting &amp; integrations</h2>
+      <p>Expose the portal privately via Tailscale, LAN login, or reverse proxy, and wire up alerts or A2A agents.</p>
+    </div>
+    <div class="docs-card-grid">
+<article class="docs-card">
+  <h3><a href="/docs/hosting-tailscale/">Tailscale Serve hosting</a></h3>
+  <p>Private zero-password portal access over Tailscale Serve with identity headers.</p>
+  <p class="docs-card-links"><a href="/docs/hosting-tailscale/">Read HTML</a> · <a href="/docs/hosting-tailscale.md">Markdown</a></p>
+</article>
+<article class="docs-card">
+  <h3><a href="/docs/hosting-lan-session/">LAN &amp; VPN hosting</a></h3>
+  <p>Built-in password session login (basic_session) for private home or office networks.</p>
+  <p class="docs-card-links"><a href="/docs/hosting-lan-session/">Read HTML</a> · <a href="/docs/hosting-lan-session.md">Markdown</a></p>
+</article>
+<article class="docs-card">
+  <h3><a href="/docs/hosting-reverse-proxy/">Reverse proxy hosting</a></h3>
+  <p>Running behind Traefik, Caddy, Nginx, or Authelia/Authentik with forward_auth.</p>
+  <p class="docs-card-links"><a href="/docs/hosting-reverse-proxy/">Read HTML</a> · <a href="/docs/hosting-reverse-proxy.md">Markdown</a></p>
+</article>
+<article class="docs-card">
+  <h3><a href="/docs/home-assistant/">Home Assistant alerts</a></h3>
+  <p>Actionable Android and iOS push notifications via webhook and the Home Assistant blueprint.</p>
+  <p class="docs-card-links"><a href="/docs/home-assistant/">Read HTML</a> · <a href="/docs/home-assistant.md">Markdown</a></p>
+</article>
+<article class="docs-card">
+  <h3><a href="/docs/a2a-agents/">A2A specialist agents</a></h3>
+  <p>Optional per-mailbox Agent-to-Agent (A2A) integration for external AI assistants.</p>
+  <p class="docs-card-links"><a href="/docs/a2a-agents/">Read HTML</a> · <a href="/docs/a2a-agents.md">Markdown</a></p>
+</article>
+    </div>
+  </div>
+</section>
+<section id="cat-security" class="section">
+  <div class="container">
+    <div class="section-head">
+      <p class="section-kicker">03 &nbsp;·&nbsp; Security, privacy &amp; detection</p>
+      <h2>Security, privacy &amp; detection</h2>
+      <p>Architecture, decision flow, threat model, outbound data matrix, hardening, attachment sandbox, and flood detection.</p>
+    </div>
+    <div class="docs-card-grid">
+<article class="docs-card">
+  <h3><a href="/docs/architecture/">Architecture</a></h3>
+  <p>Container topology, least-privilege database roles, egress proxy, and two-stage analysis pipeline.</p>
+  <p class="docs-card-links"><a href="/docs/architecture/">Read HTML</a> · <a href="/docs/architecture.md">Markdown</a></p>
+</article>
+<article class="docs-card">
+  <h3><a href="/docs/decision-flow/">Decision flow</a></h3>
+  <p>How incoming mail moves through deterministic safety floors, triage, Investigator review, and actions.</p>
+  <p class="docs-card-links"><a href="/docs/decision-flow/">Read HTML</a> · <a href="/docs/decision-flow.md">Markdown</a></p>
+</article>
+<article class="docs-card">
+  <h3><a href="/docs/threat-model/">Threat model</a></h3>
+  <p>Trust boundaries, attacker capabilities, prompt-injection defenses, and explicit non-goals.</p>
+  <p class="docs-card-links"><a href="/docs/threat-model/">Read HTML</a> · <a href="/docs/threat-model.md">Markdown</a></p>
+</article>
+<article class="docs-card">
+  <h3><a href="/docs/privacy-and-outbound-data/">Privacy &amp; outbound data</a></h3>
+  <p>Exactly what leaves your host per feature, zero stored email bodies, and zero-egress local mode.</p>
+  <p class="docs-card-links"><a href="/docs/privacy-and-outbound-data/">Read HTML</a> · <a href="/docs/privacy-and-outbound-data.md">Markdown</a></p>
+</article>
+<article class="docs-card">
+  <h3><a href="/docs/hardening-isolation/">Hardening &amp; isolation</a></h3>
+  <p>Non-root read-only containers, seccomp, egress allowlists, and per-mailbox PostgreSQL RLS isolation.</p>
+  <p class="docs-card-links"><a href="/docs/hardening-isolation/">Read HTML</a> · <a href="/docs/hardening-isolation.md">Markdown</a></p>
+</article>
+<article class="docs-card">
+  <h3><a href="/docs/attachment-extraction/">Attachment sandbox</a></h3>
+  <p>Optional offline zero-network bubblewrap extractor for PDFs, QR codes, OCR, SVGs, and Office files.</p>
+  <p class="docs-card-links"><a href="/docs/attachment-extraction/">Read HTML</a> · <a href="/docs/attachment-extraction.md">Markdown</a></p>
+</article>
+<article class="docs-card">
+  <h3><a href="/docs/campaign-metadata/">Campaign &amp; flood detection</a></h3>
+  <p>Metadata campaign correlation, arrival anomalies, and adaptive email-bombing flood suppression.</p>
+  <p class="docs-card-links"><a href="/docs/campaign-metadata/">Read HTML</a> · <a href="/docs/campaign-metadata.md">Markdown</a></p>
+</article>
+    </div>
+  </div>
+</section>
+<section id="cat-operations" class="section section-subtle">
+  <div class="container">
+    <div class="section-head">
+      <p class="section-kicker">04 &nbsp;·&nbsp; Operations &amp; portal</p>
+      <h2>Operations &amp; portal</h2>
+      <p>Diagnostics timelines, portal review choices, quiet hours, and narrow domain-comparison evidence.</p>
+    </div>
+    <div class="docs-card-grid">
+<article class="docs-card">
+  <h3><a href="/docs/case-diagnostics/">Case diagnostics</a></h3>
+  <p>Message Analysis Timeline and privacy-safe diagnostic traces for auditing verdicts.</p>
+  <p class="docs-card-links"><a href="/docs/case-diagnostics/">Read HTML</a> · <a href="/docs/case-diagnostics.md">Markdown</a></p>
+</article>
+<article class="docs-card">
+  <h3><a href="/docs/flag-answers/">Portal decision choices</a></h3>
+  <p>What each human confirmation button in the portal does to flags, folders, and learned baselines.</p>
+  <p class="docs-card-links"><a href="/docs/flag-answers/">Read HTML</a> · <a href="/docs/flag-answers.md">Markdown</a></p>
+</article>
+<article class="docs-card">
+  <h3><a href="/docs/decision-quiet-hours/">Notification quiet hours</a></h3>
+  <p>Suppressing overnight decision alerts while sending one concise morning summary.</p>
+  <p class="docs-card-links"><a href="/docs/decision-quiet-hours/">Read HTML</a> · <a href="/docs/decision-quiet-hours.md">Markdown</a></p>
+</article>
+<article class="docs-card">
+  <h3><a href="/docs/fp-domain-sources/">Domain comparison evidence</a></h3>
+  <p>How Dokimasia documents and verifies narrow brand/domain lookalike exceptions.</p>
+  <p class="docs-card-links"><a href="/docs/fp-domain-sources/">Read HTML</a> · <a href="/docs/fp-domain-sources.md">Markdown</a></p>
+</article>
+    </div>
+  </div>
+</section>
+<section id="cat-evaluation" class="section">
+  <div class="container">
+    <div class="section-head">
+      <p class="section-kicker">05 &nbsp;·&nbsp; Evaluation</p>
+      <h2>Evaluation</h2>
+      <p>Honest technical comparison against commercial Cloud Email Security (ICES) and Secure Email Gateways.</p>
+    </div>
+    <div class="docs-card-grid">
+<article class="docs-card">
+  <h3><a href="/docs/commercial-comparison/">Commercial comparison</a></h3>
+  <p>Technical capability comparison against Abnormal AI, Darktrace/Email, Armorblox, Sublime, and SEGs.</p>
+  <p class="docs-card-links"><a href="/docs/commercial-comparison/">Read HTML</a> · <a href="/docs/commercial-comparison.md">Markdown</a></p>
+</article>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-inner">
+      <p>
+        <strong>Dokimasia</strong> · Open-source, self-hosted email security under
+        <a id="docs-hub-footer-license-link" href="https://www.gnu.org/licenses/agpl-3.0.html">AGPL-3.0-or-later</a>
+      </p>
+      <div class="footer-links">
+        <a id="docs-hub-footer-home-link" href="/">Overview</a>
+        <a id="docs-hub-footer-compare-link" href="/compare/">Compare</a>
+        <a id="docs-hub-footer-docs-link" href="/docs/">Documentation</a>
+        <a id="docs-hub-footer-llms-link" href="/llms.txt">llms.txt</a>
+        <a id="docs-hub-footer-github-link" href="https://github.com/rvleij/dokimasia">GitHub</a>
+        <a id="docs-hub-footer-security-link" href="https://github.com/rvleij/dokimasia/blob/main/SECURITY.md">Security Policy</a>
+      </div>
+    </div>
+    <p class="disclaimer">
+      Independent open-source project. Not affiliated with, endorsed by, or connected to any commercial email security vendor.
+    </p>
+  </div>
+</footer>
+
+<script type="module" src="/assets/site.js"></script>
+<script defer src="https://stats.vleij.com/script.js" data-website-id="01a25abe-e3d8-7505-bdcc-b44b8d94d15c"></script>
+</body>
+</html>

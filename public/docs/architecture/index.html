@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dokimasia Architecture — Dokimasia Docs</title>
+<meta name="description" content="Dokimasia is a self-hosted, conversation-aware email security system for standard IMAP mailboxes. It pairs deterministic context gathering…">
+<meta name="robots" content="index, follow">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f4ef">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b111d">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/styles.css">
+<link rel="canonical" href="https://dokimasia.dev/docs/architecture/">
+<link rel="alternate" type="text/markdown" href="/docs/architecture.md" title="Markdown version of Dokimasia Architecture">
+<link rel="alternate" type="text/markdown" href="/llms.txt" title="LLM-friendly documentation index">
+<meta property="og:title" content="Dokimasia Architecture — Dokimasia Docs">
+<meta property="og:description" content="Dokimasia is a self-hosted, conversation-aware email security system for standard IMAP mailboxes. It pairs deterministic context gathering…">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="Dokimasia">
+<meta property="og:url" content="https://dokimasia.dev/docs/architecture/">
+<meta property="og:image" content="https://dokimasia.dev/assets/images/portal-overview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Dokimasia Architecture — Dokimasia Docs">
+<meta name="twitter:description" content="Dokimasia is a self-hosted, conversation-aware email security system for standard IMAP mailboxes. It pairs deterministic context gathering…">
+<meta name="twitter:image" content="https://dokimasia.dev/assets/images/portal-overview.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Dokimasia Architecture",
+  "description": "Dokimasia is a self-hosted, conversation-aware email security system for standard IMAP mailboxes. It pairs deterministic context gathering\u2026",
+  "url": "https://dokimasia.dev/docs/architecture/",
+  "dateModified": "2026-12-26",
+  "inLanguage": "en",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "Dokimasia",
+    "url": "https://dokimasia.dev/"
+  },
+  "author": {
+    "@type": "Organization",
+    "name": "Dokimasia",
+    "url": "https://dokimasia.dev/"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Dokimasia",
+      "item": "https://dokimasia.dev/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Documentation",
+      "item": "https://dokimasia.dev/docs/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Architecture",
+      "item": "https://dokimasia.dev/docs/architecture/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a id="doc-architecture-brand-home-link" class="wordmark" href="/" aria-label="Dokimasia home">
+      <span class="wordmark-mark" aria-hidden="true">δ</span>
+      <span>Dokimasia</span>
+    </a>
+
+    <nav class="primary-nav" aria-label="Primary">
+      <a id="doc-architecture-nav-protection" href="/#protection">Protection</a>
+      <a id="doc-architecture-nav-portal" href="/#portal">Portal</a>
+      <a id="doc-architecture-nav-safety" href="/#safety">Safety</a>
+      <a id="doc-architecture-nav-compare" href="/compare/">Compare</a>
+      <a id="doc-architecture-nav-docs" href="/docs/" aria-current="page">Docs</a>
+      <a id="doc-architecture-nav-start" href="/#start">Get started</a>
+      <a id="doc-architecture-nav-faq" href="/#faq">FAQ</a>
+    </nav>
+
+    <div class="header-actions">
+      <a id="doc-architecture-header-github-link" class="btn btn-secondary btn-sm nav-cta" href="https://github.com/rvleij/dokimasia">GitHub</a>
+      <button id="doc-architecture-mobile-menu-open" type="button" class="menu-trigger" popovertarget="mobile-nav" aria-label="Open menu">Menu</button>
+    </div>
+  </div>
+</header>
+
+<nav id="mobile-nav" class="mobile-nav" popover aria-label="Mobile navigation">
+  <div class="mobile-nav-head">
+    <span class="mobile-nav-brand">
+      <span class="wordmark-mark" aria-hidden="true">δ</span>
+      <span class="mobile-nav-title">Dokimasia</span>
+    </span>
+    <button id="doc-architecture-mobile-menu-close" type="button" class="mobile-nav-close" popovertarget="mobile-nav" popovertargetaction="hide">Close</button>
+  </div>
+  <ul class="mobile-nav-list">
+    <li><a id="doc-architecture-mobile-protection" href="/#protection">Protection</a></li>
+    <li><a id="doc-architecture-mobile-portal" href="/#portal">Portal</a></li>
+    <li><a id="doc-architecture-mobile-safety" href="/#safety">Safety</a></li>
+    <li><a id="doc-architecture-mobile-compare" href="/compare/">Compare vs. Cloud Email Security</a></li>
+    <li><a id="doc-architecture-mobile-docs" href="/docs/" aria-current="page">Documentation</a></li>
+    <li><a id="doc-architecture-mobile-start" href="/#start">Get started</a></li>
+    <li><a id="doc-architecture-mobile-faq" href="/#faq">FAQ</a></li>
+    <li class="mobile-nav-divider"><a id="doc-architecture-mobile-llms" href="/llms.txt">llms.txt (AI agent index)</a></li>
+    <li><a id="doc-architecture-mobile-github" href="https://github.com/rvleij/dokimasia">View on GitHub</a></li>
+  </ul>
+</nav>
+
+<main id="main-content" class="docs-main">
+  <div class="container docs-layout">
+    <nav class="docs-sidebar" aria-label="Documentation navigation">
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Getting started</p>
+<ul>
+<li><a href="/docs/getting-started/">Getting started &amp; installation</a></li>
+<li><a href="/docs/imap-providers/">IMAP provider setup</a></li>
+<li><a href="/docs/llm-providers/">LLM models &amp; providers</a></li>
+<li><a href="/docs/updating/">Updating &amp; recovery</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Hosting &amp; integrations</p>
+<ul>
+<li><a href="/docs/hosting-tailscale/">Tailscale Serve hosting</a></li>
+<li><a href="/docs/hosting-lan-session/">LAN &amp; VPN hosting</a></li>
+<li><a href="/docs/hosting-reverse-proxy/">Reverse proxy hosting</a></li>
+<li><a href="/docs/home-assistant/">Home Assistant alerts</a></li>
+<li><a href="/docs/a2a-agents/">A2A specialist agents</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Security, privacy &amp; detection</p>
+<ul>
+<li><a href="/docs/architecture/" aria-current="page">Architecture</a></li>
+<li><a href="/docs/decision-flow/">Decision flow</a></li>
+<li><a href="/docs/threat-model/">Threat model</a></li>
+<li><a href="/docs/privacy-and-outbound-data/">Privacy &amp; outbound data</a></li>
+<li><a href="/docs/hardening-isolation/">Hardening &amp; isolation</a></li>
+<li><a href="/docs/attachment-extraction/">Attachment sandbox</a></li>
+<li><a href="/docs/campaign-metadata/">Campaign &amp; flood detection</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Operations &amp; portal</p>
+<ul>
+<li><a href="/docs/case-diagnostics/">Case diagnostics</a></li>
+<li><a href="/docs/flag-answers/">Portal decision choices</a></li>
+<li><a href="/docs/decision-quiet-hours/">Notification quiet hours</a></li>
+<li><a href="/docs/fp-domain-sources/">Domain comparison evidence</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Evaluation</p>
+<ul>
+<li><a href="/docs/commercial-comparison/">Commercial comparison</a></li>
+</ul>
+</div>
+<div class="docs-nav-group docs-nav-agent">
+<p class="docs-nav-heading">For AI agents</p>
+<ul>
+<li><a href="/llms.txt">llms.txt (index)</a></li>
+<li><a href="/llms-full.txt">llms-full.txt (bundle)</a></li>
+</ul>
+</div>
+</nav>
+
+    <article class="docs-article">
+      <nav class="docs-breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span aria-hidden="true">/</span>
+        <a href="/docs/">Docs</a>
+        <span aria-hidden="true">/</span>
+        <span>Security, privacy &amp; detection</span>
+      </nav>
+
+      <header class="docs-article-head">
+        <p class="eyebrow">Security, privacy &amp; detection</p>
+        <h1>Dokimasia Architecture</h1>
+        <div class="docs-meta">
+          <span>Synced from <code>rvleij/dokimasia@v2026.12.21.1 (9180ddf)</code> (2026-12-26)</span>
+          <span aria-hidden="true">·</span>
+          <a href="/docs/architecture.md">View Markdown</a>
+          <span aria-hidden="true">·</span>
+          <a href="https://github.com/rvleij/dokimasia/blob/main/docs/architecture.md">Edit on GitHub</a>
+        </div>
+      </header>
+
+      <details class="docs-toc" open>
+<summary>On this page</summary>
+<ul>
+<li><a href="#product-vision--design-principles">Product Vision &amp; Design Principles</a></li>
+<li><a href="#1-core-guardrails">1. Core Guardrails</a></li>
+<li><a href="#2-runtime-topology-v20261220--compose-schema-2">2. Runtime Topology (v2026.12.20 / Compose Schema 2)</a></li>
+<li><a href="#3-mail-processing-pipeline">3. Mail Processing Pipeline</a></li>
+<li><a href="#4-portal-recovery--notifications">4. Portal, Recovery &amp; Notifications</a></li>
+</ul>
+</details>
+
+      <div class="docs-prose">
+<p>Dokimasia is a self-hosted, conversation-aware email security system for standard IMAP mailboxes. It pairs deterministic context gathering (authentication, conversation history, domain age, links, attachments, and payment baselines) with a single two-stage AI pipeline—fast intake triage plus a deeper background Investigator—backed by <strong>PostgreSQL 17 + pgvector</strong> without storing raw email bodies.</p>
+
+<hr>
+
+<h2 id="product-vision--design-principles">Product Vision &amp; Design Principles</h2>
+
+<p>Dokimasia is an <strong>AI-driven, conversation-aware reviewer—never a SpamAssassin-style rules engine</strong>:</p>
+
+<ul>
+<li><strong>Deterministic layers are sensors, memory, and safety seatbelts.</strong> Deterministic checks gather verified facts: authentication results, domain posture, links, attachments, mailbox profiles, baselines, payment anchors, and history from PostgreSQL and read-only IMAP.</li>
+<li><strong>Trigger investigation when context matters.</strong> Whenever signals, lookups, or history show contextual judgment is needed, Dokimasia routes the message to the unified Investigator with all gathered evidence.</li>
+<li><strong>Keep non-lowerable boundaries small.</strong> Only narrow, high-certainty threats and compound risk combinations stay locked; contextual and behavioral cues remain lowerable by a grounded Investigator.</li>
+<li><strong>Solve generally—never with single-case patches.</strong> Never fix bugs or false positives with sender/domain allowlists, provider hacks, or blanket hard floors. Improve sensors, context, grounding, or AI reasoning across all domains and mailbox types.</li>
+</ul>
+
+<hr>
+
+<h2 id="1-core-guardrails">1. Core Guardrails</h2>
+
+<ol>
+<li><strong>Single writer per mailbox:</strong> Each mailbox has one isolated worker subprocess with its own IMAP connection. The web portal, scheduler, Investigator, and backfill never open write IMAP connections; requested changes queue in PostgreSQL and run only after verifying the message was not modified by the user.</li>
+<li><strong>IMAP-only, non-destructive operations:</strong> Dokimasia has no SMTP client and never sends mail. Reads use <code>EXAMINE</code> + <code>BODY.PEEK[]</code> without setting <code>\Seen</code>. Human-set <code>\Flagged</code> markers are never overwritten; automated flag changes require Dokimasia ownership proof (IMAP keywords or PostgreSQL ledger proof on Gmail). Moves to <code>AI Quarantine</code> verify destination <code>Message-ID</code> before single-UID <code>UID EXPUNGE</code> (or guarded fallback), and automatic rules never route mail to <code>Junk</code>.</li>
+<li><strong>Safety seatbelt over AI judgment:</strong> Hard threats (failed brand auth, threat-feed hits, active attachment payloads, prompt injection, punycode/high-confidence lookalikes, conflicting link text, changed IBANs) and three compound risk combinations stay locked for human review. Softer cues go to the background Investigator, which can quietly clear genuine mail using read-only tools.</li>
+<li><strong>Least-privilege database &amp; runtime isolation:</strong> Runtime containers never hold database owner passwords or Docker socket access (<code>admin</code> alone holds <code>/var/run/docker.sock</code> with zero app secrets). <code>ops</code> holds zero IMAP credentials, and <code>portal</code> connects strictly via the restricted <code>dokimasia_cards</code> role.</li>
+<li><strong>No untrusted link following or <code>Trash</code>/<code>Junk</code> content scanning:</strong> Dokimasia never clicks links inside emails. External checks use passive DNS/RDAP/CT/VT lookups or opt-in search/canonical HTTPS queries on authenticated sender domains only. Automated content scanning skips <code>Trash</code> and <code>Junk</code>.</li>
+</ol>
+
+<hr>
+
+<h2 id="2-runtime-topology-v20261220--compose-schema-2">2. Runtime Topology (<code>v2026.12.20</code> / Compose Schema 2)</h2>
+
+<p>Defined in <a href="https://github.com/rvleij/dokimasia/blob/main/compose.yaml"><code>compose.yaml</code></a> (with local-build <a href="https://github.com/rvleij/dokimasia/blob/main/compose.build.yaml"><code>compose.build.yaml</code></a>, optional <code>--profile attachments</code>, <code>--profile operator</code>, and <a href="https://github.com/rvleij/dokimasia/blob/main/deploy/compose.auto-update.yaml"><code>deploy/compose.auto-update.yaml</code></a>). All 8 runtime services enforce <a href="https://github.com/rvleij/dokimasia/blob/main/deploy/seccomp-app.json"><code>deploy/seccomp-app.json</code></a> on <code>linux/amd64</code> and <code>linux/arm64</code> (<code>attachment-extractor</code> uses <a href="https://github.com/rvleij/dokimasia/blob/main/deploy/seccomp-extractor.json"><code>deploy/seccomp-extractor.json</code></a>). See <a href="/docs/hardening-isolation/"><code>docs/hardening-isolation.md</code></a> for the full isolation matrix.</p>
+
+<pre data-lang="mermaid"><code class="language-mermaid">flowchart TB
+  IMAP["IMAP Server (Mailcow / Fastmail / Gmail / IMAP)"]
+  LLM["OpenAI-Compatible LLM API ([llm] + [investigator_llm])"]
+  WebA2A["Passive DNS/RDAP/CT + Opt-In Web/A2A/VT"]
+  Notify["Alerts (ntfy / webhook / telegram / matrix)"]
+  User["User Browser (Tailscale / Reverse Proxy / LAN)"]
+
+  subgraph Stack["Docker Compose: dokimasia (internal planes + egress_net)"]
+    PG[("postgres\npgvector/pg17")]
+    Migrate["migrate (one-shot)\nowner roles + SQL 001..031"]
+    Runner["dokimasia\n1 worker per mailbox\n(Triage + Investigator + Sent Watch + Baselines/Backfill)"]
+    Ops["ops\nsocketless, zero-IMAP scheduler\n(digests, alerts, feeds, calibration)"]
+    Egress["egress-proxy\nper-role allowlists + GET broker + :5353 DNS"]
+    Portal["portal\ndokimasia_cards role (views + RPCs)"]
+    Extractor["Optional (--profile attachments):\nattachment-extractor (networkless + OCR)"]
+    Operator["Optional (--profile operator):\nadmin (docker.sock, zero secrets) + watchdog + status"]
+  end
+
+  Migrate --&gt; PG
+  Runner &lt;--&gt; PG
+  Ops &lt;--&gt; PG
+  Portal &lt;--&gt; PG
+  Runner -. opt-in .-&gt; Extractor
+  Runner --&gt; Egress
+  Ops --&gt; Egress
+  Egress --&gt; IMAP
+  Egress --&gt; LLM
+  Egress --&gt; WebA2A
+  Egress --&gt; Notify
+  User --&gt; Portal
+  Operator -. read-only / snapshots .-&gt; PG</code></pre>
+
+<div tabindex="0" role="region" aria-label="Documentation table" class="table-wrapper doc-table-wrap">
+<table class="doc-table">
+<thead><tr><th scope="col">Service</th><th scope="col">Role</th><th scope="col">Database Login</th><th scope="col">Key Security Boundary</th></tr></thead>
+<tbody>
+<tr><td><code>postgres</code></td><td>PostgreSQL 17 + pgvector</td><td>Owner</td><td>Internal <code>db_worker_net</code> &amp; <code>db_portal_net</code> only</td></tr>
+<tr><td><code>migrate</code> <em>(one-shot)</em></td><td>Role sync &amp; migrations (<code>001</code>–<code>031</code>)</td><td>Owner</td><td>Runs <code>--no-deps</code>, zero IMAP/LLM/portal secrets</td></tr>
+<tr><td><code>egress-proxy</code></td><td>Per-role proxy, <code>GET</code>-only public broker, <code>:5353</code> DNS</td><td>None</td><td>Only container on <code>worker_egress</code>; blocks private/metadata pivoting</td></tr>
+<tr><td><code>dokimasia</code> <em>(or <code>dokimasia-&lt;label&gt;</code>)</em></td><td>Per-mailbox triage, Investigator, <code>Sent</code> Watch, baselines &amp; 180d backfill</td><td><code>dokimasia_worker</code> <em>(or <code>dokimasia_mb_&lt;slug&gt;</code> with PG17 RLS)</em></td><td>Read-only FS, <code>egress_net</code>, own mailbox IMAP + LLM keys only</td></tr>
+<tr><td><code>ops</code></td><td>Alerts, digests, tactic/intel/calibration jobs</td><td><code>dokimasia_ops</code></td><td><strong>Zero IMAP passwords</strong>, <strong>zero Docker socket</strong>, <code>egress_net</code></td></tr>
+<tr><td><code>portal</code></td><td>Web UI &amp; decision routes</td><td><code>dokimasia_cards</code> (views + RPCs only)</td><td>Loopback <code>127.0.0.1:8793</code> by default, zero IMAP access</td></tr>
+<tr><td><code>attachment-extractor</code> <em>(<code>attachments</code>)</em></td><td>Offline PDF/QR/OCR/SVG/ICS/Office sandbox</td><td>None</td><td><code>network_mode: none</code>, <code>bubblewrap</code>, probe/fairness isolation</td></tr>
+<tr><td><code>watchdog</code> / <code>status</code> <em>(<code>operator</code>)</em></td><td>Health alerts &amp; read-only status UI</td><td><code>dokimasia_monitor</code> / None</td><td><strong>Zero Docker socket</strong>; reads <code>admin</code> snapshots</td></tr>
+<tr><td><code>admin</code> <em>(<code>operator</code> or <code>compose.auto-update</code>)</em></td><td>Isolated Compose/update controller</td><td>None</td><td>Holds <code>/var/run/docker.sock</code>, <strong>zero application secrets</strong></td></tr>
+</tbody>
+</table>
+</div>
+
+<hr>
+
+<h2 id="3-mail-processing-pipeline">3. Mail Processing Pipeline</h2>
+
+<p>For complete flowcharts covering Stage 1 floors, attachment buckets, <code>hold_phase1</code>, outbox routing, Stage 2 evidence contracts, IBAN states, and portal anchoring, see <a href="/docs/decision-flow/"><code>docs/decision-flow.md</code></a>.</p>
+
+<h3 id="intake-limits-and-inspection-coverage">Intake limits and inspection coverage</h3>
+
+<p>The mailbox reader fetches up to 64 MiB (+1 sentinel byte) in a single read-only fetch; larger messages route directly to manual-review error handling. MIME parsing allows up to 512 parts and 32 nesting levels (10s CPU budget), decoded text shares a 16M-character cap, context searches share a 64 MiB / 64-fetch budget, HTML nesting caps at 256, and link extraction examines at most 8,192 candidates per pass.</p>
+
+<ul>
+<li><strong>Intake refused:</strong> Limit-exceeding messages record a manual-review error with the mailbox UID so subsequent mail keeps moving.</li>
+<li><strong>Partial result:</strong> Bounded attachment or model checks display explicit coverage notices alongside evidence.</li>
+<li><strong>Worker health:</strong> Tracks isolated errors since startup; disabled attachment extraction does not count as incomplete inspection.</li>
+</ul>
+
+<h3 id="stage-1-fast-triage--context-gathering">Stage 1: Fast Triage &amp; Context Gathering</h3>
+
+<p>On startup, Dokimasia anchors at the inbox tip so new mail is screened in under ~2 seconds, then quietly triages up to 30 days / 500 newest messages with push alerts suppressed (older mail offers on-demand catch-up in the portal).</p>
+
+<ol>
+<li><strong>Authenticated self-mail skip:</strong> <code>[skip_review].addresses</code> bypasses review only when your receiving server stamped <code>smtp.auth=</code>.</li>
+<li><strong>Four signal tiers:</strong>
+<ul>
+<li><strong>Hard safety invariants (non-lowerable):</strong> Failed brand auth, own-address spoofing, threat-feed hits, active attachment payloads, prompt injection/bidi overrides (body, HTML, OCR, or PDF), punycode/visual/lure/unauthenticated lookalikes, conflicting link text, changed/revoked IBANs.</li>
+<li><strong>Soft warnings (require Stage 2 to clear):</strong> Display-name/domain <code>brand_mismatch</code> (evaluated independently of lookalike rules, including on shared consumer mailbox providers whose domain-typosquat noise is suppressed when authenticated), non-visual <code>DMARC=pass</code> distance-1/2 or non-lure <code>&lt;brand&gt;-&lt;word&gt;</code> cousin domains (<code>lookalike_domain_soft</code>, re-hardened if risky asks appear), <code>DMARC=pass</code> bulk single-tracker or same-SLD TLD <code>opaque_click_wrapper</code>, unauthenticated <code>lead_link_content_split</code>, <code>foreign_brand_dkim_fail</code>, <code>url_userinfo</code>, <code>url_ip_host</code>, <code>mixed_script_display</code>, first-time payment IBANs, unverified sensitive asks, Stage-1 model-only suspicions.</li>
+<li><strong>Observations triggering quiet investigation (<code>hold_phase1</code>):</strong> Subtle style/infra shifts, thread participant/topic pivots, buried flood alerts, ambiguous first-time invoices.</li>
+<li><strong>Advisory context:</strong> Ordinary hidden formatting, non-lookalike OCR/PDF links from established contacts, <code>registered_no_age</code> / <code>unsupported_tld</code> vs <code>not_found</code>, advisory BIMI TXT posture, local-part role context.</li>
+</ul></li>
+<li><strong>Behavioral baselines &amp; <code>[mailbox_profile]</code>:</strong> Tracks per-mailbox contact maturity (180-day <code>Sent</code> reciprocity), 90-day decaying sender/org norms, thread state, email-bombing floods, and optional presets (<code>strict_personal</code>, <code>balanced</code>, <code>business_ap</code>, <code>inbound_support</code>). Baselines stay read-only until a message finishes cleanly or is human-approved.</li>
+<li><strong>Optional offline attachment/OCR sandbox:</strong> Inspects PDFs, QR codes, images via offline Tesseract OCR (<code>eng</code>/<code>nld</code>/<code>deu</code>), SVGs, <code>.ics</code>, and Office XML without storing raw PDF/OCR text or bytes. Visible native PDF text excerpts are shared transiently with <code>[llm]</code>/<code>[investigator_llm]</code> by default (<code>[llm].share_pdf_text = true</code>, opt-out supported; Office raw text is never shared).</li>
+<li><strong>Fast AI triage (<code>[llm]</code>):</strong> Runs one schema-validated call (localized in <code>en</code>, <code>nl</code>, or <code>de</code>). Clear threats receive immediate protection; uncertain cases hold quietly for Stage 2.</li>
+</ol>
+
+<h3 id="stage-2-unified-background-investigator">Stage 2: Unified Background Investigator</h3>
+
+<p>Dokimasia runs <strong>one unified background Investigator</strong> (<code>[investigator_llm]</code>, inheriting <code>[llm]</code> when omitted; legacy inline second-opinion and external Tier-3 hooks are retired). About 5–15% of traffic matches the Doubt Gate and runs in a bounded loop (default 8 steps / 300s) with <strong>10 read-only tools</strong>:</p>
+
+<ul>
+<li><strong>Mailbox context (4):</strong> thread history, sender history, colleague/org history, and bounded full-body search across <code>INBOX</code>, <code>Archive</code>, and <code>Sent</code> (delimiters randomized per run; <code>Trash</code>/<code>Junk</code> skipped).</li>
+<li><strong>Baselines, payments &amp; tactic memory (2):</strong> contact/org/mailbox norms + opaque IBAN handles (<code>iban_1</code>) and <code>search_tactic_memory</code> (remote embeddings run only before private reads; offline local matching thereafter).</li>
+<li><strong>Passive domain posture (1):</strong> cached RDAP (<code>registered_no_age</code> / <code>unsupported_tld</code> vs <code>not_found</code>, short 20-minute retry TTL on transient 5xx outages), DNS/CNAME/BIMI TXT (never fetches <code>l=</code>/<code>a=</code>), CT logs (20-minute retry TTL on transient <code>crt.sh</code> 5xx while preserving cached DNS posture), optional VirusTotal. Outages never relax domain-age clearance gates.</li>
+<li><strong>Opt-in web verification (2):</strong> PII-stripped search queries (<code>query_web_entity</code>) and IP-pinned official-site HTTPS IBAN verification (<code>verify_sender_website_iban</code>, <code>dmarc=pass</code> only; never follows email links).</li>
+<li><strong>Opt-in A2A agents (1):</strong> advisory JSON-RPC 2.0 queries per mailbox (<a href="/docs/a2a-agents/"><code>docs/a2a-agents.md</code></a>).</li>
+</ul>
+
+<p><strong>Universal Safety Seatbelt &amp; Delayed Clear:</strong></p>
+
+<ul>
+<li>Hard invariants, Stage-1 phishing verdicts, <code>pivot_detected=true</code>, young domains, threat-intel hits, confirmed spam, incomplete inspections (with verified transient full-URL reconstruction allowed strictly for <code>payment_link_text_clipped</code>), changed/revoked IBANs, and three compound risk vetoes (webmail reply redirect + sensitive ask, off-channel move + sensitive ask, unauthenticated payment demand) can <strong>never</strong> be lowered.</li>
+<li>Quiet clearing requires <code>safe</code> at <code>&gt;= 0.85</code> confidence plus affirmative read-only tool grounding. Upgrades (<code>&gt;= 0.75</code> confidence) apply owned inbox flags or unread <code>AI Quarantine</code> moves when independently supported (capping uncorroborated model-only <code>DMARC=pass</code> Stage-1 <code>suspicious</code> at red inbox flag, and allowing explicit <code>dsn_encapsulated_phishing</code> quarantine lift only when live read-only <code>Sent</code> reconciliation confirms <code>searched_no_match</code>). Before any delayed clear removes an earlier warning, Dokimasia re-verifies mailbox, UID/identity, and flag ownership so newer human decisions or stronger warnings are never overwritten.</li>
+</ul>
+
+<h3 id="smart-iban-lifecycle">Smart IBAN Lifecycle</h3>
+
+<p>Four states: <code>unknown</code>, <code>observed</code>, <code>verified</code>, <code>revoked</code>:</p>
+
+<ul>
+<li><strong>Passive/footer IBANs</strong> (no payment request, complete inspection) stay quiet. Repeated copies of one IBAN on the same invoice stay clean; multiple distinct IBANs are marked <code>multi_iban_ambiguous</code> (<code>uncertain=true</code>) and never auto-observed.</li>
+<li><strong>First-time logical invoices</strong> clear quietly as <code>observed</code> under strict <code>dkim=pass</code> + <code>dmarc=pass</code> (or local submission), non-young domain, zero risk signals, and positive corroboration (<code>strict_personal</code> requires prior outbound correspondence or website proof). Repeat matches stay <code>observed</code> (never self-promote) and show one-click <em>Verify</em> / <em>Revoke</em> controls in the portal.</li>
+<li><strong>Manual portal anchoring</strong> (<code>review_valid_anchor</code>) accepts <code>dmarc=pass</code> or aligned <code>dkim=pass</code> with <code>dmarc != fail</code>.</li>
+<li><strong>Changed or <code>revoked</code> IBANs</strong> always stay locked for human review.</li>
+</ul>
+
+<h3 id="outbound-sent-watch">Outbound <code>Sent</code> Watch</h3>
+
+<p>Scans <code>Sent</code> read-only (seeding 7 days / 200 messages on startup) to fire urgent alerts if you reply to a flagged thread (live or retroactively) or show an outbound sending burst, without polluting contact profiles.</p>
+
+<hr>
+
+<h2 id="4-portal-recovery--notifications">4. Portal, Recovery &amp; Notifications</h2>
+
+<ul>
+<li><strong>Web Portal (<code>dokimasia_cards</code>):</strong> Verdict-first UI across <strong>Overview</strong> (with flood banner, catch-up controls, and signed recovery review for paused mailboxes), <strong>Mail Stream</strong>, <strong>Investigations</strong> (reasoning traces, quiet clears, <code>Sent</code> Watch, IBAN verify/revoke), <strong>Senders &amp; Learning</strong>, <strong>Statistics</strong>, and optional <strong>Status</strong>.</li>
+<li><strong>Auth modes:</strong> <code>tailscale</code>, <code>basic_session</code>, <code>forward_auth</code>, <code>local_single_user</code>, or <code>disabled</code> (fail-closed, Origin + signed CSRF).</li>
+<li><strong>Notifications &amp; Localization:</strong> <code>ntfy</code>, <code>webhook</code>, <code>telegram</code>, <code>matrix</code>, or <code>none</code> with per-mailbox privacy routing (<code>dokimasia/lane_source.py</code>), quiet hours (<a href="/docs/decision-quiet-hours/"><code>docs/decision-quiet-hours.md</code></a>), aggregate-only PII filtering, and full <code>en</code>/<code>nl</code>/<code>de</code> localization.</li>
+</ul>
+      </div>
+
+      <nav class="docs-pager" aria-label="Adjacent documentation">
+        <a class="docs-pager-link docs-pager-prev" href="/docs/a2a-agents/"><span>Previous</span><strong>A2A specialist agents</strong></a>
+        <a class="docs-pager-link docs-pager-next" href="/docs/decision-flow/"><span>Next</span><strong>Decision flow</strong></a>
+      </nav>
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-inner">
+      <p>
+        <strong>Dokimasia</strong> · Open-source, self-hosted email security under
+        <a id="doc-architecture-footer-license-link" href="https://www.gnu.org/licenses/agpl-3.0.html">AGPL-3.0-or-later</a>
+      </p>
+      <div class="footer-links">
+        <a id="doc-architecture-footer-home-link" href="/">Overview</a>
+        <a id="doc-architecture-footer-compare-link" href="/compare/">Compare</a>
+        <a id="doc-architecture-footer-docs-link" href="/docs/">Documentation</a>
+        <a id="doc-architecture-footer-llms-link" href="/llms.txt">llms.txt</a>
+        <a id="doc-architecture-footer-github-link" href="https://github.com/rvleij/dokimasia">GitHub</a>
+        <a id="doc-architecture-footer-security-link" href="https://github.com/rvleij/dokimasia/blob/main/SECURITY.md">Security Policy</a>
+      </div>
+    </div>
+    <p class="disclaimer">
+      Independent open-source project. Not affiliated with, endorsed by, or connected to any commercial email security vendor.
+    </p>
+  </div>
+</footer>
+
+<script type="module" src="/assets/site.js"></script>
+<script defer src="https://stats.vleij.com/script.js" data-website-id="01a25abe-e3d8-7505-bdcc-b44b8d94d15c"></script>
+</body>
+</html>

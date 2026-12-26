@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dokimasia Privacy &amp; Outbound Data Matrix — Dokimasia Docs</title>
+<meta name="description" content="This page lists every outbound destination Dokimasia can contact (all routed through egress-proxy when running in Docker Compose), what data is sent, what…">
+<meta name="robots" content="index, follow">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f4ef">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b111d">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/styles.css">
+<link rel="canonical" href="https://dokimasia.dev/docs/privacy-and-outbound-data/">
+<link rel="alternate" type="text/markdown" href="/docs/privacy-and-outbound-data.md" title="Markdown version of Dokimasia Privacy &amp; Outbound Data Matrix">
+<link rel="alternate" type="text/markdown" href="/llms.txt" title="LLM-friendly documentation index">
+<meta property="og:title" content="Dokimasia Privacy &amp; Outbound Data Matrix — Dokimasia Docs">
+<meta property="og:description" content="This page lists every outbound destination Dokimasia can contact (all routed through egress-proxy when running in Docker Compose), what data is sent, what…">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="Dokimasia">
+<meta property="og:url" content="https://dokimasia.dev/docs/privacy-and-outbound-data/">
+<meta property="og:image" content="https://dokimasia.dev/assets/images/portal-overview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Dokimasia Privacy &amp; Outbound Data Matrix — Dokimasia Docs">
+<meta name="twitter:description" content="This page lists every outbound destination Dokimasia can contact (all routed through egress-proxy when running in Docker Compose), what data is sent, what…">
+<meta name="twitter:image" content="https://dokimasia.dev/assets/images/portal-overview.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Dokimasia Privacy & Outbound Data Matrix",
+  "description": "This page lists every outbound destination Dokimasia can contact (all routed through egress-proxy when running in Docker Compose), what data is sent, what\u2026",
+  "url": "https://dokimasia.dev/docs/privacy-and-outbound-data/",
+  "dateModified": "2026-12-26",
+  "inLanguage": "en",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "Dokimasia",
+    "url": "https://dokimasia.dev/"
+  },
+  "author": {
+    "@type": "Organization",
+    "name": "Dokimasia",
+    "url": "https://dokimasia.dev/"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Dokimasia",
+      "item": "https://dokimasia.dev/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Documentation",
+      "item": "https://dokimasia.dev/docs/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Privacy & outbound data",
+      "item": "https://dokimasia.dev/docs/privacy-and-outbound-data/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a id="doc-privacy-and-outbound-data-brand-home-link" class="wordmark" href="/" aria-label="Dokimasia home">
+      <span class="wordmark-mark" aria-hidden="true">δ</span>
+      <span>Dokimasia</span>
+    </a>
+
+    <nav class="primary-nav" aria-label="Primary">
+      <a id="doc-privacy-and-outbound-data-nav-protection" href="/#protection">Protection</a>
+      <a id="doc-privacy-and-outbound-data-nav-portal" href="/#portal">Portal</a>
+      <a id="doc-privacy-and-outbound-data-nav-safety" href="/#safety">Safety</a>
+      <a id="doc-privacy-and-outbound-data-nav-compare" href="/compare/">Compare</a>
+      <a id="doc-privacy-and-outbound-data-nav-docs" href="/docs/" aria-current="page">Docs</a>
+      <a id="doc-privacy-and-outbound-data-nav-start" href="/#start">Get started</a>
+      <a id="doc-privacy-and-outbound-data-nav-faq" href="/#faq">FAQ</a>
+    </nav>
+
+    <div class="header-actions">
+      <a id="doc-privacy-and-outbound-data-header-github-link" class="btn btn-secondary btn-sm nav-cta" href="https://github.com/rvleij/dokimasia">GitHub</a>
+      <button id="doc-privacy-and-outbound-data-mobile-menu-open" type="button" class="menu-trigger" popovertarget="mobile-nav" aria-label="Open menu">Menu</button>
+    </div>
+  </div>
+</header>
+
+<nav id="mobile-nav" class="mobile-nav" popover aria-label="Mobile navigation">
+  <div class="mobile-nav-head">
+    <span class="mobile-nav-brand">
+      <span class="wordmark-mark" aria-hidden="true">δ</span>
+      <span class="mobile-nav-title">Dokimasia</span>
+    </span>
+    <button id="doc-privacy-and-outbound-data-mobile-menu-close" type="button" class="mobile-nav-close" popovertarget="mobile-nav" popovertargetaction="hide">Close</button>
+  </div>
+  <ul class="mobile-nav-list">
+    <li><a id="doc-privacy-and-outbound-data-mobile-protection" href="/#protection">Protection</a></li>
+    <li><a id="doc-privacy-and-outbound-data-mobile-portal" href="/#portal">Portal</a></li>
+    <li><a id="doc-privacy-and-outbound-data-mobile-safety" href="/#safety">Safety</a></li>
+    <li><a id="doc-privacy-and-outbound-data-mobile-compare" href="/compare/">Compare vs. Cloud Email Security</a></li>
+    <li><a id="doc-privacy-and-outbound-data-mobile-docs" href="/docs/" aria-current="page">Documentation</a></li>
+    <li><a id="doc-privacy-and-outbound-data-mobile-start" href="/#start">Get started</a></li>
+    <li><a id="doc-privacy-and-outbound-data-mobile-faq" href="/#faq">FAQ</a></li>
+    <li class="mobile-nav-divider"><a id="doc-privacy-and-outbound-data-mobile-llms" href="/llms.txt">llms.txt (AI agent index)</a></li>
+    <li><a id="doc-privacy-and-outbound-data-mobile-github" href="https://github.com/rvleij/dokimasia">View on GitHub</a></li>
+  </ul>
+</nav>
+
+<main id="main-content" class="docs-main">
+  <div class="container docs-layout">
+    <nav class="docs-sidebar" aria-label="Documentation navigation">
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Getting started</p>
+<ul>
+<li><a href="/docs/getting-started/">Getting started &amp; installation</a></li>
+<li><a href="/docs/imap-providers/">IMAP provider setup</a></li>
+<li><a href="/docs/llm-providers/">LLM models &amp; providers</a></li>
+<li><a href="/docs/updating/">Updating &amp; recovery</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Hosting &amp; integrations</p>
+<ul>
+<li><a href="/docs/hosting-tailscale/">Tailscale Serve hosting</a></li>
+<li><a href="/docs/hosting-lan-session/">LAN &amp; VPN hosting</a></li>
+<li><a href="/docs/hosting-reverse-proxy/">Reverse proxy hosting</a></li>
+<li><a href="/docs/home-assistant/">Home Assistant alerts</a></li>
+<li><a href="/docs/a2a-agents/">A2A specialist agents</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Security, privacy &amp; detection</p>
+<ul>
+<li><a href="/docs/architecture/">Architecture</a></li>
+<li><a href="/docs/decision-flow/">Decision flow</a></li>
+<li><a href="/docs/threat-model/">Threat model</a></li>
+<li><a href="/docs/privacy-and-outbound-data/" aria-current="page">Privacy &amp; outbound data</a></li>
+<li><a href="/docs/hardening-isolation/">Hardening &amp; isolation</a></li>
+<li><a href="/docs/attachment-extraction/">Attachment sandbox</a></li>
+<li><a href="/docs/campaign-metadata/">Campaign &amp; flood detection</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Operations &amp; portal</p>
+<ul>
+<li><a href="/docs/case-diagnostics/">Case diagnostics</a></li>
+<li><a href="/docs/flag-answers/">Portal decision choices</a></li>
+<li><a href="/docs/decision-quiet-hours/">Notification quiet hours</a></li>
+<li><a href="/docs/fp-domain-sources/">Domain comparison evidence</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Evaluation</p>
+<ul>
+<li><a href="/docs/commercial-comparison/">Commercial comparison</a></li>
+</ul>
+</div>
+<div class="docs-nav-group docs-nav-agent">
+<p class="docs-nav-heading">For AI agents</p>
+<ul>
+<li><a href="/llms.txt">llms.txt (index)</a></li>
+<li><a href="/llms-full.txt">llms-full.txt (bundle)</a></li>
+</ul>
+</div>
+</nav>
+
+    <article class="docs-article">
+      <nav class="docs-breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span aria-hidden="true">/</span>
+        <a href="/docs/">Docs</a>
+        <span aria-hidden="true">/</span>
+        <span>Security, privacy &amp; detection</span>
+      </nav>
+
+      <header class="docs-article-head">
+        <p class="eyebrow">Security, privacy &amp; detection</p>
+        <h1>Dokimasia Privacy &amp; Outbound Data Matrix</h1>
+        <div class="docs-meta">
+          <span>Synced from <code>rvleij/dokimasia@v2026.12.21.1 (9180ddf)</code> (2026-12-26)</span>
+          <span aria-hidden="true">·</span>
+          <a href="/docs/privacy-and-outbound-data.md">View Markdown</a>
+          <span aria-hidden="true">·</span>
+          <a href="https://github.com/rvleij/dokimasia/blob/main/docs/privacy-and-outbound-data.md">Edit on GitHub</a>
+        </div>
+      </header>
+
+      <details class="docs-toc" open>
+<summary>On this page</summary>
+<ul>
+<li><a href="#1-per-destination-outbound-field-matrix">1. Per-Destination Outbound Field Matrix</a></li>
+<li><a href="#2-per-mailbox-outbound-minimization">2. Per-Mailbox Outbound Minimization</a></li>
+<li><a href="#3-iban-clearance-evidence-naming">3. IBAN Clearance Evidence Naming</a></li>
+</ul>
+</details>
+
+      <div class="docs-prose">
+<p>This page lists every outbound destination Dokimasia can contact (all routed through <code>egress-proxy</code> when running in Docker Compose), what data is sent, what is excluded, and how to minimize or eliminate external transfers per mailbox.</p>
+
+<p>See also: <a href="/docs/threat-model/">Threat Model</a> and <a href="/docs/hardening-isolation/">Hardening &amp; Isolation</a>.</p>
+
+<hr>
+
+<h2 id="1-per-destination-outbound-field-matrix">1. Per-Destination Outbound Field Matrix</h2>
+
+<div tabindex="0" role="region" aria-label="Documentation table" class="table-wrapper doc-table-wrap">
+<table class="doc-table">
+<thead><tr><th scope="col">Destination</th><th scope="col">Enabled By</th><th scope="col">Outbound Fields Sent</th><th scope="col">Excluded / Guarded</th></tr></thead>
+<tbody>
+<tr><td><strong>Stage-1 Classifier (<code>[llm]</code>)</strong></td><td>Required <em>(supports local Ollama / vLLM)</em></td><td><code>From</code>, <code>Reply-To</code>, <code>Return-Path</code>, <code>Subject</code>, auth/Rspamd summary, rule hits, bounded body (<code>max_body_chars</code>), bounded links &amp; attachment filenames, bounded transient OCR excerpt &amp; visible native PDF text excerpt (up to 2,000 chars when <code>DOKIMASIA_ATTACHMENT_EXTRACTION=1</code>; opt out of PDF text via <code>[llm].share_pdf_text = false</code> or <code>DOKIMASIA_SHARE_PDF_TEXT=0</code>), compact relationship counters, optional <code>role_description</code> (unless <code>share_role_description = false</code>).</td><td>Never sends other mailboxes' data, credentials, raw attachment binaries, Office (<code>docx</code>/<code>xlsx</code>/<code>pptx</code>) raw document text, or persisted phone numbers. Extracted PDF/OCR excerpts are strictly transient in memory and never persisted to PostgreSQL, logs, alerts, or diagnostics.</td></tr>
+<tr><td><strong>Stage-2 Investigator (<code>[investigator_llm]</code>)</strong></td><td>Default on <em>(inherits <code>[llm]</code>)</em></td><td>Phase-1 dossier (<code>from_addr</code>, domains, <code>reply_to</code>, <code>subject</code>, auth, Stage-1 hits, <code>doubt_reasons</code>, <code>relationship_origin</code>, <code>distinct_threads_n</code>, <code>origin_pretext_flags</code>, payment counts + opaque <code>unverified_iban_refs: ["iban_1"]</code>), nonce-wrapped content, transiently re-extracted visible PDF/OCR text excerpts (when enabled and not opted out), optional <code>role_description</code> &amp; 90-day <code>measured_norms</code> (if enabled), and bounded read-only tool outputs.</td><td><strong>Raw IBANs stay on-host</strong> (<code>iban_1</code> handles only). Office raw text is never sent. Cross-mailbox data is never queried. Monotonic taint latch blocks <code>query_web_entity</code> and <code>ask_external_agent</code> after any private mailbox/baseline/personal-tactic read.</td></tr>
+<tr><td><strong>Official-Site IBAN Check (<code>web_verify</code>)</strong></td><td>Opt-in (<code>allow_canonical_domain_fetch = true</code>, <code>dmarc=pass</code> only)</td><td>Query-less HTTPS <code>GET</code> via <code>egress-proxy</code> <code>GET</code>-only broker to the sender domain's public pages (<code>/</code>, <code>/contact</code>, <code>/about</code>, <code>/impressum</code>, <code>/factuur</code>, etc.).</td><td><strong>Raw IBAN is never sent in URLs, queries, or headers</strong> — Dokimasia extracts published IBANs locally and compares on-host. Never follows email links; pins public IPs per hop.</td></tr>
+<tr><td><strong>Opt-in Web Search (<code>[web_search]</code>)</strong></td><td>Disabled by default</td><td>PII-stripped organization/domain query string (<code>query_web_entity</code>).</td><td>Strips invisible chars, emails, URLs, IBANs, and phones. Blocked (<code>blocked_post_private_read</code>) after any private read.</td></tr>
+<tr><td><strong>Opt-in A2A Agents (<code>[a2a]</code>)</strong></td><td>Disabled by default</td><td><code>entity_only</code> JSON by default (<code>domain</code>, <code>claimed_org</code>, <code>category</code>, <code>asks_for</code>, <code>signal_codes</code>, question).</td><td>Default mode omits sender, subject, excerpts, and IBANs; excerpt sharing requires explicit <code>privacy_tier = "trusted_local_excerpt"</code>. Blocked after any private read.</td></tr>
+<tr><td><strong>Tactic Embeddings (<code>tactic_memory</code>)</strong></td><td>Optional (<code>features.tactic_memory</code> + embedding key)</td><td>PII-stripped tactic summary (<code>sanitize_tactic_text</code>, max 400 chars: emails -&gt; <code>[adres]</code>, URLs -&gt; <code>[link]</code>, IBANs -&gt; <code>[iban]</code>, phones -&gt; <code>[telefoon]</code>).</td><td>In Stage 2, remote embedding lookup runs only before private reads; afterwards Stage 2 uses offline PostgreSQL + community packs only.</td></tr>
+<tr><td><strong>Passive Domain Intel (<code>RDAP</code>, <code>CT</code>, <code>DNS</code>, <code>BIMI</code>, <code>VT</code>)</strong></td><td>Built-in (<code>RDAP</code>/<code>CT</code>/<code>DNS</code>), opt-in (<code>VT</code>)</td><td>Registrable domain name only (via <code>egress-proxy</code> broker / <code>:5353</code> local DNS).</td><td>Never sends subjects, bodies, sender local-parts, recipients, or IBANs. BIMI queries <code>default._bimi.&lt;domain&gt;</code> <code>TXT</code> only (never fetches <code>l=</code>/<code>a=</code> URLs).</td></tr>
+<tr><td><strong>Alerts, Digests &amp; Scorecards</strong></td><td>Operator-configured (<code>[notifications]</code>, <code>ops</code>)</td><td>Aggregate / privacy-filtered cards and counts (<code>dokimasia/lane_source.py</code>).</td><td>Blocks email addresses, IBANs, amounts, raw bodies, and foreign URLs.</td></tr>
+</tbody>
+</table>
+</div>
+
+<hr>
+
+<h2 id="2-per-mailbox-outbound-minimization">2. Per-Mailbox Outbound Minimization</h2>
+
+<p>Suppress mailbox-level context in cloud LLM prompts per mailbox inside <code>config/mailboxes/&lt;name&gt;.toml</code> while keeping local presets (<code>strict_personal</code>, <code>balanced</code>, <code>business_ap</code>, <code>inbound_support</code>) active:</p>
+
+<pre data-lang="toml"><code class="language-toml">[mailbox_profile]
+policy_preset = "strict_personal"
+role_description = "Private household mailbox"
+share_role_description = false   # Omit role_description from Stage-1 and Stage-2 prompts
+share_measured_norms = false     # Omit 90-day measured_norms from Stage-2 prompts &amp; baselines tool</code></pre>
+
+<p>For <strong>zero third-party data transfer</strong>, point <code>[llm]</code> and <code>[investigator_llm]</code> at local Ollama or vLLM, keep <code>[web_search]</code> and <code>[a2a]</code> disabled, and omit remote embedding keys.</p>
+
+<hr>
+
+<h2 id="3-iban-clearance-evidence-naming">3. IBAN Clearance Evidence Naming</h2>
+
+<p>Dokimasia separates verified from contextual IBAN clearances across traces, outbox actions, portal pills, and diagnostics:</p>
+
+<ul>
+<li><strong><code>iban_verified_clear</code></strong> (<code>iban_trust_level = "verified"</code>): Exact IBAN matched an IBAN published on the DMARC-authenticated sender domain's official HTTPS website (<code>iban_website_proof_verified</code>).</li>
+<li><strong><code>iban_observed_clear</code></strong> (<code>iban_trust_level = "observed"</code>): Contextual first-time or continuity clearance (<code>iban_context_logical_clear</code>) creating an immutable <code>observed</code> baseline pending one-click portal <em>Verify</em> or <em>Revoke</em>.</li>
+</ul>
+      </div>
+
+      <nav class="docs-pager" aria-label="Adjacent documentation">
+        <a class="docs-pager-link docs-pager-prev" href="/docs/threat-model/"><span>Previous</span><strong>Threat model</strong></a>
+        <a class="docs-pager-link docs-pager-next" href="/docs/hardening-isolation/"><span>Next</span><strong>Hardening &amp; isolation</strong></a>
+      </nav>
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-inner">
+      <p>
+        <strong>Dokimasia</strong> · Open-source, self-hosted email security under
+        <a id="doc-privacy-and-outbound-data-footer-license-link" href="https://www.gnu.org/licenses/agpl-3.0.html">AGPL-3.0-or-later</a>
+      </p>
+      <div class="footer-links">
+        <a id="doc-privacy-and-outbound-data-footer-home-link" href="/">Overview</a>
+        <a id="doc-privacy-and-outbound-data-footer-compare-link" href="/compare/">Compare</a>
+        <a id="doc-privacy-and-outbound-data-footer-docs-link" href="/docs/">Documentation</a>
+        <a id="doc-privacy-and-outbound-data-footer-llms-link" href="/llms.txt">llms.txt</a>
+        <a id="doc-privacy-and-outbound-data-footer-github-link" href="https://github.com/rvleij/dokimasia">GitHub</a>
+        <a id="doc-privacy-and-outbound-data-footer-security-link" href="https://github.com/rvleij/dokimasia/blob/main/SECURITY.md">Security Policy</a>
+      </div>
+    </div>
+    <p class="disclaimer">
+      Independent open-source project. Not affiliated with, endorsed by, or connected to any commercial email security vendor.
+    </p>
+  </div>
+</footer>
+
+<script type="module" src="/assets/site.js"></script>
+<script defer src="https://stats.vleij.com/script.js" data-website-id="01a25abe-e3d8-7505-bdcc-b44b8d94d15c"></script>
+</body>
+</html>

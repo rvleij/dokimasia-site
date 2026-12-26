@@ -117,7 +117,7 @@ def read_png_size(path: Path) -> tuple[int, int]:
     return struct.unpack(">II", header[16:24])
 
 
-def audit_html_page(page_path: Path, errors: list[str]) -> tuple[SiteHTMLAudit, str, str]:
+def audit_html_page(page_path: Path, errors: list[str], *, check_jargon: bool = True) -> tuple[SiteHTMLAudit, str, str]:
     rel = page_path.relative_to(SITE)
     html_text = page_path.read_text(encoding="utf-8")
     parser = SiteHTMLAudit()
@@ -137,9 +137,10 @@ def audit_html_page(page_path: Path, errors: list[str]) -> tuple[SiteHTMLAudit, 
             errors.append(f"{rel}: Broken internal anchor #{anchor}")
 
     visible_text = " ".join(parser.visible_chunks)
-    for token in BANNED_TOKENS:
-        if re.search(rf"(?<![A-Za-z0-9]){re.escape(token)}(?![A-Za-z0-9])", visible_text):
-            errors.append(f"{rel}: Found banned jargon token in visible text: {token!r}")
+    if check_jargon:
+        for token in BANNED_TOKENS:
+            if re.search(rf"(?<![A-Za-z0-9]){re.escape(token)}(?![A-Za-z0-9])", visible_text):
+                errors.append(f"{rel}: Found banned jargon token in visible text: {token!r}")
 
     for idx, m in enumerate(re.finditer(r'<script type="application/ld\+json">(.*?)</script>', html_text, re.S), 1):
         raw_ld = m.group(1)
@@ -147,9 +148,13 @@ def audit_html_page(page_path: Path, errors: list[str]) -> tuple[SiteHTMLAudit, 
             json.loads(raw_ld)
         except json.JSONDecodeError as exc:
             errors.append(f"{rel}: Invalid JSON-LD block #{idx}: {exc}")
-        for token in BANNED_TOKENS:
-            if re.search(rf"(?<![A-Za-z0-9]){re.escape(token)}(?![A-Za-z0-9])", raw_ld):
-                errors.append(f"{rel}: Found banned jargon token in JSON-LD: {token!r}")
+        if check_jargon:
+            for token in BANNED_TOKENS:
+                if re.search(rf"(?<![A-Za-z0-9]){re.escape(token)}(?![A-Za-z0-9])", raw_ld):
+                    errors.append(f"{rel}: Found banned jargon token in JSON-LD: {token!r}")
+
+    if 'type="text/markdown"' not in html_text:
+        errors.append(f"{rel}: Missing <link rel=\"alternate\" type=\"text/markdown\"> discovery link")
 
     return parser, html_text, visible_text
 
@@ -168,12 +173,50 @@ def main() -> int:
     index_parser, index_html, index_visible = audit_html_page(pages[0], errors)
     compare_parser, _, _ = audit_html_page(pages[1], errors)
 
+    # Audit generated docs HTML pages & Markdown mirrors
+    docs_dir = SITE / "docs"
+    doc_pages = sorted(docs_dir.rglob("index.html")) if docs_dir.is_dir() else []
+    if not doc_pages:
+        errors.append("Missing public/docs/index.html and docs subpages")
+    doc_ids = 0
+    doc_anchors = 0
+    for dp in doc_pages:
+        p_res, dp_html, _ = audit_html_page(dp, errors, check_jargon=False)
+        doc_ids += len(p_res.ids)
+        doc_anchors += len(p_res.href_anchors)
+        # Verify internal /docs/... links resolve on disk
+        for m in re.finditer(r'href="(/docs/[^"#?]+)', dp_html):
+            target = m.group(1)
+            local = SITE / target.lstrip("/")
+            if target.endswith("/"):
+                if not (local / "index.html").is_file():
+                    errors.append(f"{dp.relative_to(SITE)}: Broken local docs link {target}")
+            elif not local.is_file():
+                errors.append(f"{dp.relative_to(SITE)}: Broken local docs file link {target}")
+
+    for agent_file in ("llms.txt", "llms-full.txt"):
+        af = SITE / agent_file
+        if not af.is_file() or af.stat().st_size == 0:
+            errors.append(f"Missing or empty public/{agent_file}")
+
+    md_mirrors = sorted(docs_dir.glob("*.md")) if docs_dir.is_dir() else []
+    expected_md_count = max(0, len(doc_pages) - 1)
+    if len(md_mirrors) != expected_md_count:
+        errors.append(f"Expected {expected_md_count} public/docs/*.md mirrors, found {len(md_mirrors)}")
+
     sitemap_path = SITE / "sitemap.xml"
     if not sitemap_path.exists():
         errors.append("Missing public/sitemap.xml")
     else:
         sitemap_text = sitemap_path.read_text(encoding="utf-8")
-        for expected_url in ("https://dokimasia.dev/", "https://dokimasia.dev/compare/"):
+        for expected_url in ("https://dokimasia.dev/", "https://dokimasia.dev/compare/", "https://dokimasia.dev/docs/"):
+            if f"<loc>{expected_url}</loc>" not in sitemap_text:
+                errors.append(f"Missing {expected_url} in public/sitemap.xml")
+        for dp in doc_pages:
+            if dp == docs_dir / "index.html":
+                continue
+            slug = dp.parent.name
+            expected_url = f"https://dokimasia.dev/docs/{slug}/"
             if f"<loc>{expected_url}</loc>" not in sitemap_text:
                 errors.append(f"Missing {expected_url} in public/sitemap.xml")
 
@@ -234,12 +277,13 @@ def main() -> int:
             print(f"  - {err}")
         return 1
 
-    total_ids = len(index_parser.ids) + len(compare_parser.ids)
-    total_anchors = len(index_parser.href_anchors) + len(compare_parser.href_anchors)
+    total_ids = len(index_parser.ids) + len(compare_parser.ids) + doc_ids
+    total_anchors = len(index_parser.href_anchors) + len(compare_parser.href_anchors) + doc_anchors
     print("ALL AUDITS PASSED!")
     print(
-        f"Verified {len(pages)} pages, {len(expected_shots)} portal screenshot pairs, {total_ids} unique IDs, "
-        f"{total_anchors} anchors, valid JSON-LD, 0 jargon leaks, 0 CSP sink violations, and 0 scroll-reveal traps."
+        f"Verified {len(pages)} marketing pages + {len(doc_pages)} docs pages + {len(md_mirrors)} .md mirrors, "
+        f"llms.txt/llms-full.txt, {len(expected_shots)} portal screenshot pairs, {total_ids} unique IDs, "
+        f"{total_anchors} anchors, valid JSON-LD, 0 marketing jargon leaks, 0 CSP sink violations, and 0 scroll-reveal traps."
     )
     return 0
 

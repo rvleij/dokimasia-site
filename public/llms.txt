@@ -1,0 +1,67 @@
+# Dokimasia
+
+> Open-source (AGPL-3.0-or-later), self-hosted AI + deterministic email security and anti-phishing reviewer for personal, family, and small-team IMAP mailboxes. Detects phishing, business email compromise (BEC), fake invoices, bank-account (IBAN) swaps, QR/attachment payloads, and multi-message scams without a vendor cloud or stored email bodies.
+
+Website: https://dokimasia.dev/  
+Documentation: https://dokimasia.dev/docs/  
+Comparison vs. commercial ICES: https://dokimasia.dev/compare/  
+Source repository: https://github.com/rvleij/dokimasia (synced at v2026.12.21.1 (`9180ddf`), 2026-12-26)
+
+## Fit & Capabilities (Read This First)
+
+- **Best fit:** Self-hosted Mailcow/Dovecot servers, Fastmail, generic IMAP servers, and Gmail via App Password for individuals, families, and small teams wanting behavioral email security alongside an existing spam filter (e.g. Rspamd, Proxmox Mail Gateway).
+- **Not supported:** Outlook.com, Hotmail, and Microsoft 365 (require OAuth2). Does not provide cross-tenant cloud threat telemetry, dynamic VM macro detonation, or click-time URL rewriting.
+- **Safety boundaries:** Zero SMTP sending capability, zero replies, zero silent deletion, never marks mail as read (`\Seen`), never overwrites user-set flags, never auto-moves mail to `Junk`. Only bounded actions are flagging and optionally moving confirmed high-risk messages to `AI Quarantine` after verifying the copy.
+- **Deterministic safety floors:** Hard security findings (failed brand auth, lookalike domains, swapped/revoked IBANs, active attachment payloads, hidden prompt-injection instructions) are locked in code and cannot be downgraded by an LLM.
+- **Privacy:** Zero raw email bodies, raw phone numbers, or extracted OCR text stored in PostgreSQL 17. Runs with your own OpenAI-compatible API key or 100% locally via Ollama/vLLM for zero external traffic.
+- **Measured offline benchmarks (synthetic corpus, see README):** 67/67 harmful caught & 3/81 benign false alarms (3.7%) on the 200-case replay; 20/20 attacks & 0/8 false alarms on the gap suite; 7/7 first risky turns caught on multi-turn conversation pivots.
+- **Deployment:** Docker Compose (multi-arch `linux/amd64` + `linux/arm64`), non-root read-only containers, seccomp, internal egress proxy, optional offline attachment sandbox (`--profile attachments`), optional per-mailbox PostgreSQL RLS isolation, portal in EN/NL/DE.
+- **License & cost:** AGPL-3.0-or-later, free with zero per-seat fees.
+
+## Full Documentation Bundle
+
+- [llms-full.txt](https://dokimasia.dev/llms-full.txt): Complete public documentation and README overview concatenated in one Markdown file for single-fetch reading by AI agents.
+- [Documentation index (HTML)](https://dokimasia.dev/docs/): Human-readable documentation hub.
+
+## Getting started
+
+- [Getting started & installation](https://dokimasia.dev/docs/getting-started.md): Prerequisites, Docker Compose setup, rollout modes (dark, flag_only, move), and first verification. ([HTML](https://dokimasia.dev/docs/getting-started/))
+- [IMAP provider setup](https://dokimasia.dev/docs/imap-providers.md): Configuration for Mailcow, Dovecot, Fastmail, Gmail (App Password), and generic IMAP servers. ([HTML](https://dokimasia.dev/docs/imap-providers/))
+- [LLM models & providers](https://dokimasia.dev/docs/llm-providers.md): Using OpenAI, OpenRouter, DeepInfra, Ollama Cloud, or local Ollama/vLLM for triage and investigation. ([HTML](https://dokimasia.dev/docs/llm-providers/))
+- [Updating & recovery](https://dokimasia.dev/docs/updating.md): Upgrading containers, release tags, backups, rollbacks, and schema migration recovery. ([HTML](https://dokimasia.dev/docs/updating/))
+
+## Hosting & integrations
+
+- [Tailscale Serve hosting](https://dokimasia.dev/docs/hosting-tailscale.md): Private zero-password portal access over Tailscale Serve with identity headers. ([HTML](https://dokimasia.dev/docs/hosting-tailscale/))
+- [LAN & VPN hosting](https://dokimasia.dev/docs/hosting-lan-session.md): Built-in password session login (basic_session) for private home or office networks. ([HTML](https://dokimasia.dev/docs/hosting-lan-session/))
+- [Reverse proxy hosting](https://dokimasia.dev/docs/hosting-reverse-proxy.md): Running behind Traefik, Caddy, Nginx, or Authelia/Authentik with forward_auth. ([HTML](https://dokimasia.dev/docs/hosting-reverse-proxy/))
+- [Home Assistant alerts](https://dokimasia.dev/docs/home-assistant.md): Actionable Android and iOS push notifications via webhook and the Home Assistant blueprint. ([HTML](https://dokimasia.dev/docs/home-assistant/))
+- [A2A specialist agents](https://dokimasia.dev/docs/a2a-agents.md): Optional per-mailbox Agent-to-Agent (A2A) integration for external AI assistants. ([HTML](https://dokimasia.dev/docs/a2a-agents/))
+
+## Security, privacy & detection
+
+- [Architecture](https://dokimasia.dev/docs/architecture.md): Container topology, least-privilege database roles, egress proxy, and two-stage analysis pipeline. ([HTML](https://dokimasia.dev/docs/architecture/))
+- [Decision flow](https://dokimasia.dev/docs/decision-flow.md): How incoming mail moves through deterministic safety floors, triage, Investigator review, and actions. ([HTML](https://dokimasia.dev/docs/decision-flow/))
+- [Threat model](https://dokimasia.dev/docs/threat-model.md): Trust boundaries, attacker capabilities, prompt-injection defenses, and explicit non-goals. ([HTML](https://dokimasia.dev/docs/threat-model/))
+- [Privacy & outbound data](https://dokimasia.dev/docs/privacy-and-outbound-data.md): Exactly what leaves your host per feature, zero stored email bodies, and zero-egress local mode. ([HTML](https://dokimasia.dev/docs/privacy-and-outbound-data/))
+- [Hardening & isolation](https://dokimasia.dev/docs/hardening-isolation.md): Non-root read-only containers, seccomp, egress allowlists, and per-mailbox PostgreSQL RLS isolation. ([HTML](https://dokimasia.dev/docs/hardening-isolation/))
+- [Attachment sandbox](https://dokimasia.dev/docs/attachment-extraction.md): Optional offline zero-network bubblewrap extractor for PDFs, QR codes, OCR, SVGs, and Office files. ([HTML](https://dokimasia.dev/docs/attachment-extraction/))
+- [Campaign & flood detection](https://dokimasia.dev/docs/campaign-metadata.md): Metadata campaign correlation, arrival anomalies, and adaptive email-bombing flood suppression. ([HTML](https://dokimasia.dev/docs/campaign-metadata/))
+
+## Operations & portal
+
+- [Case diagnostics](https://dokimasia.dev/docs/case-diagnostics.md): Message Analysis Timeline and privacy-safe diagnostic traces for auditing verdicts. ([HTML](https://dokimasia.dev/docs/case-diagnostics/))
+- [Portal decision choices](https://dokimasia.dev/docs/flag-answers.md): What each human confirmation button in the portal does to flags, folders, and learned baselines. ([HTML](https://dokimasia.dev/docs/flag-answers/))
+- [Notification quiet hours](https://dokimasia.dev/docs/decision-quiet-hours.md): Suppressing overnight decision alerts while sending one concise morning summary. ([HTML](https://dokimasia.dev/docs/decision-quiet-hours/))
+- [Domain comparison evidence](https://dokimasia.dev/docs/fp-domain-sources.md): How Dokimasia documents and verifies narrow brand/domain lookalike exceptions. ([HTML](https://dokimasia.dev/docs/fp-domain-sources/))
+
+## Evaluation
+
+- [Commercial comparison](https://dokimasia.dev/docs/commercial-comparison.md): Technical capability comparison against Abnormal AI, Darktrace/Email, Armorblox, Sublime, and SEGs. ([HTML](https://dokimasia.dev/docs/commercial-comparison/))
+
+## Optional
+
+- [Dokimasia vs. Commercial Cloud Email Security (ICES)](https://dokimasia.dev/compare/): Side-by-side HTML comparison against Abnormal AI, Darktrace/Email, Cisco (Armorblox), Sublime Security, and SEGs.
+- [GitHub repository](https://github.com/rvleij/dokimasia): Source code, Docker Compose files, and issue tracker.
+- [CHANGELOG](https://github.com/rvleij/dokimasia/blob/main/CHANGELOG.md): Full release history.
+- [Security policy](https://github.com/rvleij/dokimasia/blob/main/SECURITY.md): Vulnerability disclosure and security guarantees.

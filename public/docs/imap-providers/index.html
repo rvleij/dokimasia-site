@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IMAP Provider Setup Guide — Dokimasia Docs</title>
+<meta name="description" content="Dokimasia works with any standards-compliant IMAP server over TLS (IMAPS, port 993). It never requires SMTP credentials and operates solely through…">
+<meta name="robots" content="index, follow">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f4ef">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b111d">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/styles.css">
+<link rel="canonical" href="https://dokimasia.dev/docs/imap-providers/">
+<link rel="alternate" type="text/markdown" href="/docs/imap-providers.md" title="Markdown version of IMAP Provider Setup Guide">
+<link rel="alternate" type="text/markdown" href="/llms.txt" title="LLM-friendly documentation index">
+<meta property="og:title" content="IMAP Provider Setup Guide — Dokimasia Docs">
+<meta property="og:description" content="Dokimasia works with any standards-compliant IMAP server over TLS (IMAPS, port 993). It never requires SMTP credentials and operates solely through…">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="Dokimasia">
+<meta property="og:url" content="https://dokimasia.dev/docs/imap-providers/">
+<meta property="og:image" content="https://dokimasia.dev/assets/images/portal-overview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="IMAP Provider Setup Guide — Dokimasia Docs">
+<meta name="twitter:description" content="Dokimasia works with any standards-compliant IMAP server over TLS (IMAPS, port 993). It never requires SMTP credentials and operates solely through…">
+<meta name="twitter:image" content="https://dokimasia.dev/assets/images/portal-overview.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "IMAP Provider Setup Guide",
+  "description": "Dokimasia works with any standards-compliant IMAP server over TLS (IMAPS, port 993). It never requires SMTP credentials and operates solely through\u2026",
+  "url": "https://dokimasia.dev/docs/imap-providers/",
+  "dateModified": "2026-12-26",
+  "inLanguage": "en",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "Dokimasia",
+    "url": "https://dokimasia.dev/"
+  },
+  "author": {
+    "@type": "Organization",
+    "name": "Dokimasia",
+    "url": "https://dokimasia.dev/"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Dokimasia",
+      "item": "https://dokimasia.dev/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Documentation",
+      "item": "https://dokimasia.dev/docs/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "IMAP provider setup",
+      "item": "https://dokimasia.dev/docs/imap-providers/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a id="doc-imap-providers-brand-home-link" class="wordmark" href="/" aria-label="Dokimasia home">
+      <span class="wordmark-mark" aria-hidden="true">δ</span>
+      <span>Dokimasia</span>
+    </a>
+
+    <nav class="primary-nav" aria-label="Primary">
+      <a id="doc-imap-providers-nav-protection" href="/#protection">Protection</a>
+      <a id="doc-imap-providers-nav-portal" href="/#portal">Portal</a>
+      <a id="doc-imap-providers-nav-safety" href="/#safety">Safety</a>
+      <a id="doc-imap-providers-nav-compare" href="/compare/">Compare</a>
+      <a id="doc-imap-providers-nav-docs" href="/docs/" aria-current="page">Docs</a>
+      <a id="doc-imap-providers-nav-start" href="/#start">Get started</a>
+      <a id="doc-imap-providers-nav-faq" href="/#faq">FAQ</a>
+    </nav>
+
+    <div class="header-actions">
+      <a id="doc-imap-providers-header-github-link" class="btn btn-secondary btn-sm nav-cta" href="https://github.com/rvleij/dokimasia">GitHub</a>
+      <button id="doc-imap-providers-mobile-menu-open" type="button" class="menu-trigger" popovertarget="mobile-nav" aria-label="Open menu">Menu</button>
+    </div>
+  </div>
+</header>
+
+<nav id="mobile-nav" class="mobile-nav" popover aria-label="Mobile navigation">
+  <div class="mobile-nav-head">
+    <span class="mobile-nav-brand">
+      <span class="wordmark-mark" aria-hidden="true">δ</span>
+      <span class="mobile-nav-title">Dokimasia</span>
+    </span>
+    <button id="doc-imap-providers-mobile-menu-close" type="button" class="mobile-nav-close" popovertarget="mobile-nav" popovertargetaction="hide">Close</button>
+  </div>
+  <ul class="mobile-nav-list">
+    <li><a id="doc-imap-providers-mobile-protection" href="/#protection">Protection</a></li>
+    <li><a id="doc-imap-providers-mobile-portal" href="/#portal">Portal</a></li>
+    <li><a id="doc-imap-providers-mobile-safety" href="/#safety">Safety</a></li>
+    <li><a id="doc-imap-providers-mobile-compare" href="/compare/">Compare vs. Cloud Email Security</a></li>
+    <li><a id="doc-imap-providers-mobile-docs" href="/docs/" aria-current="page">Documentation</a></li>
+    <li><a id="doc-imap-providers-mobile-start" href="/#start">Get started</a></li>
+    <li><a id="doc-imap-providers-mobile-faq" href="/#faq">FAQ</a></li>
+    <li class="mobile-nav-divider"><a id="doc-imap-providers-mobile-llms" href="/llms.txt">llms.txt (AI agent index)</a></li>
+    <li><a id="doc-imap-providers-mobile-github" href="https://github.com/rvleij/dokimasia">View on GitHub</a></li>
+  </ul>
+</nav>
+
+<main id="main-content" class="docs-main">
+  <div class="container docs-layout">
+    <nav class="docs-sidebar" aria-label="Documentation navigation">
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Getting started</p>
+<ul>
+<li><a href="/docs/getting-started/">Getting started &amp; installation</a></li>
+<li><a href="/docs/imap-providers/" aria-current="page">IMAP provider setup</a></li>
+<li><a href="/docs/llm-providers/">LLM models &amp; providers</a></li>
+<li><a href="/docs/updating/">Updating &amp; recovery</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Hosting &amp; integrations</p>
+<ul>
+<li><a href="/docs/hosting-tailscale/">Tailscale Serve hosting</a></li>
+<li><a href="/docs/hosting-lan-session/">LAN &amp; VPN hosting</a></li>
+<li><a href="/docs/hosting-reverse-proxy/">Reverse proxy hosting</a></li>
+<li><a href="/docs/home-assistant/">Home Assistant alerts</a></li>
+<li><a href="/docs/a2a-agents/">A2A specialist agents</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Security, privacy &amp; detection</p>
+<ul>
+<li><a href="/docs/architecture/">Architecture</a></li>
+<li><a href="/docs/decision-flow/">Decision flow</a></li>
+<li><a href="/docs/threat-model/">Threat model</a></li>
+<li><a href="/docs/privacy-and-outbound-data/">Privacy &amp; outbound data</a></li>
+<li><a href="/docs/hardening-isolation/">Hardening &amp; isolation</a></li>
+<li><a href="/docs/attachment-extraction/">Attachment sandbox</a></li>
+<li><a href="/docs/campaign-metadata/">Campaign &amp; flood detection</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Operations &amp; portal</p>
+<ul>
+<li><a href="/docs/case-diagnostics/">Case diagnostics</a></li>
+<li><a href="/docs/flag-answers/">Portal decision choices</a></li>
+<li><a href="/docs/decision-quiet-hours/">Notification quiet hours</a></li>
+<li><a href="/docs/fp-domain-sources/">Domain comparison evidence</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Evaluation</p>
+<ul>
+<li><a href="/docs/commercial-comparison/">Commercial comparison</a></li>
+</ul>
+</div>
+<div class="docs-nav-group docs-nav-agent">
+<p class="docs-nav-heading">For AI agents</p>
+<ul>
+<li><a href="/llms.txt">llms.txt (index)</a></li>
+<li><a href="/llms-full.txt">llms-full.txt (bundle)</a></li>
+</ul>
+</div>
+</nav>
+
+    <article class="docs-article">
+      <nav class="docs-breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span aria-hidden="true">/</span>
+        <a href="/docs/">Docs</a>
+        <span aria-hidden="true">/</span>
+        <span>Getting started</span>
+      </nav>
+
+      <header class="docs-article-head">
+        <p class="eyebrow">Getting started</p>
+        <h1>IMAP Provider Setup Guide</h1>
+        <div class="docs-meta">
+          <span>Synced from <code>rvleij/dokimasia@v2026.12.21.1 (9180ddf)</code> (2026-12-26)</span>
+          <span aria-hidden="true">·</span>
+          <a href="/docs/imap-providers.md">View Markdown</a>
+          <span aria-hidden="true">·</span>
+          <a href="https://github.com/rvleij/dokimasia/blob/main/docs/imap-providers.md">Edit on GitHub</a>
+        </div>
+      </header>
+
+      <details class="docs-toc" open>
+<summary>On this page</summary>
+<ul>
+<li><a href="#key-provider-differences">Key Provider Differences</a></li>
+<li><a href="#how-dokimasia-handles-server-capabilities-automatically">How Dokimasia Handles Server Capabilities Automatically</a></li>
+<li><a href="#provider-configuration-examples">Provider Configuration Examples</a></li>
+</ul>
+</details>
+
+      <div class="docs-prose">
+<p>Dokimasia works with any standards-compliant IMAP server over TLS (<code>IMAPS</code>, port <code>993</code>). It <strong>never requires SMTP credentials</strong> and operates solely through non-destructive IMAP commands (<code>BODY.PEEK[]</code>, <code>FLAGS</code>, <code>Message-ID</code>-verified <code>COPY</code>, and guarded <code>EXPUNGE</code>).</p>
+
+<p>This guide covers provider-specific settings for:</p>
+
+<ul>
+<li><strong>Mailcow / Dovecot</strong> (self-hosted, with Rspamd)</li>
+<li><strong>Fastmail</strong> (Dovecot/Cyrus-compatible, custom keywords supported)</li>
+<li><strong>Gmail / Google Workspace</strong> (App Password, <code>Dokimasia/&lt;State&gt;</code> labels via <code>X-GM-EXT-1</code>, optional labels-only or <code>\Flagged</code> + database-backed unflagging)</li>
+<li><strong>Generic IMAP</strong> (Proton Bridge, iCloud, Migadu, Mailbox.org, Posteo, etc.)</li>
+</ul>
+
+<p><em>(Not supported: <strong>Outlook.com / Hotmail / Microsoft 365</strong> — Microsoft retired Basic Auth / App Passwords for IMAP and requires OAuth2. Microsoft OAuth2 will only be considered if users explicitly request it.)</em></p>
+
+<p><em>(After adding or changing <code>[imap].host</code> / <code>port</code>, run <code>python3 -m dokimasia.service_env</code> and recreate <code>egress-proxy</code> + <code>dokimasia</code> so the egress proxy permits the new IMAP endpoint.)</em></p>
+
+<hr>
+
+<h2 id="key-provider-differences">Key Provider Differences</h2>
+
+<div tabindex="0" role="region" aria-label="Documentation table" class="table-wrapper doc-table-wrap">
+<table class="doc-table">
+<thead><tr><th scope="col">Capability</th><th scope="col">Mailcow / Dovecot</th><th scope="col">Fastmail</th><th scope="col">Gmail (App Password)</th><th scope="col">Generic IMAP</th></tr></thead>
+<tbody>
+<tr><td>Host / Port</td><td><code>mail.yourdomain.tld:993</code></td><td><code>imap.fastmail.com:993</code></td><td><code>imap.gmail.com:993</code></td><td>Provider IMAPS <code>:993</code></td></tr>
+<tr><td><code>Authentication-Results</code> (<code>authserv_id</code>)</td><td>Your mail server hostname</td><td>Exact host token from your header (e.g. <code>mx1.messagingengine.com</code>)</td><td><code>mx.google.com</code></td><td>Exact first token before <code>;</code> in raw header</td></tr>
+<tr><td><code>X-Spamd-Result</code> (<code>features.rspamd_headers</code>)</td><td><code>true</code> / <code>"auto"</code></td><td><code>false</code></td><td><code>false</code></td><td><code>false</code> (unless Rspamd runs at your edge)</td></tr>
+<tr><td>Recommended <code>idle_seconds</code></td><td><code>1500</code></td><td><code>1200</code></td><td><code>1200</code> <em>(under Gmail's ~29 min timeout)</em></td><td><code>1200</code>–<code>1500</code></td></tr>
+<tr><td>Custom color flags (<code>$MailFlagBit*</code>)</td><td>Supported (<code>PERMANENTFLAGS \*</code>)</td><td>Supported (<code>PERMANENTFLAGS \*</code>)</td><td>Not supported — mirrors state to <code>Dokimasia/&lt;State&gt;</code> Gmail labels (<code>X-GM-EXT-1</code>) alongside <code>\Flagged</code> (or labels-only with <code>gmail_star_warnings = false</code>) and ledger unflagging</td><td>Auto-detected from <code>PERMANENTFLAGS</code></td></tr>
+<tr><td>Folder discovery (<code>Sent</code>, <code>Archive</code>, <code>Spam</code>)</td><td>RFC 6154 <code>SPECIAL-USE</code> + standard names</td><td>RFC 6154 <code>SPECIAL-USE</code> + <code>Spam</code></td><td>Automatic RFC 6154 <code>SPECIAL-USE</code> across locales (<code>[Gmail]</code> / <code>[Google Mail]</code>)</td><td>RFC 6154 <code>SPECIAL-USE</code> or explicit config</td></tr>
+<tr><td>Spam / Junk folder (<code>[folders].spam</code>)</td><td><code>Junk</code></td><td><code>Spam</code></td><td><code>"auto"</code> <em>(resolves <code>[Gmail]/Spam</code>, <code>[Google Mail]/Spam</code>, etc.)</em></td><td>Check provider list or <code>"auto"</code></td></tr>
+<tr><td>Quarantine folder (<code>[folders].review</code>)</td><td><code>AI Quarantine</code> <em>(or <code>AI Reviewed</code>)</em></td><td><code>AI Quarantine</code></td><td><code>AI Quarantine</code> (created as Gmail label)</td><td><code>AI Quarantine</code></td></tr>
+</tbody>
+</table>
+</div>
+
+<hr>
+
+<h2 id="how-dokimasia-handles-server-capabilities-automatically">How Dokimasia Handles Server Capabilities Automatically</h2>
+
+<h3 id="1-optional-x-spamd-result-headers">1. Optional <code>X-Spamd-Result</code> Headers</h3>
+
+<p>Mailcow and self-hosted Rspamd setups attach an <code>X-Spamd-Result</code> header with scanner scores and symbols. Hosted services like Fastmail and Gmail do not.</p>
+
+<p>Set <code>rspamd_headers = false</code> in <code>[features]</code> inside <code>config/instance.toml</code>:</p>
+
+<pre data-lang="toml"><code class="language-toml">[features]
+rspamd_headers = false</code></pre>
+
+<p>When disabled:</p>
+
+<ul>
+<li>Rule checks skip Rspamd score/symbol rules cleanly without raising any missing-scanner warning.</li>
+<li>AI prompts inform the classifier that Rspamd telemetry is absent for this provider so it evaluates headers, links, attachments, and body text neutrally.</li>
+</ul>
+
+<h3 id="2-dokimasia-mailbox-markers-dokimasia--keywords-gmail-labels-apple-mail-colours--flagged">2. Dokimasia Mailbox Markers: <code>Dokimasia-*</code> Keywords, Gmail Labels, Apple Mail Colours &amp; <code>\Flagged</code></h3>
+
+<p>Dokimasia shows its verdict <strong>inside the mailbox</strong>, so family members who never open the Portal or Matrix can see it too. Each message carries <strong>at most one</strong> Dokimasia state:</p>
+
+<div tabindex="0" role="region" aria-label="Documentation table" class="table-wrapper doc-table-wrap">
+<table class="doc-table">
+<thead><tr><th scope="col">State</th><th scope="col">Meaning</th><th scope="col">IMAP keyword</th><th scope="col">Gmail label (default)</th><th scope="col"><code>\Flagged</code> / Star</th></tr></thead>
+<tbody>
+<tr><td>Checked <em>(opt-in)</em></td><td>Dokimasia reviewed it and found nothing (final verdict)</td><td><code>Dokimasia-Checked</code></td><td><code>Dokimasia/Checked</code></td><td>never</td></tr>
+<tr><td>Review</td><td>Have a closer look</td><td><code>Dokimasia-Review</code></td><td><code>Dokimasia/Review</code></td><td>yes (yellow)</td></tr>
+<tr><td>Suspicious</td><td>Be careful</td><td><code>Dokimasia-Suspicious</code></td><td><code>Dokimasia/Suspicious</code></td><td>yes (orange)</td></tr>
+<tr><td>Phishing</td><td>Do not act on it (moved to <code>AI Quarantine</code> in <code>move</code> mode)</td><td><code>Dokimasia-Phishing</code></td><td><code>Dokimasia/Phishing</code></td><td>yes (red)</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>The default experience is unchanged: <strong>no marker = nothing found</strong>, <strong>flag = be careful</strong>, <strong>moved to <code>AI Quarantine</code> = really look out</strong>. Switching state always removes the previous one (a warning removes <code>Dokimasia-Checked</code>; "This is legitimate" or an Investigator downgrade swaps the warning for <code>Dokimasia-Checked</code> when enabled).</p>
+
+<p><strong>Custom-keyword servers</strong> (<code>\*</code> in <code>PERMANENTFLAGS</code>: Dovecot, Mailcow, Fastmail, Cyrus): Dokimasia sets <code>\Flagged</code>, Apple Mail's colour bits (<code>$MailFlagBit0/1/2</code>, unless <code>apple_mail_colours = false</code>) and the <code>Dokimasia-&lt;State&gt;</code> keyword. The warning keyword is the proof that Dokimasia (not you) set the flag; it is required before any automatic unflag, Investigator/Clawback upgrade or quarantine move. <code>Dokimasia-Checked</code> is <strong>never</strong> ownership proof, so a star you add to a Checked mail stays yours. Optional Thunderbird tags (<code>$label1</code>/<code>$label2</code>/<code>$label4</code>) remain available via <code>[actions].thunderbird_labels = true</code>.</p>
+
+<p><strong>Gmail IMAP</strong> (no custom keywords): Dokimasia sets <code>\Flagged</code> (Star) and, when the server advertises <code>X-GM-EXT-1</code>, mirrors the state as a Gmail label (<code>gmail_labels = true</code>, prefix <code>gmail_label_prefix = "Dokimasia"</code>, or per-state overrides such as <code>gmail_label_checked = "Dokimasia/Gecontroleerd"</code>). Set <code>gmail_star_warnings = false</code> for labels-only warnings (no Star). Only labels in Dokimasia's own namespace are ever removed; your labels are never touched. Before clearing a Star, Dokimasia verifies ownership in its PostgreSQL decision and action ledgers — human-starred messages stay untouched, and Gmail labels are never treated as ownership proof for the Star.</p>
+
+<h4 id="opt-in-checked-marker-mark_checked--true">Opt-in "Checked" marker (<code>mark_checked = true</code>)</h4>
+
+<ul>
+<li>Applied only on a <strong>final clean verdict</strong>: never while a deep Investigator review is pending (the Investigator stamps it when it confirms the mail is clean), never in <code>dark</code> mode, never during observe-only catch-up, and never for <code>skip_review</code> mail.</li>
+<li>Never sets <code>\Flagged</code> or <code>\Seen</code>; it is removed again if the Investigator later upgrades the mail to a warning.</li>
+<li>Mailboxes configured in <code>card_only</code> mode — or paused in <code>card_only</code> by the safety circuit-breaker / Portal pause toggle — skip <code>Dokimasia-Checked</code> like every other automatic IMAP write.</li>
+<li><strong>Capability-adaptive durable outbox:</strong> Every non-dark PostgreSQL mailbox uses the durable <code>profile_action_outbox</code> with crash-safe checkpoints and automatic circuit-breaker pausing on uncertain IMAP acknowledgements. Servers advertising <code>CONDSTORE</code> + <code>UIDPLUS</code> + <code>\*</code> (Dovecot, Mailcow, Fastmail, Cyrus) use <strong>Tier A</strong> conditional <code>UNCHANGEDSINCE</code> + <code>COPYUID</code> + <code>UID EXPUNGE</code>; Gmail (<code>X-GM-EXT-1</code>, <code>[Gmail]/Spam</code>) and generic IMAP servers use <strong>Tier B</strong> with SHA-256 digest readback, Gmail label mirroring, ledger-proven flag ownership, and guarded <code>safe_expunge</code>.</li>
+</ul>
+
+<h4 id="client-compatibility">Client compatibility</h4>
+
+<div tabindex="0" role="region" aria-label="Documentation table" class="table-wrapper doc-table-wrap">
+<table class="doc-table">
+<thead><tr><th scope="col">Client</th><th scope="col">Warnings</th><th scope="col"><code>Dokimasia-Checked</code></th></tr></thead>
+<tbody>
+<tr><td><strong>Thunderbird</strong></td><td>Flag star; <code>Dokimasia-*</code> visible as tags after adding them under <em>Settings → Tags</em> (or enable <code>thunderbird_labels</code> for coloured <code>$label*</code> tags)</td><td>Visible as a tag once added under <em>Tags</em></td></tr>
+<tr><td><strong>FairEmail</strong></td><td>Flag (coloured from Apple Mail bits) and <code>Dokimasia-*</code> shown as keyword labels</td><td>Shown as a keyword label</td></tr>
+<tr><td><strong>Gmail</strong> (web/app)</td><td>Star + <code>Dokimasia/&lt;State&gt;</code> label (or labels-only)</td><td><code>Dokimasia/Checked</code> label</td></tr>
+<tr><td><strong>Apple Mail</strong></td><td>Coloured flag (yellow/orange/red)</td><td><strong>Not visible</strong>: Apple Mail hides custom IMAP keywords</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>FairEmail displays the raw Apple Mail colour bits (<code>$MailFlagBit0/1/2</code>) as keywords and localises Thunderbird <code>$label1..5</code> tags (e.g. "Belangrijk" in Dutch). If that is noisy, set <code>apple_mail_colours = false</code> (flags then show uncoloured in Apple Mail) and keep <code>thunderbird_labels = false</code>.</p>
+
+<h4 id="thunderbird-setup-userjs--tags">Thunderbird setup (<code>user.js</code> / Tags)</h4>
+
+<p>Unlike FairEmail (which displays every IMAP keyword automatically), <strong>Thunderbird</strong> stores unknown IMAP keywords in its local <code>.msf</code> index but <strong>hides them in the UI</strong> until they are defined under <code>mailnews.tags.&lt;lowercase-key&gt;.*</code>.</p>
+
+<p>Add the tags manually via <em>Settings → General → Tags</em> or place the following in <code>&lt;Thunderbird profile&gt;/user.js</code> while Thunderbird is closed (then restart Thunderbird and ensure the <em>Tags</em> column is visible). Note that Thunderbird matches tag preference keys in <strong>lowercase</strong> (<code>dokimasia-checked</code>, not <code>Dokimasia-Checked</code>):</p>
+
+<pre data-lang="js"><code class="language-js">// Dokimasia IMAP state keywords (loaded by Thunderbird on startup)
+user_pref("mailnews.tags.dokimasia-checked.tag", "Dokimasia Checked");
+user_pref("mailnews.tags.dokimasia-checked.color", "#2E8B57");
+
+user_pref("mailnews.tags.dokimasia-review.tag", "Dokimasia Review");
+user_pref("mailnews.tags.dokimasia-review.color", "#3366FF");
+
+user_pref("mailnews.tags.dokimasia-suspicious.tag", "Dokimasia Suspicious");
+user_pref("mailnews.tags.dokimasia-suspicious.color", "#FF9900");
+
+user_pref("mailnews.tags.dokimasia-phishing.tag", "Dokimasia Phishing");
+user_pref("mailnews.tags.dokimasia-phishing.color", "#CC0000");
+
+// Optional: legacy $Dokimasia* keywords from versions before #112
+// user_pref("mailnews.tags.$dokimasiareview.tag", "$Dokimasia Review");
+// user_pref("mailnews.tags.$dokimasiareview.color", "#3366FF");
+// user_pref("mailnews.tags.$dokimasiasuspicious.tag", "$Dokimasia Suspicious");
+// user_pref("mailnews.tags.$dokimasiasuspicious.color", "#FF9900");
+// user_pref("mailnews.tags.$dokimasiaphishing.tag", "$Dokimasia Phishing");
+// user_pref("mailnews.tags.$dokimasiaphishing.color", "#CC0000");</code></pre>
+
+<h4 id="cleaning-up-old-keywords">Cleaning up old keywords</h4>
+
+<p>Versions before #112 also wrote one keyword per intent (<code>MGAction&lt;id&gt;</code>, <code>MGInv&lt;id&gt;</code>, <code>MGClawback&lt;id&gt;</code>) and <code>$Dokimasia*</code> keywords, which clients like FairEmail list as separate labels. They stay recognised read-only (ownership and clean-up), but nothing writes them any more. To remove them, run the opt-in cleanup tool (dry-run by default, FLAGS-only, refuses Trash/Junk, never touches <code>\Seen</code>, <code>\Flagged</code>, colour bits or your own keywords):</p>
+
+<pre data-lang="bash"><code class="language-bash">python3 scripts/cleanup_imap_keywords.py --config config/mailboxes/&lt;name&gt;.toml                    # dry-run counts
+python3 scripts/cleanup_imap_keywords.py --config config/mailboxes/&lt;name&gt;.toml --migrate-legacy --apply</code></pre>
+
+<p><code>MG*&lt;id&gt;</code> keywords that are the <em>only</em> proof Dokimasia set a <code>\Flagged</code> are kept (reported as <code>kept_sole_proof</code>) so Dokimasia can still remove its own flag later.</p>
+
+<p>In every mode:</p>
+
+<ul>
+<li><code>\Seen</code> is <strong>never</strong> set (<code>EXAMINE</code> + <code>BODY.PEEK[]</code>).</li>
+<li>If a message is <strong>already <code>\Flagged</code></strong> by a human (no Dokimasia ownership keyword on custom-keyword servers, or lacking ledger proof on Gmail), Dokimasia leaves its flags untouched.</li>
+<li>If a Dokimasia-owned <code>suspicious</code> message (orange) is confirmed <code>suspicious</code>, it stays flagged in <code>INBOX</code>. When the Investigator upgrades a <code>suspicious</code> message to <code>phishing</code> (or upgrades <code>safe</code>/<code>review</code> to <code>phishing</code> <strong>with independent evidence</strong>), Dokimasia recolours the Dokimasia-owned flag to red (removing stale colour bits and keywords via conditional store checks) and moves unread messages into <code>AI Quarantine</code>. Safe/review → phishing upgrades without independent evidence stay red-flagged in <code>INBOX</code>.</li>
+<li>Quarantine moves copy first, verify destination <code>Message-ID</code>, and delete the source copy using single-UID <code>UID EXPUNGE</code> when <code>UIDPLUS</code> is advertised (or guarded bare <code>EXPUNGE</code> otherwise).</li>
+<li>In <code>[folders]</code>, <code>quarantine</code> works as an alias for <code>review</code> (default <code>AI Quarantine</code>; existing <code>AI Reviewed</code> folders stay supported), and <code>spam</code>, <code>sent</code>, and <code>archive</code> accept <code>""</code> or <code>"auto"</code> for automatic RFC 6154 <code>SPECIAL-USE</code> discovery.</li>
+</ul>
+
+<h3 id="3-finding-your-authserv_id">3. Finding Your <code>authserv_id</code></h3>
+
+<p>Dokimasia only trusts <code>Authentication-Results</code> headers written by your own receiving mail server (defending against forged <code>Authentication-Results</code> headers sent by attackers). Matching uses an <strong>exact string comparison</strong> (wildcards such as <code>*</code> are ignored).</p>
+
+<p>To find <code>[imap].authserv_id</code>, view the raw source ("Show original") of a normal incoming email and check the topmost <code>Authentication-Results:</code> line:</p>
+
+<pre data-lang="text"><code class="language-text">Authentication-Results: mx.google.com;
+       dkim=pass header.i=@example.org ...;
+       spf=pass ...;
+       dmarc=pass ...</code></pre>
+
+<p>The first token before the semicolon (<code>mx.google.com</code> above) is your <code>authserv_id</code>.</p>
+
+<hr>
+
+<h2 id="provider-configuration-examples">Provider Configuration Examples</h2>
+
+<h3 id="mailcow--self-hosted-dovecot--rspamd">Mailcow / Self-Hosted Dovecot + Rspamd</h3>
+
+<pre data-lang="toml"><code class="language-toml"># config/mailboxes/primary.toml
+[imap]
+host = "mail.example.com"
+port = 993
+mailbox = "alice@example.com"
+password_env = "DOKIMASIA_IMAP_PW_PRIMARY"
+authserv_id = "mail.example.com"
+idle = true
+idle_seconds = 1500
+
+[folders]
+review = "AI Quarantine"
+spam = "Junk"
+
+[rspamd]
+review_score = 8.0</code></pre>
+
+<p>Create a dedicated <strong>IMAP-only App Password</strong> in Mailcow (<em>User Settings -&gt; App Passwords -&gt; IMAP only</em>).</p>
+
+<hr>
+
+<h3 id="fastmail">Fastmail</h3>
+
+<ol>
+<li>In Fastmail: <em>Settings -&gt; Privacy &amp; Security -&gt; Integrations -&gt; App passwords -&gt; New app password</em>.</li>
+<li>Grant <strong>IMAP only</strong> access (no SMTP, CardDAV, or CalDAV).</li>
+<li>Set <code>rspamd_headers = false</code> in <code>config/instance.toml</code>.</li>
+<li>Configure <code>config/mailboxes/primary.toml</code>:</li>
+</ol>
+
+<pre data-lang="toml"><code class="language-toml">[imap]
+host = "imap.fastmail.com"
+port = 993
+mailbox = "alice@fastmail.com"
+password_env = "DOKIMASIA_IMAP_PW_PRIMARY"
+# Use the exact first token before ';' in the topmost Authentication-Results header
+# of a received Fastmail message (no wildcards).
+authserv_id = "mx1.messagingengine.com"
+idle = true
+idle_seconds = 1200
+
+[folders]
+review = "AI Quarantine"
+spam = "Spam"</code></pre>
+
+<hr>
+
+<h3 id="gmail--google-workspace-app-password">Gmail / Google Workspace (App Password)</h3>
+
+<p>Gmail works cleanly as a first-class provider alongside self-hosted IMAP servers.</p>
+
+<ol>
+<li>Enable <strong>2-Step Verification</strong> on the Google Account.</li>
+<li>Create a 16-character <strong>App Password</strong> (<em>Google Account -&gt; Security -&gt; App passwords</em>) for Dokimasia (no separate "Enable IMAP" toggle is required — Gmail keeps IMAP active automatically).</li>
+<li>Generate starter config using the Gmail preset: Or configure <code>config/instance.toml</code> (<code>rspamd_headers = false</code>) and <code>config/mailboxes/primary.toml</code> manually:
+<pre data-lang="bash"><code class="language-bash">python3 -m dokimasia.init_cli --provider gmail
+# or: dokimasia-init --provider gmail</code></pre></li>
+</ol>
+
+<pre data-lang="toml"><code class="language-toml">[imap]
+host = "imap.gmail.com"
+port = 993
+mailbox = "alice@gmail.com"
+password_env = "DOKIMASIA_IMAP_PW_PRIMARY"
+authserv_id = "mx.google.com"
+idle = true
+idle_seconds = 1200
+
+[folders]
+review = "AI Quarantine"
+# "auto" discovers localized folders via RFC 6154 \Junk (e.g. [Gmail]/Spam or [Google Mail]/Spam).
+spam = "auto"
+# Optional overrides (empty / "auto" discovers localized \Sent and \Archive / \All automatically):
+# sent = ""
+# archive = ""</code></pre>
+
+<p><strong>Gmail notes &amp; security details:</strong></p>
+
+<ul>
+<li><strong>Localized folder discovery (RFC 6154 <code>SPECIAL-USE</code>):</strong> Dokimasia automatically finds localized Sent, All Mail/Archive, Spam, and Trash folders across Gmail account languages (e.g. <code>[Gmail]/Sent Mail</code>, Dutch <code>[Gmail]/Verzonden berichten</code> / <code>[Gmail]/Prullenbak</code>, or German <code>[Google Mail]/Gesendet</code> / <code>[Google Mail]/Papierkorb</code>), skipping Trash and Spam during context reads and excluding drafts, self-sent copies in <code>\All</code>, and duplicate <code>Message-ID</code>s.</li>
+<li><strong><code>AI Quarantine</code> &amp; <code>UIDPLUS</code> / Auto-Expunge:</strong> <code>AI Quarantine</code> appears as a Gmail label. Under <code>mode = "move"</code>, Dokimasia copies high-risk messages into <code>AI Quarantine</code>, verifies the destination <code>Message-ID</code>, and removes the <code>INBOX</code> label via single-UID <code>UID EXPUNGE</code> (<code>UIDPLUS</code>). Quarantined mail stays archived safely under <code>AI Quarantine</code> regardless of Gmail Auto-Expunge settings.</li>
+<li><strong>Gmail labels (<code>X-GM-EXT-1</code>), <code>\Flagged</code> (Star) &amp; ledger-backed ownership:</strong> Because Gmail omits custom IMAP keywords, Dokimasia applies native <code>Dokimasia/&lt;State&gt;</code> Gmail labels via <code>X-GM-EXT-1</code> (<code>Dokimasia/Review</code>, <code>Dokimasia/Suspicious</code>, <code>Dokimasia/Phishing</code>, plus optional <code>Dokimasia/Checked</code>). Set <code>gmail_star_warnings = false</code> to run in labels-only mode (keeping stars completely untouched); when starring is enabled, Dokimasia applies standard <code>\Flagged</code> (Star) and verifies PostgreSQL ledger ownership before any automated unflagging or Investigator quarantine move, leaving your own Gmail stars intact.</li>
+<li><strong>Consumer <code>@gmail.com</code> vs. Google Workspace custom domains:</strong> Shared consumer domains (<code>gmail.com</code>, <code>googlemail.com</code>) never gain private own-domain trust, so strangers using <code>@gmail.com</code> never bypass first-contact, hidden-HTML, impersonation, or escalation checks. Google Workspace accounts on your own private domain retain private own-domain trust.</li>
+<li><strong>App Password scope transparency:</strong> Unlike Mailcow or Fastmail, Google App Passwords apply account-wide rather than IMAP-only. Zero outbound sending on Gmail is guaranteed by Dokimasia's codebase, which contains <strong>zero SMTP client code</strong>.</li>
+</ul>
+
+<hr>
+
+<h3 id="generic-imap-provider-migadu-mailboxorg-posteo-icloud-proton-bridge">Generic IMAP Provider (Migadu, Mailbox.org, Posteo, iCloud, Proton Bridge)</h3>
+
+<ol>
+<li>Enable IMAP and create an app-specific password if available.</li>
+<li>Set <code>rspamd_headers = false</code> in <code>config/instance.toml</code> unless your provider attaches <code>X-Spamd-Result</code> headers. Mailboxes without Rspamd work with full feature parity — two-way correspondence checks, context-aware IBAN verification, and Investigator clears all work identically without spam-score headers.</li>
+<li>Check one received email's raw headers to confirm <code>[imap].authserv_id</code>.</li>
+<li>Optionally add a <code>[mailbox_profile]</code> section in your mailbox config (<code>policy_preset</code> and <code>role_description</code>) if this mailbox has a specific role such as billing or customer support.</li>
+<li>Start in <code>mode = "dark"</code> for 24 hours and check <strong>Mail Stream</strong> in the portal to confirm <code>SPF/DKIM/DMARC</code> parse properly before switching to <code>flag_only</code> or <code>move</code>.</li>
+</ol>
+
+<hr>
+
+<h3 id="not-supported-outlookcom--hotmail--microsoft-365">Not Supported: Outlook.com / Hotmail / Microsoft 365</h3>
+
+<p>Microsoft retired Basic Authentication / App Passwords for consumer and business Microsoft accounts, requiring OAuth2 (<code>XOAUTH2</code>) and Azure/Entra app registrations. Dokimasia focuses on standard IMAP app-password servers and Gmail App Passwords; Microsoft OAuth2 is not supported unless explicitly requested by users.</p>
+
+<h3 id="investigating-missing-authentication-evidence">Investigating missing authentication evidence</h3>
+
+<p>Check the mailbox's Analysis page after normal delivery. For a live message the timeline distinguishes an absent stamp, an unmatched receiving host, and a matched stamp. A match alone does not establish a pass. Review the separate DKIM and DMARC results and whether this message requires either or both. Imported and forwarded messages may lack the receiving server's evidence. Never substitute a sender's signing domain, a wildcard or a forwarding host for the configured trusted edge.</p>
+
+<p>The mailbox warning appears when at least 18 of 20 eligible deliveries (90% or more over the retained window, minimum 20) lack a matching host. Retries count once. No-header, local, catch-up and unsuccessful runs are excluded. Compare the exact host token on fresh incoming messages with <code>[imap].authserv_id</code> and confirm your provider strips forged edge stamps. After a configuration correction check a fresh delivery. The warning ages out with the retained observations. It never changes authentication or scores.</p>
+      </div>
+
+      <nav class="docs-pager" aria-label="Adjacent documentation">
+        <a class="docs-pager-link docs-pager-prev" href="/docs/getting-started/"><span>Previous</span><strong>Getting started &amp; installation</strong></a>
+        <a class="docs-pager-link docs-pager-next" href="/docs/llm-providers/"><span>Next</span><strong>LLM models &amp; providers</strong></a>
+      </nav>
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-inner">
+      <p>
+        <strong>Dokimasia</strong> · Open-source, self-hosted email security under
+        <a id="doc-imap-providers-footer-license-link" href="https://www.gnu.org/licenses/agpl-3.0.html">AGPL-3.0-or-later</a>
+      </p>
+      <div class="footer-links">
+        <a id="doc-imap-providers-footer-home-link" href="/">Overview</a>
+        <a id="doc-imap-providers-footer-compare-link" href="/compare/">Compare</a>
+        <a id="doc-imap-providers-footer-docs-link" href="/docs/">Documentation</a>
+        <a id="doc-imap-providers-footer-llms-link" href="/llms.txt">llms.txt</a>
+        <a id="doc-imap-providers-footer-github-link" href="https://github.com/rvleij/dokimasia">GitHub</a>
+        <a id="doc-imap-providers-footer-security-link" href="https://github.com/rvleij/dokimasia/blob/main/SECURITY.md">Security Policy</a>
+      </div>
+    </div>
+    <p class="disclaimer">
+      Independent open-source project. Not affiliated with, endorsed by, or connected to any commercial email security vendor.
+    </p>
+  </div>
+</footer>
+
+<script type="module" src="/assets/site.js"></script>
+<script defer src="https://stats.vleij.com/script.js" data-website-id="01a25abe-e3d8-7505-bdcc-b44b8d94d15c"></script>
+</body>
+</html>
