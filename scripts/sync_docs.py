@@ -455,6 +455,9 @@ def parse_markdown(md: str, current_file: str) -> tuple[str, list[tuple[str, str
     seen_ids: dict[str, int] = {}
     toc: list[tuple[str, str]] = []
     out: list[str] = []
+    mermaid_idx = 0
+    doc_slug = PUBLIC_BY_FILE[current_file].slug
+    diagrams_dir = SITE / "assets" / "diagrams"
 
     def is_list_item(line: str) -> tuple[int, str, str] | None:
         m = re.match(r"^( *)([-*+]|\d+\.)\s+(.*)$", line)
@@ -585,9 +588,44 @@ def parse_markdown(md: str, current_file: str) -> tuple[str, list[tuple[str, str
                     break
                 code_lines.append(cl)
                 i += 1
+            code_text = "\n".join(code_lines)
+            if lang == "mermaid":
+                mermaid_idx += 1
+                stem = f"{doc_slug}-{mermaid_idx}"
+                light_svg = diagrams_dir / f"{stem}-light.svg"
+                dark_svg = diagrams_dir / f"{stem}-dark.svg"
+                if light_svg.is_file() and dark_svg.is_file():
+                    svg_head = light_svg.read_text(encoding="utf-8")[:1000]
+                    vb = re.search(r'viewBox="[\d.\-]+\s+[\d.\-]+\s+([\d.]+)\s+([\d.]+)"', svg_head)
+                    size_attrs = ""
+                    if vb:
+                        w = int(round(float(vb.group(1))))
+                        h = int(round(float(vb.group(2))))
+                        size_attrs = f' width="{w}" height="{h}"'
+                    alt_label = html.escape(f"{title} flowchart {mermaid_idx}", quote=True)
+                    out.append(
+                        '<figure class="doc-diagram">\n'
+                        f'  <div class="doc-diagram-stage">\n'
+                        f'    <picture>\n'
+                        f'      <source media="(prefers-color-scheme: dark)" srcset="/assets/diagrams/{stem}-dark.svg">\n'
+                        f'      <img src="/assets/diagrams/{stem}-light.svg" alt="{alt_label}"{size_attrs} loading="lazy">\n'
+                        f'    </picture>\n'
+                        f'  </div>\n'
+                        '  <figcaption class="doc-diagram-actions">\n'
+                        f'    <span>Rendered flowchart · Open full-size SVG: '
+                        f'<a href="/assets/diagrams/{stem}-light.svg">light</a> / '
+                        f'<a href="/assets/diagrams/{stem}-dark.svg">dark</a></span>\n'
+                        '  </figcaption>\n'
+                        '  <details class="doc-diagram-source">\n'
+                        '    <summary>View Mermaid source</summary>\n'
+                        f'    <pre data-lang="mermaid"><code class="language-mermaid">{html.escape(code_text, quote=False)}</code></pre>\n'
+                        '  </details>\n'
+                        '</figure>'
+                    )
+                    continue
             lang_attr = f' class="language-{html.escape(lang, quote=True)}"' if lang else ""
             label_attr = f' data-lang="{html.escape(lang, quote=True)}"' if lang else ""
-            out.append(f'<pre{label_attr}><code{lang_attr}>{html.escape(chr(10).join(code_lines), quote=False)}</code></pre>')
+            out.append(f'<pre{label_attr}><code{lang_attr}>{html.escape(code_text, quote=False)}</code></pre>')
             continue
 
         # Headings

@@ -2559,6 +2559,60 @@ h3 {
   color: var(--ink-muted);
 }
 
+.doc-diagram {
+  margin: 1.5rem 0 1.75rem;
+  padding: 1rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.doc-diagram-stage {
+  overflow-x: auto;
+  padding-block-end: 0.25rem;
+}
+
+.doc-diagram-stage img {
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+  margin-inline: auto;
+}
+
+.doc-diagram-actions {
+  margin-block-start: 0.65rem;
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+.doc-diagram-actions a {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.doc-diagram-actions a:hover {
+  text-decoration: underline;
+}
+
+.doc-diagram-source {
+  margin-block-start: 0.6rem;
+  border-block-start: 1px solid var(--border);
+  padding-block-start: 0.55rem;
+  font-size: 0.82rem;
+}
+
+.doc-diagram-source summary {
+  cursor: pointer;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+.doc-diagram-source pre {
+  margin-block: 0.65rem 0;
+}
+
 .docs-pager {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
@@ -2629,7 +2683,8 @@ h3 {
   .docs-toc,
   .docs-callout,
   .docs-pager-link,
-  .doc-figure {
+  .doc-figure,
+  .doc-diagram {
     border: 1px solid CanvasText;
     box-shadow: none;
     background: Canvas;

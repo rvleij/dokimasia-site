@@ -222,7 +222,19 @@
 
 <h2 id="1-end-to-end-mail-processing-pipeline">1. End-to-End Mail Processing Pipeline</h2>
 
-<pre data-lang="mermaid"><code class="language-mermaid">flowchart TD
+<figure class="doc-diagram">
+  <div class="doc-diagram-stage">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="/assets/diagrams/decision-flow-1-dark.svg">
+      <img src="/assets/diagrams/decision-flow-1-light.svg" alt="Dokimasia Mail Processing Decision Flow flowchart 1" width="982" height="1854" loading="lazy">
+    </picture>
+  </div>
+  <figcaption class="doc-diagram-actions">
+    <span>Rendered flowchart · Open full-size SVG: <a href="/assets/diagrams/decision-flow-1-light.svg">light</a> / <a href="/assets/diagrams/decision-flow-1-dark.svg">dark</a></span>
+  </figcaption>
+  <details class="doc-diagram-source">
+    <summary>View Mermaid source</summary>
+    <pre data-lang="mermaid"><code class="language-mermaid">flowchart TD
     IMAP["IMAP INBOX (read-only EXAMINE + BODY.PEEK)"] --&gt; Fetch["Stage 1 Intake: Fetch, Parse, Dedupe, Self-Mail Bypass"]
     Fetch --&gt;|"Duplicate or authenticated skip_review"| DoneSkip["Log duplicate or bypass (no model call)"]
     Fetch --&gt;|"Process"| Stage1["Stage 1 Analysis (rules, attachment sandbox, baselines, fast LLM, live review_feedback, contact evidence)"]
@@ -244,6 +256,8 @@
 
     HumanPath --&gt; Portal["Portal Human Decision (review_valid / review_valid_anchor / review_spam + Undo / review_self)"]
     Portal --&gt; CardIntent["Durable Outbox &amp; Card Intent worker: unflag_restore or spam_to_junk (dynamic Spam/Junk) + closed-loop learning"]</code></pre>
+  </details>
+</figure>
 
 <h3 id="key-runtime-switches-affecting-flow">Key runtime switches affecting flow</h3>
 
@@ -265,7 +279,19 @@
 
 <h2 id="2-stage-1-intake-attachment-coverage-floors--doubt-gate">2. Stage 1 Intake, Attachment Coverage, Floors &amp; Doubt Gate</h2>
 
-<pre data-lang="mermaid"><code class="language-mermaid">flowchart TD
+<figure class="doc-diagram">
+  <div class="doc-diagram-stage">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="/assets/diagrams/decision-flow-2-dark.svg">
+      <img src="/assets/diagrams/decision-flow-2-light.svg" alt="Dokimasia Mail Processing Decision Flow flowchart 2" width="657" height="3525" loading="lazy">
+    </picture>
+  </div>
+  <figcaption class="doc-diagram-actions">
+    <span>Rendered flowchart · Open full-size SVG: <a href="/assets/diagrams/decision-flow-2-light.svg">light</a> / <a href="/assets/diagrams/decision-flow-2-dark.svg">dark</a></span>
+  </figcaption>
+  <details class="doc-diagram-source">
+    <summary>View Mermaid source</summary>
+    <pre data-lang="mermaid"><code class="language-mermaid">flowchart TD
     Start["Raw message &lt;= 64 MiB"] --&gt; Parse["Bounded MIME parse + edge Authentication-Results (spf, dkim, dmarc, dkim_aligned, dkim_fails, selector shape, local_submission)"]
     Parse --&gt; Dedupe{"Duplicate delivery or authenticated bypass?"}
     Dedupe --&gt;|"Yes"| ExitSkip["Skip classification"]
@@ -295,6 +321,8 @@
     Lowered --&gt; DoubtGate
 
     DoubtGate --&gt; GateList["Checks: high_risk (level&gt;=2 or hard) | phase1_review | low_confidence_safe | ask_non_mature (suppresses payment if routine_payment at level 0) | first_sensitive_ask / sparse_mature_ask | thread pivots | style/infra/composite drift | mailbox_ask_surprise (suppresses payment-only if routine_payment at level 0) | buried_alert | saas_novelty | payment_anchor_changed | unanchored_or_changed_iban | identity_impersonation"]</code></pre>
+  </details>
+</figure>
 
 <h3 id="attachment-coverage-buckets-dokimasiaattachment_channelpy">Attachment coverage buckets (<code>dokimasia/attachment_channel.py</code>)</h3>
 
@@ -315,7 +343,19 @@
 
 <h2 id="3-stage-2-investigator-contract--iban-lifecycle">3. Stage 2 Investigator Contract &amp; IBAN Lifecycle</h2>
 
-<pre data-lang="mermaid"><code class="language-mermaid">flowchart TD
+<figure class="doc-diagram">
+  <div class="doc-diagram-stage">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="/assets/diagrams/decision-flow-3-dark.svg">
+      <img src="/assets/diagrams/decision-flow-3-light.svg" alt="Dokimasia Mail Processing Decision Flow flowchart 3" width="2562" height="5332" loading="lazy">
+    </picture>
+  </div>
+  <figcaption class="doc-diagram-actions">
+    <span>Rendered flowchart · Open full-size SVG: <a href="/assets/diagrams/decision-flow-3-light.svg">light</a> / <a href="/assets/diagrams/decision-flow-3-dark.svg">dark</a></span>
+  </figcaption>
+  <details class="doc-diagram-source">
+    <summary>View Mermaid source</summary>
+    <pre data-lang="mermaid"><code class="language-mermaid">flowchart TD
     Job["Claimed investigator_job (refetch raw message via read-only IMAP)"] --&gt; Prompt["Build prompt: expose verify_sender_website_iban and payment.unverified_ibans ONLY when auth.dmarc == pass"]
     Prompt --&gt; Loop["Bounded multi-step LLM loop (up to max_steps / wall_clock_s, 10 read-only tools)"]
     Loop --&gt; Val{"Valid verdict + confidence?"}
@@ -353,6 +393,8 @@
     C3 --&gt;|"No"| C4{"Contract 4: grounded_ai_clear (no Tier-1/compound veto and tool_grounded)?"}
     C4 --&gt;|"Yes"| SoftClear
     C4 --&gt;|"No"| FinalKeep["keep_human (no_deterministic_lowering_contract)"]</code></pre>
+  </details>
+</figure>
 
 <h3 id="iban-trust-state-lifecycle">IBAN trust state lifecycle</h3>
 
@@ -372,7 +414,19 @@
 
 <h2 id="4-portal-decision-eligibility-manual-iban-anchoring--closed-loop-learning">4. Portal Decision Eligibility, Manual IBAN Anchoring &amp; Closed-Loop Learning</h2>
 
-<pre data-lang="mermaid"><code class="language-mermaid">flowchart TD
+<figure class="doc-diagram">
+  <div class="doc-diagram-stage">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="/assets/diagrams/decision-flow-4-dark.svg">
+      <img src="/assets/diagrams/decision-flow-4-light.svg" alt="Dokimasia Mail Processing Decision Flow flowchart 4" width="1469" height="1691" loading="lazy">
+    </picture>
+  </div>
+  <figcaption class="doc-diagram-actions">
+    <span>Rendered flowchart · Open full-size SVG: <a href="/assets/diagrams/decision-flow-4-light.svg">light</a> / <a href="/assets/diagrams/decision-flow-4-dark.svg">dark</a></span>
+  </figcaption>
+  <details class="doc-diagram-source">
+    <summary>View Mermaid source</summary>
+    <pre data-lang="mermaid"><code class="language-mermaid">flowchart TD
     OpenCard["Open Decision Card (kind=mail, status=open, advice_for IS NULL)"] --&gt; AnchorView{"portal_payment_anchor_candidate (SQL 013)"}
     AnchorView --&gt;|"Single valid body/attachment IBAN, hard=false, changed=false, uncertain=false, not already verified, AND auth passes manual matrix"| OfferAnchor["Offer review_valid_anchor + review_valid + review_spam + review_self"]
     AnchorView --&gt;|"Fails any predicate"| NoAnchor["Offer review_valid + review_spam + review_self only"]
@@ -391,6 +445,8 @@
 
     UserPick --&gt;|"review_spam"| SpamJunk["Queue spam_to_junk (if manual Junk enabled) + block sender only after verified move"]
     UserPick --&gt;|"review_self"| SelfClose["Close decision only; no IMAP or learning changes"]</code></pre>
+  </details>
+</figure>
 
 <h3 id="authentication-matrix-across-automatic-vs-manual-payment-flows">Authentication matrix across automatic vs. manual payment flows</h3>
 
