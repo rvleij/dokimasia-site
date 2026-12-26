@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A2A Personal &amp; Specialist Agents — Dokimasia Docs</title>
+<meta name="description" content="When Dokimasia&#x27;s background Investigator reviews an ambiguous email (the ~5–15% slice triggering deeper review), it can query an opt-in A2A…">
+<meta name="robots" content="index, follow">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f4ef">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b111d">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/styles.css">
+<link rel="canonical" href="https://dokimasia.dev/docs/a2a-agents/">
+<link rel="alternate" type="text/markdown" href="/docs/a2a-agents.md" title="Markdown version of A2A Personal &amp; Specialist Agents">
+<link rel="alternate" type="text/markdown" href="/llms.txt" title="LLM-friendly documentation index">
+<meta property="og:title" content="A2A Personal &amp; Specialist Agents — Dokimasia Docs">
+<meta property="og:description" content="When Dokimasia&#x27;s background Investigator reviews an ambiguous email (the ~5–15% slice triggering deeper review), it can query an opt-in A2A…">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="Dokimasia">
+<meta property="og:url" content="https://dokimasia.dev/docs/a2a-agents/">
+<meta property="og:image" content="https://dokimasia.dev/assets/images/portal-overview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="A2A Personal &amp; Specialist Agents — Dokimasia Docs">
+<meta name="twitter:description" content="When Dokimasia&#x27;s background Investigator reviews an ambiguous email (the ~5–15% slice triggering deeper review), it can query an opt-in A2A…">
+<meta name="twitter:image" content="https://dokimasia.dev/assets/images/portal-overview.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "A2A Personal & Specialist Agents",
+  "description": "When Dokimasia's background Investigator reviews an ambiguous email (the ~5\u201315% slice triggering deeper review), it can query an opt-in A2A\u2026",
+  "url": "https://dokimasia.dev/docs/a2a-agents/",
+  "dateModified": "2026-12-26",
+  "inLanguage": "en",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "Dokimasia",
+    "url": "https://dokimasia.dev/"
+  },
+  "author": {
+    "@type": "Organization",
+    "name": "Dokimasia",
+    "url": "https://dokimasia.dev/"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Dokimasia",
+      "item": "https://dokimasia.dev/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Documentation",
+      "item": "https://dokimasia.dev/docs/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "A2A specialist agents",
+      "item": "https://dokimasia.dev/docs/a2a-agents/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a id="doc-a2a-agents-brand-home-link" class="wordmark" href="/" aria-label="Dokimasia home">
+      <span class="wordmark-mark" aria-hidden="true">δ</span>
+      <span>Dokimasia</span>
+    </a>
+
+    <nav class="primary-nav" aria-label="Primary">
+      <a id="doc-a2a-agents-nav-protection" href="/#protection">Protection</a>
+      <a id="doc-a2a-agents-nav-portal" href="/#portal">Portal</a>
+      <a id="doc-a2a-agents-nav-safety" href="/#safety">Safety</a>
+      <a id="doc-a2a-agents-nav-compare" href="/compare/">Compare</a>
+      <a id="doc-a2a-agents-nav-docs" href="/docs/" aria-current="page">Docs</a>
+      <a id="doc-a2a-agents-nav-start" href="/#start">Get started</a>
+      <a id="doc-a2a-agents-nav-faq" href="/#faq">FAQ</a>
+    </nav>
+
+    <div class="header-actions">
+      <a id="doc-a2a-agents-header-github-link" class="btn btn-secondary btn-sm nav-cta" href="https://github.com/rvleij/dokimasia">GitHub</a>
+      <button id="doc-a2a-agents-mobile-menu-open" type="button" class="menu-trigger" popovertarget="mobile-nav" aria-label="Open menu">Menu</button>
+    </div>
+  </div>
+</header>
+
+<nav id="mobile-nav" class="mobile-nav" popover aria-label="Mobile navigation">
+  <div class="mobile-nav-head">
+    <span class="mobile-nav-brand">
+      <span class="wordmark-mark" aria-hidden="true">δ</span>
+      <span class="mobile-nav-title">Dokimasia</span>
+    </span>
+    <button id="doc-a2a-agents-mobile-menu-close" type="button" class="mobile-nav-close" popovertarget="mobile-nav" popovertargetaction="hide">Close</button>
+  </div>
+  <ul class="mobile-nav-list">
+    <li><a id="doc-a2a-agents-mobile-protection" href="/#protection">Protection</a></li>
+    <li><a id="doc-a2a-agents-mobile-portal" href="/#portal">Portal</a></li>
+    <li><a id="doc-a2a-agents-mobile-safety" href="/#safety">Safety</a></li>
+    <li><a id="doc-a2a-agents-mobile-compare" href="/compare/">Compare vs. Cloud Email Security</a></li>
+    <li><a id="doc-a2a-agents-mobile-docs" href="/docs/" aria-current="page">Documentation</a></li>
+    <li><a id="doc-a2a-agents-mobile-start" href="/#start">Get started</a></li>
+    <li><a id="doc-a2a-agents-mobile-faq" href="/#faq">FAQ</a></li>
+    <li class="mobile-nav-divider"><a id="doc-a2a-agents-mobile-llms" href="/llms.txt">llms.txt (AI agent index)</a></li>
+    <li><a id="doc-a2a-agents-mobile-github" href="https://github.com/rvleij/dokimasia">View on GitHub</a></li>
+  </ul>
+</nav>
+
+<main id="main-content" class="docs-main">
+  <div class="container docs-layout">
+    <nav class="docs-sidebar" aria-label="Documentation navigation">
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Getting started</p>
+<ul>
+<li><a href="/docs/getting-started/">Getting started &amp; installation</a></li>
+<li><a href="/docs/imap-providers/">IMAP provider setup</a></li>
+<li><a href="/docs/llm-providers/">LLM models &amp; providers</a></li>
+<li><a href="/docs/updating/">Updating &amp; recovery</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Hosting &amp; integrations</p>
+<ul>
+<li><a href="/docs/hosting-tailscale/">Tailscale Serve hosting</a></li>
+<li><a href="/docs/hosting-lan-session/">LAN &amp; VPN hosting</a></li>
+<li><a href="/docs/hosting-reverse-proxy/">Reverse proxy hosting</a></li>
+<li><a href="/docs/home-assistant/">Home Assistant alerts</a></li>
+<li><a href="/docs/a2a-agents/" aria-current="page">A2A specialist agents</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Security, privacy &amp; detection</p>
+<ul>
+<li><a href="/docs/architecture/">Architecture</a></li>
+<li><a href="/docs/decision-flow/">Decision flow</a></li>
+<li><a href="/docs/threat-model/">Threat model</a></li>
+<li><a href="/docs/privacy-and-outbound-data/">Privacy &amp; outbound data</a></li>
+<li><a href="/docs/hardening-isolation/">Hardening &amp; isolation</a></li>
+<li><a href="/docs/attachment-extraction/">Attachment sandbox</a></li>
+<li><a href="/docs/campaign-metadata/">Campaign &amp; flood detection</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Operations &amp; portal</p>
+<ul>
+<li><a href="/docs/case-diagnostics/">Case diagnostics</a></li>
+<li><a href="/docs/flag-answers/">Portal decision choices</a></li>
+<li><a href="/docs/decision-quiet-hours/">Notification quiet hours</a></li>
+<li><a href="/docs/fp-domain-sources/">Domain comparison evidence</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Evaluation</p>
+<ul>
+<li><a href="/docs/commercial-comparison/">Commercial comparison</a></li>
+</ul>
+</div>
+<div class="docs-nav-group docs-nav-agent">
+<p class="docs-nav-heading">For AI agents</p>
+<ul>
+<li><a href="/llms.txt">llms.txt (index)</a></li>
+<li><a href="/llms-full.txt">llms-full.txt (bundle)</a></li>
+</ul>
+</div>
+</nav>
+
+    <article class="docs-article">
+      <nav class="docs-breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span aria-hidden="true">/</span>
+        <a href="/docs/">Docs</a>
+        <span aria-hidden="true">/</span>
+        <span>Hosting &amp; integrations</span>
+      </nav>
+
+      <header class="docs-article-head">
+        <p class="eyebrow">Hosting &amp; integrations</p>
+        <h1>A2A Personal &amp; Specialist Agents</h1>
+        <div class="docs-meta">
+          <span>Synced from <code>rvleij/dokimasia@v2026.12.21.1 (9180ddf)</code> (2026-12-26)</span>
+          <span aria-hidden="true">·</span>
+          <a href="/docs/a2a-agents.md">View Markdown</a>
+          <span aria-hidden="true">·</span>
+          <a href="https://github.com/rvleij/dokimasia/blob/main/docs/a2a-agents.md">Edit on GitHub</a>
+        </div>
+      </header>
+
+      <details class="docs-toc" open>
+<summary>On this page</summary>
+<ul>
+<li><a href="#privacy--safety-guarantees">Privacy &amp; Safety Guarantees</a></li>
+<li><a href="#configuration">Configuration</a></li>
+<li><a href="#wire-protocol-json-rpc-20-sendmessage">Wire Protocol (JSON-RPC 2.0 SendMessage)</a></li>
+<li><a href="#see-also">See Also</a></li>
+</ul>
+</details>
+
+      <div class="docs-prose">
+<p>When Dokimasia's background <strong>Investigator</strong> reviews an ambiguous email (the ~5–15% slice triggering deeper review), it can query an opt-in <strong>A2A (Agent-to-Agent) JSON-RPC 2.0</strong> endpoint to ask <strong>your own personal AI assistant</strong> — or a trusted specialist agent — for real-world context about the case.</p>
+
+<p>For example, when an unfamiliar sender emails about an invoice, a parcel, a contractor quote, or a calendar update, your mailbox's personal agent can help answer questions like:</p>
+
+<ul>
+<li><em>"Did the user recently place an order, request a quote, or schedule an appointment with this organization?"</em></li>
+<li><em>"Is this vendor or contact known in the user's personal notes, tasks, or calendar?"</em></li>
+<li><em>"Does the claimed project or reference match anything active for this mailbox owner?"</em></li>
+</ul>
+
+<hr>
+
+<h2 id="privacy--safety-guarantees">Privacy &amp; Safety Guarantees</h2>
+
+<p>A2A integration is <strong>disabled by default</strong> and enforces strict boundaries:</p>
+
+<ol>
+<li><strong>Strictly per-mailbox isolation:</strong> Agents are bound per mailbox (<code>[mailboxes.&lt;label&gt;.a2a.&lt;agent&gt;]</code> in <code>config/instance.toml</code> or <code>[a2a.&lt;agent&gt;]</code> in <code>config/mailboxes/&lt;label&gt;.toml</code>). In multi-mailbox family or team setups, one member's personal agent never receives context from another member's mailbox.</li>
+<li><strong>Two explicit privacy tiers:</strong>
+<ul>
+<li>**<code>entity_only</code> <em>(default)</em>:** Zero PII. Sends only a scrubbed question (invisible Unicode, raw URLs, email addresses, and IBAN-like strings removed) plus non-PII entities (<code>sender_domain</code>, <code>claimed_org</code>, <code>category</code>, <code>asks_for</code>, <code>signal_codes</code>, and compact passive RDAP/DNS/Certificate Transparency posture). Never sends <code>from_addr</code>, <code>subject</code>, <code>body_excerpt</code>, attachments, or IBANs.</li>
+<li>**<code>trusted_local_excerpt</code> <em>(explicit opt-in for self-hosted personal agents)</em>:** Adds a bounded <code>excerpt_context</code> (<code>from_addr</code> ≤ 120 chars, <code>subject</code> ≤ 160 chars, <code>body_excerpt</code> ≤ 1,200 chars with invisible text stripped) so a self-hosted personal assistant can match order numbers, appointments, or project names. Still never sends raw MIME, attachments, or credentials.</li>
+</ul></li>
+<li><strong>Advisory-only authority (never weakens security floors):</strong> Every A2A response is marked <code>advisory_only: true</code>, stripped of invisible Unicode, and isolated inside randomized untrusted delimiters before the Investigator reads it. An external or personal agent provides helpful real-world context, but it can <strong>never</strong> weaken a hard deterministic rule (<code>final = max(model_verdict, rule_floor)</code>) or override required IBAN verification.</li>
+<li><strong>Hardened, fail-open transport &amp; daily quotas:</strong>
+<ul>
+<li>HTTP <code>POST</code> without redirects, bounded timeouts (<code>0.5</code>–<code>30.0s</code>, default <code>10.0s</code>), and a 64 KB response size limit.</li>
+<li>Optional Bearer auth resolves exclusively from an environment variable (<code>token_env</code>); inline secret keys (<code>token</code>, <code>api_key</code>, <code>secret</code>, <code>password</code>, <code>bearer</code>) are rejected at startup.</li>
+<li>Atomic per-mailbox, per-agent daily call quotas are enforced in PostgreSQL (default <code>20</code>/day, configurable <code>0</code>–<code>500</code>).</li>
+<li>Network timeouts, errors, quota limits, or malformed answers fail open cleanly without delaying mail delivery or stopping investigation.</li>
+</ul></li>
+</ol>
+
+<hr>
+
+<h2 id="configuration">Configuration</h2>
+
+<h3 id="1-enable-a2a-in-configinstancetoml">1. Enable A2A in <code>config/instance.toml</code></h3>
+
+<p>Enable the feature flag and configure one or more agents under each mailbox that should use them:</p>
+
+<pre data-lang="toml"><code class="language-toml">[features]
+investigator_harness = true
+a2a_agents = true
+
+# Per-mailbox personal agent (self-hosted over LAN/Tailscale/Docker network)
+[mailboxes.primary.a2a.personal]
+endpoint = "http://personal-agent.internal:8080/a2a"
+token_env = "DOKIMASIA_A2A_PERSONAL_TOKEN"
+privacy_tier = "trusted_local_excerpt"   # explicit opt-in for your own local personal agent
+timeout_s = 10.0
+daily_budget = 20
+
+# Optional external specialist agent using the zero-PII default tier
+# [mailboxes.primary.a2a.threat_intel]
+# endpoint = "https://specialist.example/a2a"
+# token_env = "DOKIMASIA_A2A_SPECIALIST_TOKEN"
+# privacy_tier = "entity_only"           # default if omitted
+# timeout_s = 8.0
+# daily_budget = 15</code></pre>
+
+<p>Add any referenced Bearer token environment variable to <code>.env</code> (never inline in TOML):</p>
+
+<pre data-lang="bash"><code class="language-bash">DOKIMASIA_A2A_PERSONAL_TOKEN=replace-with-random-shared-bearer-token</code></pre>
+
+<p>Then regenerate the scoped service environment and egress allowlist, and recreate <code>egress-proxy</code> and <code>dokimasia</code>:</p>
+
+<pre data-lang="bash"><code class="language-bash">python3 -m dokimasia.service_env
+docker compose up -d egress-proxy dokimasia</code></pre>
+
+<blockquote class="doc-callout">
+<p><strong>Per-mailbox TOML alternative:</strong> You can also define <code>[a2a.&lt;agent_name&gt;]</code> inside <code>config/mailboxes/&lt;label&gt;.toml</code>. When <code>config/instance.toml</code> is present, <code>[features].a2a_agents = true</code> must still be enabled for A2A calls to run.</p>
+</blockquote>
+
+<h3 id="configuration-reference">Configuration Reference</h3>
+
+<div tabindex="0" role="region" aria-label="Documentation table" class="table-wrapper doc-table-wrap">
+<table class="doc-table">
+<thead><tr><th scope="col">Key</th><th scope="col">Required</th><th scope="col">Default</th><th scope="col">Rules</th></tr></thead>
+<tbody>
+<tr><td><code>endpoint</code></td><td>Yes</td><td>—</td><td><code>http://</code> or <code>https://</code> URL with hostname, no whitespace, no embedded credentials (<code>user:pass@</code>)</td></tr>
+<tr><td><code>token_env</code></td><td>No</td><td><code>""</code></td><td>Environment variable name holding the <code>Authorization: Bearer</code> token (never put raw secrets in TOML)</td></tr>
+<tr><td><code>privacy_tier</code></td><td>No</td><td><code>"entity_only"</code></td><td><code>"entity_only"</code> (zero PII) or <code>"trusted_local_excerpt"</code> (bounded sender/subject/excerpt)</td></tr>
+<tr><td><code>timeout_s</code></td><td>No</td><td><code>10.0</code></td><td><code>0.5</code> to <code>30.0</code> seconds</td></tr>
+<tr><td><code>daily_budget</code></td><td>No</td><td><code>20</code></td><td>Integer <code>0</code> to <code>500</code> calls per mailbox per day (<code>0</code> disables calls)</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Agent names (<code>&lt;agent_name&gt;</code>) must match <code>[a-z0-9][a-z0-9_-]{0,31}</code>.</p>
+
+<hr>
+
+<h2 id="wire-protocol-json-rpc-20-sendmessage">Wire Protocol (JSON-RPC 2.0 <code>SendMessage</code>)</h2>
+
+<p>Dokimasia sends an HTTP <code>POST</code> with <code>Content-Type: application/json</code>, <code>User-Agent: dokimasia-a2a/1.0</code>, and optional <code>Authorization: Bearer &lt;token&gt;</code> containing a standard A2A JSON-RPC 2.0 <code>SendMessage</code> request:</p>
+
+<pre data-lang="json"><code class="language-json">{
+  "jsonrpc": "2.0",
+  "id": "a1b2c3d4...",
+  "method": "SendMessage",
+  "params": {
+    "message": {
+      "messageId": "e5f6a7b8...",
+      "role": "ROLE_USER",
+      "parts": [
+        {
+          "text": "Dokimasia advisory question (read-only; answer concisely with factual context only): Does the user expect an invoice or shipment from Example Logistics?",
+          "mediaType": "text/plain"
+        },
+        {
+          "data": {
+            "protocol": "dokimasia.a2a.v1",
+            "privacy_tier": "entity_only",
+            "advisory_only": true,
+            "question": "Does the user expect an invoice or shipment from Example Logistics?",
+            "entities": {
+              "sender_domain": "example-logistics.example",
+              "claimed_org": "Example Logistics",
+              "category": "invoice",
+              "asks_for": ["payment"],
+              "signal_codes": ["new_iban_unanchored"],
+              "passive_intel": {
+                "domain": "example-logistics.example",
+                "young_domain": false,
+                "rdap": { "status": "ok", "age_days": 1420, "young": false },
+                "dns": { "status": "ok", "has_mx": true, "has_spf": true, "has_dmarc": true, "dmarc_policy": "reject" }
+              }
+            }
+          },
+          "mediaType": "application/json"
+        }
+      ]
+    }
+  }
+}</code></pre>
+
+<p>When <code>privacy_tier = "trusted_local_excerpt"</code> is explicitly enabled for a self-hosted personal agent, the <code>data</code> object also includes:</p>
+
+<pre data-lang="json"><code class="language-json">"excerpt_context": {
+  "from_addr": "billing@example-logistics.example",
+  "subject": "Invoice #4821 — Warehouse delivery",
+  "body_excerpt": "Bounded plain-text excerpt (max 1,200 chars, invisible Unicode stripped)..."
+}</code></pre>
+
+<h3 id="accepted-response-shapes">Accepted Response Shapes</h3>
+
+<p>Your personal or specialist agent may return any standard A2A JSON-RPC 2.0 result shape (up to 64 KB):</p>
+
+<ul>
+<li><strong>A2A Task with artifacts (<code>result.artifacts[*].parts</code>)</strong> or <strong>status message (<code>result.status.message.parts</code> / <code>result.message.parts</code>)</strong> containing <code>text</code> or <code>data</code> parts (<code>answer</code>, <code>summary</code>, <code>text</code>, or <code>message</code>).</li>
+<li><strong>Simple JSON-RPC result</strong> (<code>result.answer</code>, <code>result.summary</code>, or <code>result.text</code>).</li>
+<li><strong>Optional <code>risk_hint</code>:</strong> <code>"low"</code>, <code>"medium"</code>, <code>"high"</code>, or <code>"unknown"</code> (anywhere on <code>result</code>, <code>artifact</code>, <code>status</code>, or a <code>data</code> part).</li>
+</ul>
+
+<p>Example minimal personal-agent response:</p>
+
+<pre data-lang="json"><code class="language-json">{
+  "jsonrpc": "2.0",
+  "id": "a1b2c3d4...",
+  "result": {
+    "status": {
+      "state": "completed",
+      "message": {
+        "role": "ROLE_AGENT",
+        "parts": [
+          {
+            "type": "data",
+            "data": {
+              "answer": "Found a matching calendar entry and note from 2 days ago for a delivery from Example Logistics (order #4821).",
+              "risk_hint": "low"
+            }
+          }
+        ]
+      }
+    }
+  }
+}</code></pre>
+
+<p>Answers are capped at 2,000 characters, stripped of invisible characters, isolated inside untrusted delimiters, and logged in the investigation audit trail alongside per-mailbox usage stats in the portal.</p>
+
+<hr>
+
+<h2 id="see-also">See Also</h2>
+
+<ul>
+<li><a href="/docs/architecture/"><strong>Architecture (<code>docs/architecture.md</code>)</strong></a> — Background Investigator tools and execution guardrails</li>
+<li><a href="https://github.com/rvleij/dokimasia/blob/main/docs/target-architecture-agent-harness.md"><strong>Agent Harness Design (<code>docs/target-architecture-agent-harness.md</code>)</strong></a> — Full design principles and privacy boundaries</li>
+<li><a href="/docs/threat-model/"><strong>Threat Model (<code>docs/threat-model.md</code>)</strong></a> — A2A trust boundary, prompt-injection defense, and non-lowerable floors</li>
+</ul>
+      </div>
+
+      <nav class="docs-pager" aria-label="Adjacent documentation">
+        <a class="docs-pager-link docs-pager-prev" href="/docs/home-assistant/"><span>Previous</span><strong>Home Assistant alerts</strong></a>
+        <a class="docs-pager-link docs-pager-next" href="/docs/architecture/"><span>Next</span><strong>Architecture</strong></a>
+      </nav>
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-inner">
+      <p>
+        <strong>Dokimasia</strong> · Open-source, self-hosted email security under
+        <a id="doc-a2a-agents-footer-license-link" href="https://www.gnu.org/licenses/agpl-3.0.html">AGPL-3.0-or-later</a>
+      </p>
+      <div class="footer-links">
+        <a id="doc-a2a-agents-footer-home-link" href="/">Overview</a>
+        <a id="doc-a2a-agents-footer-compare-link" href="/compare/">Compare</a>
+        <a id="doc-a2a-agents-footer-docs-link" href="/docs/">Documentation</a>
+        <a id="doc-a2a-agents-footer-llms-link" href="/llms.txt">llms.txt</a>
+        <a id="doc-a2a-agents-footer-github-link" href="https://github.com/rvleij/dokimasia">GitHub</a>
+        <a id="doc-a2a-agents-footer-security-link" href="https://github.com/rvleij/dokimasia/blob/main/SECURITY.md">Security Policy</a>
+      </div>
+    </div>
+    <p class="disclaimer">
+      Independent open-source project. Not affiliated with, endorsed by, or connected to any commercial email security vendor.
+    </p>
+  </div>
+</footer>
+
+<script type="module" src="/assets/site.js"></script>
+<script defer src="https://stats.vleij.com/script.js" data-website-id="01a25abe-e3d8-7505-bdcc-b44b8d94d15c"></script>
+</body>
+</html>

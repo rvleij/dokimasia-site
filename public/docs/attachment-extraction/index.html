@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Attachment Extraction Sandbox — Explicit Activation — Dokimasia Docs</title>
+<meta name="description" content="Attachment inspection is inert by default. Only setting DOKIMASIA_ATTACHMENT_EXTRACTION=1 opts in to external attachment extraction. When unset or set to…">
+<meta name="robots" content="index, follow">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f4ef">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b111d">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/styles.css">
+<link rel="canonical" href="https://dokimasia.dev/docs/attachment-extraction/">
+<link rel="alternate" type="text/markdown" href="/docs/attachment-extraction.md" title="Markdown version of Attachment Extraction Sandbox — Explicit Activation">
+<link rel="alternate" type="text/markdown" href="/llms.txt" title="LLM-friendly documentation index">
+<meta property="og:title" content="Attachment Extraction Sandbox — Explicit Activation — Dokimasia Docs">
+<meta property="og:description" content="Attachment inspection is inert by default. Only setting DOKIMASIA_ATTACHMENT_EXTRACTION=1 opts in to external attachment extraction. When unset or set to…">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="Dokimasia">
+<meta property="og:url" content="https://dokimasia.dev/docs/attachment-extraction/">
+<meta property="og:image" content="https://dokimasia.dev/assets/images/portal-overview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Attachment Extraction Sandbox — Explicit Activation — Dokimasia Docs">
+<meta name="twitter:description" content="Attachment inspection is inert by default. Only setting DOKIMASIA_ATTACHMENT_EXTRACTION=1 opts in to external attachment extraction. When unset or set to…">
+<meta name="twitter:image" content="https://dokimasia.dev/assets/images/portal-overview.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Attachment Extraction Sandbox \u2014 Explicit Activation",
+  "description": "Attachment inspection is inert by default. Only setting DOKIMASIA_ATTACHMENT_EXTRACTION=1 opts in to external attachment extraction. When unset or set to\u2026",
+  "url": "https://dokimasia.dev/docs/attachment-extraction/",
+  "dateModified": "2026-12-26",
+  "inLanguage": "en",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "Dokimasia",
+    "url": "https://dokimasia.dev/"
+  },
+  "author": {
+    "@type": "Organization",
+    "name": "Dokimasia",
+    "url": "https://dokimasia.dev/"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Dokimasia",
+      "item": "https://dokimasia.dev/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Documentation",
+      "item": "https://dokimasia.dev/docs/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Attachment sandbox",
+      "item": "https://dokimasia.dev/docs/attachment-extraction/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a id="doc-attachment-extraction-brand-home-link" class="wordmark" href="/" aria-label="Dokimasia home">
+      <span class="wordmark-mark" aria-hidden="true">δ</span>
+      <span>Dokimasia</span>
+    </a>
+
+    <nav class="primary-nav" aria-label="Primary">
+      <a id="doc-attachment-extraction-nav-protection" href="/#protection">Protection</a>
+      <a id="doc-attachment-extraction-nav-portal" href="/#portal">Portal</a>
+      <a id="doc-attachment-extraction-nav-safety" href="/#safety">Safety</a>
+      <a id="doc-attachment-extraction-nav-compare" href="/compare/">Compare</a>
+      <a id="doc-attachment-extraction-nav-docs" href="/docs/" aria-current="page">Docs</a>
+      <a id="doc-attachment-extraction-nav-start" href="/#start">Get started</a>
+      <a id="doc-attachment-extraction-nav-faq" href="/#faq">FAQ</a>
+    </nav>
+
+    <div class="header-actions">
+      <a id="doc-attachment-extraction-header-github-link" class="btn btn-secondary btn-sm nav-cta" href="https://github.com/rvleij/dokimasia">GitHub</a>
+      <button id="doc-attachment-extraction-mobile-menu-open" type="button" class="menu-trigger" popovertarget="mobile-nav" aria-label="Open menu">Menu</button>
+    </div>
+  </div>
+</header>
+
+<nav id="mobile-nav" class="mobile-nav" popover aria-label="Mobile navigation">
+  <div class="mobile-nav-head">
+    <span class="mobile-nav-brand">
+      <span class="wordmark-mark" aria-hidden="true">δ</span>
+      <span class="mobile-nav-title">Dokimasia</span>
+    </span>
+    <button id="doc-attachment-extraction-mobile-menu-close" type="button" class="mobile-nav-close" popovertarget="mobile-nav" popovertargetaction="hide">Close</button>
+  </div>
+  <ul class="mobile-nav-list">
+    <li><a id="doc-attachment-extraction-mobile-protection" href="/#protection">Protection</a></li>
+    <li><a id="doc-attachment-extraction-mobile-portal" href="/#portal">Portal</a></li>
+    <li><a id="doc-attachment-extraction-mobile-safety" href="/#safety">Safety</a></li>
+    <li><a id="doc-attachment-extraction-mobile-compare" href="/compare/">Compare vs. Cloud Email Security</a></li>
+    <li><a id="doc-attachment-extraction-mobile-docs" href="/docs/" aria-current="page">Documentation</a></li>
+    <li><a id="doc-attachment-extraction-mobile-start" href="/#start">Get started</a></li>
+    <li><a id="doc-attachment-extraction-mobile-faq" href="/#faq">FAQ</a></li>
+    <li class="mobile-nav-divider"><a id="doc-attachment-extraction-mobile-llms" href="/llms.txt">llms.txt (AI agent index)</a></li>
+    <li><a id="doc-attachment-extraction-mobile-github" href="https://github.com/rvleij/dokimasia">View on GitHub</a></li>
+  </ul>
+</nav>
+
+<main id="main-content" class="docs-main">
+  <div class="container docs-layout">
+    <nav class="docs-sidebar" aria-label="Documentation navigation">
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Getting started</p>
+<ul>
+<li><a href="/docs/getting-started/">Getting started &amp; installation</a></li>
+<li><a href="/docs/imap-providers/">IMAP provider setup</a></li>
+<li><a href="/docs/llm-providers/">LLM models &amp; providers</a></li>
+<li><a href="/docs/updating/">Updating &amp; recovery</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Hosting &amp; integrations</p>
+<ul>
+<li><a href="/docs/hosting-tailscale/">Tailscale Serve hosting</a></li>
+<li><a href="/docs/hosting-lan-session/">LAN &amp; VPN hosting</a></li>
+<li><a href="/docs/hosting-reverse-proxy/">Reverse proxy hosting</a></li>
+<li><a href="/docs/home-assistant/">Home Assistant alerts</a></li>
+<li><a href="/docs/a2a-agents/">A2A specialist agents</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Security, privacy &amp; detection</p>
+<ul>
+<li><a href="/docs/architecture/">Architecture</a></li>
+<li><a href="/docs/decision-flow/">Decision flow</a></li>
+<li><a href="/docs/threat-model/">Threat model</a></li>
+<li><a href="/docs/privacy-and-outbound-data/">Privacy &amp; outbound data</a></li>
+<li><a href="/docs/hardening-isolation/">Hardening &amp; isolation</a></li>
+<li><a href="/docs/attachment-extraction/" aria-current="page">Attachment sandbox</a></li>
+<li><a href="/docs/campaign-metadata/">Campaign &amp; flood detection</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Operations &amp; portal</p>
+<ul>
+<li><a href="/docs/case-diagnostics/">Case diagnostics</a></li>
+<li><a href="/docs/flag-answers/">Portal decision choices</a></li>
+<li><a href="/docs/decision-quiet-hours/">Notification quiet hours</a></li>
+<li><a href="/docs/fp-domain-sources/">Domain comparison evidence</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Evaluation</p>
+<ul>
+<li><a href="/docs/commercial-comparison/">Commercial comparison</a></li>
+</ul>
+</div>
+<div class="docs-nav-group docs-nav-agent">
+<p class="docs-nav-heading">For AI agents</p>
+<ul>
+<li><a href="/llms.txt">llms.txt (index)</a></li>
+<li><a href="/llms-full.txt">llms-full.txt (bundle)</a></li>
+</ul>
+</div>
+</nav>
+
+    <article class="docs-article">
+      <nav class="docs-breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span aria-hidden="true">/</span>
+        <a href="/docs/">Docs</a>
+        <span aria-hidden="true">/</span>
+        <span>Security, privacy &amp; detection</span>
+      </nav>
+
+      <header class="docs-article-head">
+        <p class="eyebrow">Security, privacy &amp; detection</p>
+        <h1>Attachment Extraction Sandbox — Explicit Activation</h1>
+        <div class="docs-meta">
+          <span>Synced from <code>rvleij/dokimasia@v2026.12.21.1 (9180ddf)</code> (2026-12-26)</span>
+          <span aria-hidden="true">·</span>
+          <a href="/docs/attachment-extraction.md">View Markdown</a>
+          <span aria-hidden="true">·</span>
+          <a href="https://github.com/rvleij/dokimasia/blob/main/docs/attachment-extraction.md">Edit on GitHub</a>
+        </div>
+      </header>
+
+      <details class="docs-toc" open>
+<summary>On this page</summary>
+<ul>
+<li><a href="#activation">Activation</a></li>
+<li><a href="#security-boundary--supported-formats">Security Boundary &amp; Supported Formats</a></li>
+<li><a href="#data-retention--rollback">Data Retention &amp; Rollback</a></li>
+<li><a href="#test-verification">Test Verification</a></li>
+</ul>
+</details>
+
+      <div class="docs-prose">
+<p>Attachment inspection is inert by default. Only setting <code>DOKIMASIA_ATTACHMENT_EXTRACTION=1</code> opts in to external attachment extraction. When unset or set to any other value (<code>0</code>, <code>true</code>, <code>yes</code>), attachment scanning stays disabled (<code>status=disabled</code>) without decoding payloads, contacting the extractor container, or falling back to in-process parsing. Email-body payment checks remain active either way.</p>
+
+<h2 id="activation">Activation</h2>
+
+<p>In the standard Docker Compose stack (<a href="https://github.com/rvleij/dokimasia/blob/main/compose.yaml"><code>compose.yaml</code></a>), the offline extractor runs under the optional <code>attachments</code> profile (<code>--profile attachments</code>) communicating over a volatile <code>tmpfs</code> channel (<code>attachment-channel</code>):</p>
+
+<pre data-lang="bash"><code class="language-bash"># Set [features].attachment_extractor = true in config/instance.toml, then:
+DOKIMASIA_ATTACHMENT_EXTRACTION=1 docker compose --profile attachments up -d</code></pre>
+
+<p>Running <code>docker compose up -d</code> alone does <strong>not</strong> enable attachment extraction. Never reset operator alert states, watermarks, or historical rows to enable or disable extraction.</p>
+
+<p><em>(For attested operator deployments enabling the attachment overlay in <a href="https://github.com/rvleij/dokimasia/blob/main/deploy/release-overlays.json"><code>deploy/release-overlays.json</code></a>, see <a href="https://github.com/rvleij/dokimasia/blob/main/docs/deployment-integrity-operations.md"><code>docs/deployment-integrity-operations.md</code></a> and <a href="/docs/updating/"><code>docs/updating.md</code></a>.)</em></p>
+
+<h2 id="security-boundary--supported-formats">Security Boundary &amp; Supported Formats</h2>
+
+<p>Mailbox workers keep standard non-root, capability-dropped isolation. Only the dedicated <code>attachment-extractor</code> container uses the custom minimal seccomp profile (<a href="https://github.com/rvleij/dokimasia/blob/main/deploy/seccomp-extractor.json"><code>deploy/seccomp-extractor.json</code></a>) needed to run inner <code>bubblewrap</code> sandboxes. Both the container and the inner sandbox are strictly offline (<code>network_mode: none</code>), read-only, non-root (<code>10001:10001</code>), capability-dropped (<code>cap_drop: [ALL]</code>), and strictly bounded on CPU, memory (<code>512m</code>), process count (<code>pids_limit: 32</code>), open files (<code>nofile: 64</code>), output size, and IPC message framing — with zero host credentials, Docker socket, IMAP passwords, or database access.</p>
+
+<p>No in-process parsing fallback exists. If the extractor fails, times out (reporting <code>timeout</code> / <code>ocr_timeout</code>), or hits the 35-second per-message extraction budget (<code>budget_exceeded</code>), Dokimasia records an explicit incomplete-coverage gap rather than treating the attachment as clean.</p>
+
+<p>Supported inspection inside the offline sandbox:</p>
+
+<ul>
+<li><strong>PDF (<code>pymupdf-lite 2.3</code> / bundled <code>MuPDF 1.28.7</code>):</strong> active-content structural checks, text extraction, QR code decoding, URI link annotations, and offline Tesseract OCR (<code>eng+nld+deu</code> by default, optionally tuned via <code>DOKIMASIA_OCR_LANGS</code>) on scanned/image-only PDF pages (up to 2 pages, capped at 8,000 characters, 12 seconds per OCR page, and 15 seconds total OCR per document).</li>
+<li><strong>Images (<code>PNG</code>/<code>JPEG</code>):</strong> QR code decoding and offline Tesseract OCR (<code>eng+nld+deu</code> by default or <code>DOKIMASIA_OCR_LANGS</code>, smoothly downscaled to 2,000 px longest edge, capped at 8,000 characters and a 12-second OCR timeout inside an 18-second sandbox / 25-second channel deadline with zero temporary disk writes).</li>
+<li><strong>Office Open XML (<code>docx</code>/<code>xlsx</code>/<code>pptx</code>):</strong> text extraction plus relationship inspection separating remote external templates (non-lowerable active content warning) from external hyperlinks, bounded at 10,000 XML nodes.</li>
+<li><strong>Vector &amp; calendar files (<code>.svg</code>, <code>.ics</code>):</strong> static detection of <code>&lt;script&gt;</code>, inline event handlers, <code>&lt;foreignObject&gt;</code>, and external links in SVGs (up to 10,000 XML nodes), plus external URL extraction from <code>.ics</code> calendar invites.</li>
+</ul>
+
+<p>Legacy binary Office formats (<code>.doc</code>/<code>.xls</code>/<code>.ppt</code>), dynamic VM execution, and encrypted payloads are not parsed. Unsupported attachments are split in <code>dokimasia/attachment_channel.py</code> into <strong>benign unsupported buckets</strong> (<code>signature</code>, <code>image</code>, <code>audio_video</code>, <code>text</code>, <code>other</code> — e.g., <code>.p7s</code>, <code>.gif</code>, <code>.wav</code>, <code>.csv</code>, <code>.xml</code>, which do not block payment/lowering checks or appear as diagnostics coverage gaps) and <strong>blocking unsupported buckets</strong> (<code>archive</code>, <code>office</code>, <code>message</code>, <code>risky</code> — plus missing/unknown <code>mime_bucket</code>, fail-closed); see <a href="/docs/decision-flow/#attachment-coverage-buckets-dokimasiaattachment_channelpy"><code>docs/decision-flow.md</code></a>. IBANs extracted from attachments or OCR pass the same checksum and verified-sender-anchor rules as body IBANs, never creating automatic trust anchors passively.</p>
+
+<h3 id="extraction-limits">Extraction limits</h3>
+
+<p>The <a href="https://github.com/rvleij/dokimasia/blob/main/dokimasia/attachment_text.py">attachment reader</a> applies these limits automatically when extraction is enabled. Existing installations keep their activation settings.</p>
+
+<div tabindex="0" role="region" aria-label="Documentation table" class="table-wrapper doc-table-wrap">
+<table class="doc-table">
+<thead><tr><th scope="col">Scope</th><th scope="col">Limit</th></tr></thead>
+<tbody>
+<tr><td>Input per extraction pass</td><td>4 MiB per file and 8 MiB total across documents, MIME images and embedded HTML images</td></tr>
+<tr><td>Item counts</td><td>Up to eight documents and eight images, including up to four HTML data images within the image count</td></tr>
+<tr><td>Inline image discovery</td><td>10 MiB of decoded HTML across body parts, with image deduplication</td></tr>
+<tr><td>Time</td><td>35 seconds shared across the pass. Each socket request has at most 25 seconds or the remaining time. The sandbox allows 18 seconds</td></tr>
+<tr><td>Office Open XML</td><td>Up to 1,000 archive entries, 16 MiB declared expanded size in total, 2 MiB per entry and 10,000 inspected XML nodes per file</td></tr>
+<tr><td>Extractor response</td><td>650,000 bytes per result, with status, text, host lists and active content findings validated at the worker and socket boundaries</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>When time or space runs out, Dokimasia keeps findings already collected. Check <strong>Inspection coverage</strong> in the message details for limits or incomplete attachment inspection. Review affected documents through your usual independent verification process. If many ordinary documents show gaps, check extractor health and verify that the worker and extractor are on the same release. A disabled label records the configured choice.</p>
+
+<h3 id="apparmor--unprivileged-user-namespaces-ubuntu-2404">AppArmor &amp; Unprivileged User Namespaces (Ubuntu 24.04+)</h3>
+
+<p>On Linux hosts with <code>kernel.apparmor_restrict_unprivileged_userns=1</code> (default on Ubuntu 24.04+), Docker's default <code>apparmor=docker-default</code> policy blocks <code>bubblewrap</code> (<code>bwrap --unshare-all</code>) from creating its inner unprivileged namespace, causing extractor healthchecks to fail or return sandbox errors. Verify host behavior directly rather than assuming nested <code>bwrap</code> works under defaults; see <a href="/docs/getting-started/"><code>docs/getting-started.md</code></a> for the scoped <code>compose.attachments-apparmor.yaml</code> override (keeping <code>no-new-privileges:true</code>, custom seccomp, <code>cap_drop: [ALL]</code>, <code>read_only: true</code>, and <code>network_mode: none</code> enforced).</p>
+
+<h3 id="integrity-attestation-optional---profile-operator">Integrity Attestation (Optional <code>--profile operator</code>)</h3>
+
+<p>In attested operator setups, the extractor image carries a dedicated source digest across all registered extractor components and becomes mandatory whenever any mailbox worker sets <code>DOKIMASIA_ATTACHMENT_EXTRACTION=1</code>. Integrity checks fail closed (red) if the extractor is missing, drifted, restarted unexpectedly, or weakened.</p>
+
+<p>When using <code>compose.attachments-apparmor.yaml</code> (<code>apparmor=unconfined</code>) or a dedicated custom AppArmor profile on Ubuntu 24.04+ / LXC hosts, explicitly opt in via <code>[features].extractor_apparmor = "unconfined"</code> (or your custom profile name) in <code>config/instance.toml</code> (or <code>DOKIMASIA_EXTRACTOR_APPARMOR</code> when omitted from <code>instance.toml</code>). <code>dokimasia.integrity</code> still verifies <code>no-new-privileges:true</code>, exact <code>deploy/seccomp-extractor.json</code>, <code>cap_drop: [ALL]</code>, <code>read_only: true</code>, volatile <code>tmpfs</code> channel, and <code>network_mode: none</code>.</p>
+
+<h2 id="data-retention--rollback">Data Retention &amp; Rollback</h2>
+
+<p>Zero raw attachment bytes, extracted attachment text, raw OCR text, or raw attachment-only IBANs are saved in PostgreSQL. Any bounded OCR text snippet returned for immediate initial triage stays strictly in memory and is never persisted to database tables or logs. Only compact metadata (source, hash, inspection status, and payment/link-host signals) is retained alongside the incident record.</p>
+
+<p>To disable attachment extraction cleanly:</p>
+
+<ol>
+<li>Set <code>attachment_extractor = false</code> in <code>config/instance.toml</code> (and stop passing <code>DOKIMASIA_ATTACHMENT_EXTRACTION=1</code> / <code>--profile attachments</code>), then recreate the mail workers (<code>docker compose up -d</code>).</li>
+<li>Stop <code>attachment-extractor</code> only after mail workers stop referencing it (<code>docker compose --profile attachments stop attachment-extractor</code>).</li>
+<li>In attested rollouts, rollback cleanly returns to the previous image and attachment policy without modifying live database watermarks or restoring backups.</li>
+</ol>
+
+<h2 id="test-verification">Test Verification</h2>
+
+<p>Run <code>python3 -m unittest tests.test_extraction_budgets</code> for portable checks of limits and result validation. Run the following integration tests on Linux with the deployed extractor socket and client restrictions. Confirm that the relevant checks ran, since missing prerequisites can cause skips.</p>
+
+<pre data-lang="bash"><code class="language-bash">python3 -m unittest \
+  tests/test_attachment_channel.py \
+  tests/test_attachment_payment.py \
+  tests/test_attachment_deep_sandbox.py \
+  tests/test_attachment_ocr.py \
+  tests/test_extractor_integrity.py</code></pre>
+      </div>
+
+      <nav class="docs-pager" aria-label="Adjacent documentation">
+        <a class="docs-pager-link docs-pager-prev" href="/docs/hardening-isolation/"><span>Previous</span><strong>Hardening &amp; isolation</strong></a>
+        <a class="docs-pager-link docs-pager-next" href="/docs/campaign-metadata/"><span>Next</span><strong>Campaign &amp; flood detection</strong></a>
+      </nav>
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-inner">
+      <p>
+        <strong>Dokimasia</strong> · Open-source, self-hosted email security under
+        <a id="doc-attachment-extraction-footer-license-link" href="https://www.gnu.org/licenses/agpl-3.0.html">AGPL-3.0-or-later</a>
+      </p>
+      <div class="footer-links">
+        <a id="doc-attachment-extraction-footer-home-link" href="/">Overview</a>
+        <a id="doc-attachment-extraction-footer-compare-link" href="/compare/">Compare</a>
+        <a id="doc-attachment-extraction-footer-docs-link" href="/docs/">Documentation</a>
+        <a id="doc-attachment-extraction-footer-llms-link" href="/llms.txt">llms.txt</a>
+        <a id="doc-attachment-extraction-footer-github-link" href="https://github.com/rvleij/dokimasia">GitHub</a>
+        <a id="doc-attachment-extraction-footer-security-link" href="https://github.com/rvleij/dokimasia/blob/main/SECURITY.md">Security Policy</a>
+      </div>
+    </div>
+    <p class="disclaimer">
+      Independent open-source project. Not affiliated with, endorsed by, or connected to any commercial email security vendor.
+    </p>
+  </div>
+</footer>
+
+<script type="module" src="/assets/site.js"></script>
+<script defer src="https://stats.vleij.com/script.js" data-website-id="01a25abe-e3d8-7505-bdcc-b44b8d94d15c"></script>
+</body>
+</html>

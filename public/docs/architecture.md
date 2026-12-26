@@ -1,0 +1,138 @@
+# Dokimasia Architecture
+
+Dokimasia is a self-hosted, conversation-aware email security system for standard IMAP mailboxes. It pairs deterministic context gathering (authentication, conversation history, domain age, links, attachments, and payment baselines) with a single two-stage AI pipeline—fast intake triage plus a deeper background Investigator—backed by **PostgreSQL 17 + pgvector** without storing raw email bodies.
+
+---
+
+## Product Vision & Design Principles
+
+Dokimasia is an **AI-driven, conversation-aware reviewer—never a SpamAssassin-style rules engine**:
+
+- **Deterministic layers are sensors, memory, and safety seatbelts.** Deterministic checks gather verified facts: authentication results, domain posture, links, attachments, mailbox profiles, baselines, payment anchors, and history from PostgreSQL and read-only IMAP.
+- **Trigger investigation when context matters.** Whenever signals, lookups, or history show contextual judgment is needed, Dokimasia routes the message to the unified Investigator with all gathered evidence.
+- **Keep non-lowerable boundaries small.** Only narrow, high-certainty threats and compound risk combinations stay locked; contextual and behavioral cues remain lowerable by a grounded Investigator.
+- **Solve generally—never with single-case patches.** Never fix bugs or false positives with sender/domain allowlists, provider hacks, or blanket hard floors. Improve sensors, context, grounding, or AI reasoning across all domains and mailbox types.
+
+---
+
+## 1. Core Guardrails
+
+1. **Single writer per mailbox:** Each mailbox has one isolated worker subprocess with its own IMAP connection. The web portal, scheduler, Investigator, and backfill never open write IMAP connections; requested changes queue in PostgreSQL and run only after verifying the message was not modified by the user.
+2. **IMAP-only, non-destructive operations:** Dokimasia has no SMTP client and never sends mail. Reads use `EXAMINE` + `BODY.PEEK[]` without setting `\Seen`. Human-set `\Flagged` markers are never overwritten; automated flag changes require Dokimasia ownership proof (IMAP keywords or PostgreSQL ledger proof on Gmail). Moves to `AI Quarantine` verify destination `Message-ID` before single-UID `UID EXPUNGE` (or guarded fallback), and automatic rules never route mail to `Junk`.
+3. **Safety seatbelt over AI judgment:** Hard threats (failed brand auth, threat-feed hits, active attachment payloads, prompt injection, punycode/high-confidence lookalikes, conflicting link text, changed IBANs) and three compound risk combinations stay locked for human review. Softer cues go to the background Investigator, which can quietly clear genuine mail using read-only tools.
+4. **Least-privilege database & runtime isolation:** Runtime containers never hold database owner passwords or Docker socket access (`admin` alone holds `/var/run/docker.sock` with zero app secrets). `ops` holds zero IMAP credentials, and `portal` connects strictly via the restricted `dokimasia_cards` role.
+5. **No untrusted link following or `Trash`/`Junk` content scanning:** Dokimasia never clicks links inside emails. External checks use passive DNS/RDAP/CT/VT lookups or opt-in search/canonical HTTPS queries on authenticated sender domains only. Automated content scanning skips `Trash` and `Junk`.
+
+---
+
+## 2. Runtime Topology (`v2026.12.20` / Compose Schema 2)
+
+Defined in [`compose.yaml`](https://github.com/rvleij/dokimasia/blob/main/compose.yaml) (with local-build [`compose.build.yaml`](https://github.com/rvleij/dokimasia/blob/main/compose.build.yaml), optional `--profile attachments`, `--profile operator`, and [`deploy/compose.auto-update.yaml`](https://github.com/rvleij/dokimasia/blob/main/deploy/compose.auto-update.yaml)). All 8 runtime services enforce [`deploy/seccomp-app.json`](https://github.com/rvleij/dokimasia/blob/main/deploy/seccomp-app.json) on `linux/amd64` and `linux/arm64` (`attachment-extractor` uses [`deploy/seccomp-extractor.json`](https://github.com/rvleij/dokimasia/blob/main/deploy/seccomp-extractor.json)). See [`docs/hardening-isolation.md`](/docs/hardening-isolation.md) for the full isolation matrix.
+
+```mermaid
+flowchart TB
+  IMAP["IMAP Server (Mailcow / Fastmail / Gmail / IMAP)"]
+  LLM["OpenAI-Compatible LLM API ([llm] + [investigator_llm])"]
+  WebA2A["Passive DNS/RDAP/CT + Opt-In Web/A2A/VT"]
+  Notify["Alerts (ntfy / webhook / telegram / matrix)"]
+  User["User Browser (Tailscale / Reverse Proxy / LAN)"]
+
+  subgraph Stack["Docker Compose: dokimasia (internal planes + egress_net)"]
+    PG[("postgres\npgvector/pg17")]
+    Migrate["migrate (one-shot)\nowner roles + SQL 001..031"]
+    Runner["dokimasia\n1 worker per mailbox\n(Triage + Investigator + Sent Watch + Baselines/Backfill)"]
+    Ops["ops\nsocketless, zero-IMAP scheduler\n(digests, alerts, feeds, calibration)"]
+    Egress["egress-proxy\nper-role allowlists + GET broker + :5353 DNS"]
+    Portal["portal\ndokimasia_cards role (views + RPCs)"]
+    Extractor["Optional (--profile attachments):\nattachment-extractor (networkless + OCR)"]
+    Operator["Optional (--profile operator):\nadmin (docker.sock, zero secrets) + watchdog + status"]
+  end
+
+  Migrate --> PG
+  Runner <--> PG
+  Ops <--> PG
+  Portal <--> PG
+  Runner -. opt-in .-> Extractor
+  Runner --> Egress
+  Ops --> Egress
+  Egress --> IMAP
+  Egress --> LLM
+  Egress --> WebA2A
+  Egress --> Notify
+  User --> Portal
+  Operator -. read-only / snapshots .-> PG
+```
+
+| Service | Role | Database Login | Key Security Boundary |
+|---|---|---|---|
+| `postgres` | PostgreSQL 17 + pgvector | Owner | Internal `db_worker_net` & `db_portal_net` only |
+| `migrate` *(one-shot)* | Role sync & migrations (`001`–`031`) | Owner | Runs `--no-deps`, zero IMAP/LLM/portal secrets |
+| `egress-proxy` | Per-role proxy, `GET`-only public broker, `:5353` DNS | None | Only container on `worker_egress`; blocks private/metadata pivoting |
+| `dokimasia` *(or `dokimasia-<label>`)* | Per-mailbox triage, Investigator, `Sent` Watch, baselines & 180d backfill | `dokimasia_worker` *(or `dokimasia_mb_<slug>` with PG17 RLS)* | Read-only FS, `egress_net`, own mailbox IMAP + LLM keys only |
+| `ops` | Alerts, digests, tactic/intel/calibration jobs | `dokimasia_ops` | **Zero IMAP passwords**, **zero Docker socket**, `egress_net` |
+| `portal` | Web UI & decision routes | `dokimasia_cards` (views + RPCs only) | Loopback `127.0.0.1:8793` by default, zero IMAP access |
+| `attachment-extractor` *(`attachments`)* | Offline PDF/QR/OCR/SVG/ICS/Office sandbox | None | `network_mode: none`, `bubblewrap`, probe/fairness isolation |
+| `watchdog` / `status` *(`operator`)* | Health alerts & read-only status UI | `dokimasia_monitor` / None | **Zero Docker socket**; reads `admin` snapshots |
+| `admin` *(`operator` or `compose.auto-update`)* | Isolated Compose/update controller | None | Holds `/var/run/docker.sock`, **zero application secrets** |
+
+---
+
+## 3. Mail Processing Pipeline
+
+For complete flowcharts covering Stage 1 floors, attachment buckets, `hold_phase1`, outbox routing, Stage 2 evidence contracts, IBAN states, and portal anchoring, see [`docs/decision-flow.md`](/docs/decision-flow.md).
+
+### Intake limits and inspection coverage
+
+The mailbox reader fetches up to 64 MiB (+1 sentinel byte) in a single read-only fetch; larger messages route directly to manual-review error handling. MIME parsing allows up to 512 parts and 32 nesting levels (10s CPU budget), decoded text shares a 16M-character cap, context searches share a 64 MiB / 64-fetch budget, HTML nesting caps at 256, and link extraction examines at most 8,192 candidates per pass.
+
+- **Intake refused:** Limit-exceeding messages record a manual-review error with the mailbox UID so subsequent mail keeps moving.
+- **Partial result:** Bounded attachment or model checks display explicit coverage notices alongside evidence.
+- **Worker health:** Tracks isolated errors since startup; disabled attachment extraction does not count as incomplete inspection.
+
+### Stage 1: Fast Triage & Context Gathering
+
+On startup, Dokimasia anchors at the inbox tip so new mail is screened in under ~2 seconds, then quietly triages up to 30 days / 500 newest messages with push alerts suppressed (older mail offers on-demand catch-up in the portal).
+
+1. **Authenticated self-mail skip:** `[skip_review].addresses` bypasses review only when your receiving server stamped `smtp.auth=`.
+2. **Four signal tiers:**
+   - **Hard safety invariants (non-lowerable):** Failed brand auth, own-address spoofing, threat-feed hits, active attachment payloads, prompt injection/bidi overrides (body, HTML, OCR, or PDF), punycode/visual/lure/unauthenticated lookalikes, conflicting link text, changed/revoked IBANs.
+   - **Soft warnings (require Stage 2 to clear):** Display-name/domain `brand_mismatch` (evaluated independently of lookalike rules, including on shared consumer mailbox providers whose domain-typosquat noise is suppressed when authenticated), non-visual `DMARC=pass` distance-1/2 or non-lure `<brand>-<word>` cousin domains (`lookalike_domain_soft`, re-hardened if risky asks appear), `DMARC=pass` bulk single-tracker or same-SLD TLD `opaque_click_wrapper`, unauthenticated `lead_link_content_split`, `foreign_brand_dkim_fail`, `url_userinfo`, `url_ip_host`, `mixed_script_display`, first-time payment IBANs, unverified sensitive asks, Stage-1 model-only suspicions.
+   - **Observations triggering quiet investigation (`hold_phase1`):** Subtle style/infra shifts, thread participant/topic pivots, buried flood alerts, ambiguous first-time invoices.
+   - **Advisory context:** Ordinary hidden formatting, non-lookalike OCR/PDF links from established contacts, `registered_no_age` / `unsupported_tld` vs `not_found`, advisory BIMI TXT posture, local-part role context.
+3. **Behavioral baselines & `[mailbox_profile]`:** Tracks per-mailbox contact maturity (180-day `Sent` reciprocity), 90-day decaying sender/org norms, thread state, email-bombing floods, and optional presets (`strict_personal`, `balanced`, `business_ap`, `inbound_support`). Baselines stay read-only until a message finishes cleanly or is human-approved.
+4. **Optional offline attachment/OCR sandbox:** Inspects PDFs, QR codes, images via offline Tesseract OCR (`eng`/`nld`/`deu`), SVGs, `.ics`, and Office XML without storing raw PDF/OCR text or bytes. Visible native PDF text excerpts are shared transiently with `[llm]`/`[investigator_llm]` by default (`[llm].share_pdf_text = true`, opt-out supported; Office raw text is never shared).
+5. **Fast AI triage (`[llm]`):** Runs one schema-validated call (localized in `en`, `nl`, or `de`). Clear threats receive immediate protection; uncertain cases hold quietly for Stage 2.
+
+### Stage 2: Unified Background Investigator
+
+Dokimasia runs **one unified background Investigator** (`[investigator_llm]`, inheriting `[llm]` when omitted; legacy inline second-opinion and external Tier-3 hooks are retired). About 5–15% of traffic matches the Doubt Gate and runs in a bounded loop (default 8 steps / 300s) with **10 read-only tools**:
+
+- **Mailbox context (4):** thread history, sender history, colleague/org history, and bounded full-body search across `INBOX`, `Archive`, and `Sent` (delimiters randomized per run; `Trash`/`Junk` skipped).
+- **Baselines, payments & tactic memory (2):** contact/org/mailbox norms + opaque IBAN handles (`iban_1`) and `search_tactic_memory` (remote embeddings run only before private reads; offline local matching thereafter).
+- **Passive domain posture (1):** cached RDAP (`registered_no_age` / `unsupported_tld` vs `not_found`, short 20-minute retry TTL on transient 5xx outages), DNS/CNAME/BIMI TXT (never fetches `l=`/`a=`), CT logs (20-minute retry TTL on transient `crt.sh` 5xx while preserving cached DNS posture), optional VirusTotal. Outages never relax domain-age clearance gates.
+- **Opt-in web verification (2):** PII-stripped search queries (`query_web_entity`) and IP-pinned official-site HTTPS IBAN verification (`verify_sender_website_iban`, `dmarc=pass` only; never follows email links).
+- **Opt-in A2A agents (1):** advisory JSON-RPC 2.0 queries per mailbox ([`docs/a2a-agents.md`](/docs/a2a-agents.md)).
+
+**Universal Safety Seatbelt & Delayed Clear:**
+- Hard invariants, Stage-1 phishing verdicts, `pivot_detected=true`, young domains, threat-intel hits, confirmed spam, incomplete inspections (with verified transient full-URL reconstruction allowed strictly for `payment_link_text_clipped`), changed/revoked IBANs, and three compound risk vetoes (webmail reply redirect + sensitive ask, off-channel move + sensitive ask, unauthenticated payment demand) can **never** be lowered.
+- Quiet clearing requires `safe` at `>= 0.85` confidence plus affirmative read-only tool grounding. Upgrades (`>= 0.75` confidence) apply owned inbox flags or unread `AI Quarantine` moves when independently supported (capping uncorroborated model-only `DMARC=pass` Stage-1 `suspicious` at red inbox flag, and allowing explicit `dsn_encapsulated_phishing` quarantine lift only when live read-only `Sent` reconciliation confirms `searched_no_match`). Before any delayed clear removes an earlier warning, Dokimasia re-verifies mailbox, UID/identity, and flag ownership so newer human decisions or stronger warnings are never overwritten.
+
+### Smart IBAN Lifecycle
+
+Four states: `unknown`, `observed`, `verified`, `revoked`:
+- **Passive/footer IBANs** (no payment request, complete inspection) stay quiet. Repeated copies of one IBAN on the same invoice stay clean; multiple distinct IBANs are marked `multi_iban_ambiguous` (`uncertain=true`) and never auto-observed.
+- **First-time logical invoices** clear quietly as `observed` under strict `dkim=pass` + `dmarc=pass` (or local submission), non-young domain, zero risk signals, and positive corroboration (`strict_personal` requires prior outbound correspondence or website proof). Repeat matches stay `observed` (never self-promote) and show one-click *Verify* / *Revoke* controls in the portal.
+- **Manual portal anchoring** (`review_valid_anchor`) accepts `dmarc=pass` or aligned `dkim=pass` with `dmarc != fail`.
+- **Changed or `revoked` IBANs** always stay locked for human review.
+
+### Outbound `Sent` Watch
+
+Scans `Sent` read-only (seeding 7 days / 200 messages on startup) to fire urgent alerts if you reply to a flagged thread (live or retroactively) or show an outbound sending burst, without polluting contact profiles.
+
+---
+
+## 4. Portal, Recovery & Notifications
+
+- **Web Portal (`dokimasia_cards`):** Verdict-first UI across **Overview** (with flood banner, catch-up controls, and signed recovery review for paused mailboxes), **Mail Stream**, **Investigations** (reasoning traces, quiet clears, `Sent` Watch, IBAN verify/revoke), **Senders & Learning**, **Statistics**, and optional **Status**.
+- **Auth modes:** `tailscale`, `basic_session`, `forward_auth`, `local_single_user`, or `disabled` (fail-closed, Origin + signed CSRF).
+- **Notifications & Localization:** `ntfy`, `webhook`, `telegram`, `matrix`, or `none` with per-mailbox privacy routing (`dokimasia/lane_source.py`), quiet hours ([`docs/decision-quiet-hours.md`](/docs/decision-quiet-hours.md)), aggregate-only PII filtering, and full `en`/`nl`/`de` localization.

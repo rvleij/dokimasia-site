@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Message Analysis Timeline and Case Diagnostics — Dokimasia Docs</title>
+<meta name="description" content="Open any message in Mail Stream or its decision page and expand Message Analysis Timeline to inspect phase timings, triggered checks, and mailbox worker…">
+<meta name="robots" content="index, follow">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f4ef">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b111d">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/styles.css">
+<link rel="canonical" href="https://dokimasia.dev/docs/case-diagnostics/">
+<link rel="alternate" type="text/markdown" href="/docs/case-diagnostics.md" title="Markdown version of Message Analysis Timeline and Case Diagnostics">
+<link rel="alternate" type="text/markdown" href="/llms.txt" title="LLM-friendly documentation index">
+<meta property="og:title" content="Message Analysis Timeline and Case Diagnostics — Dokimasia Docs">
+<meta property="og:description" content="Open any message in Mail Stream or its decision page and expand Message Analysis Timeline to inspect phase timings, triggered checks, and mailbox worker…">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="Dokimasia">
+<meta property="og:url" content="https://dokimasia.dev/docs/case-diagnostics/">
+<meta property="og:image" content="https://dokimasia.dev/assets/images/portal-overview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Message Analysis Timeline and Case Diagnostics — Dokimasia Docs">
+<meta name="twitter:description" content="Open any message in Mail Stream or its decision page and expand Message Analysis Timeline to inspect phase timings, triggered checks, and mailbox worker…">
+<meta name="twitter:image" content="https://dokimasia.dev/assets/images/portal-overview.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Message Analysis Timeline and Case Diagnostics",
+  "description": "Open any message in Mail Stream or its decision page and expand Message Analysis Timeline to inspect phase timings, triggered checks, and mailbox worker\u2026",
+  "url": "https://dokimasia.dev/docs/case-diagnostics/",
+  "dateModified": "2026-12-26",
+  "inLanguage": "en",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "Dokimasia",
+    "url": "https://dokimasia.dev/"
+  },
+  "author": {
+    "@type": "Organization",
+    "name": "Dokimasia",
+    "url": "https://dokimasia.dev/"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Dokimasia",
+      "item": "https://dokimasia.dev/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Documentation",
+      "item": "https://dokimasia.dev/docs/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Case diagnostics",
+      "item": "https://dokimasia.dev/docs/case-diagnostics/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a id="doc-case-diagnostics-brand-home-link" class="wordmark" href="/" aria-label="Dokimasia home">
+      <span class="wordmark-mark" aria-hidden="true">δ</span>
+      <span>Dokimasia</span>
+    </a>
+
+    <nav class="primary-nav" aria-label="Primary">
+      <a id="doc-case-diagnostics-nav-protection" href="/#protection">Protection</a>
+      <a id="doc-case-diagnostics-nav-portal" href="/#portal">Portal</a>
+      <a id="doc-case-diagnostics-nav-safety" href="/#safety">Safety</a>
+      <a id="doc-case-diagnostics-nav-compare" href="/compare/">Compare</a>
+      <a id="doc-case-diagnostics-nav-docs" href="/docs/" aria-current="page">Docs</a>
+      <a id="doc-case-diagnostics-nav-start" href="/#start">Get started</a>
+      <a id="doc-case-diagnostics-nav-faq" href="/#faq">FAQ</a>
+    </nav>
+
+    <div class="header-actions">
+      <a id="doc-case-diagnostics-header-github-link" class="btn btn-secondary btn-sm nav-cta" href="https://github.com/rvleij/dokimasia">GitHub</a>
+      <button id="doc-case-diagnostics-mobile-menu-open" type="button" class="menu-trigger" popovertarget="mobile-nav" aria-label="Open menu">Menu</button>
+    </div>
+  </div>
+</header>
+
+<nav id="mobile-nav" class="mobile-nav" popover aria-label="Mobile navigation">
+  <div class="mobile-nav-head">
+    <span class="mobile-nav-brand">
+      <span class="wordmark-mark" aria-hidden="true">δ</span>
+      <span class="mobile-nav-title">Dokimasia</span>
+    </span>
+    <button id="doc-case-diagnostics-mobile-menu-close" type="button" class="mobile-nav-close" popovertarget="mobile-nav" popovertargetaction="hide">Close</button>
+  </div>
+  <ul class="mobile-nav-list">
+    <li><a id="doc-case-diagnostics-mobile-protection" href="/#protection">Protection</a></li>
+    <li><a id="doc-case-diagnostics-mobile-portal" href="/#portal">Portal</a></li>
+    <li><a id="doc-case-diagnostics-mobile-safety" href="/#safety">Safety</a></li>
+    <li><a id="doc-case-diagnostics-mobile-compare" href="/compare/">Compare vs. Cloud Email Security</a></li>
+    <li><a id="doc-case-diagnostics-mobile-docs" href="/docs/" aria-current="page">Documentation</a></li>
+    <li><a id="doc-case-diagnostics-mobile-start" href="/#start">Get started</a></li>
+    <li><a id="doc-case-diagnostics-mobile-faq" href="/#faq">FAQ</a></li>
+    <li class="mobile-nav-divider"><a id="doc-case-diagnostics-mobile-llms" href="/llms.txt">llms.txt (AI agent index)</a></li>
+    <li><a id="doc-case-diagnostics-mobile-github" href="https://github.com/rvleij/dokimasia">View on GitHub</a></li>
+  </ul>
+</nav>
+
+<main id="main-content" class="docs-main">
+  <div class="container docs-layout">
+    <nav class="docs-sidebar" aria-label="Documentation navigation">
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Getting started</p>
+<ul>
+<li><a href="/docs/getting-started/">Getting started &amp; installation</a></li>
+<li><a href="/docs/imap-providers/">IMAP provider setup</a></li>
+<li><a href="/docs/llm-providers/">LLM models &amp; providers</a></li>
+<li><a href="/docs/updating/">Updating &amp; recovery</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Hosting &amp; integrations</p>
+<ul>
+<li><a href="/docs/hosting-tailscale/">Tailscale Serve hosting</a></li>
+<li><a href="/docs/hosting-lan-session/">LAN &amp; VPN hosting</a></li>
+<li><a href="/docs/hosting-reverse-proxy/">Reverse proxy hosting</a></li>
+<li><a href="/docs/home-assistant/">Home Assistant alerts</a></li>
+<li><a href="/docs/a2a-agents/">A2A specialist agents</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Security, privacy &amp; detection</p>
+<ul>
+<li><a href="/docs/architecture/">Architecture</a></li>
+<li><a href="/docs/decision-flow/">Decision flow</a></li>
+<li><a href="/docs/threat-model/">Threat model</a></li>
+<li><a href="/docs/privacy-and-outbound-data/">Privacy &amp; outbound data</a></li>
+<li><a href="/docs/hardening-isolation/">Hardening &amp; isolation</a></li>
+<li><a href="/docs/attachment-extraction/">Attachment sandbox</a></li>
+<li><a href="/docs/campaign-metadata/">Campaign &amp; flood detection</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Operations &amp; portal</p>
+<ul>
+<li><a href="/docs/case-diagnostics/" aria-current="page">Case diagnostics</a></li>
+<li><a href="/docs/flag-answers/">Portal decision choices</a></li>
+<li><a href="/docs/decision-quiet-hours/">Notification quiet hours</a></li>
+<li><a href="/docs/fp-domain-sources/">Domain comparison evidence</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Evaluation</p>
+<ul>
+<li><a href="/docs/commercial-comparison/">Commercial comparison</a></li>
+</ul>
+</div>
+<div class="docs-nav-group docs-nav-agent">
+<p class="docs-nav-heading">For AI agents</p>
+<ul>
+<li><a href="/llms.txt">llms.txt (index)</a></li>
+<li><a href="/llms-full.txt">llms-full.txt (bundle)</a></li>
+</ul>
+</div>
+</nav>
+
+    <article class="docs-article">
+      <nav class="docs-breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span aria-hidden="true">/</span>
+        <a href="/docs/">Docs</a>
+        <span aria-hidden="true">/</span>
+        <span>Operations &amp; portal</span>
+      </nav>
+
+      <header class="docs-article-head">
+        <p class="eyebrow">Operations &amp; portal</p>
+        <h1>Message Analysis Timeline and Case Diagnostics</h1>
+        <div class="docs-meta">
+          <span>Synced from <code>rvleij/dokimasia@v2026.12.21.1 (9180ddf)</code> (2026-12-26)</span>
+          <span aria-hidden="true">·</span>
+          <a href="/docs/case-diagnostics.md">View Markdown</a>
+          <span aria-hidden="true">·</span>
+          <a href="https://github.com/rvleij/dokimasia/blob/main/docs/case-diagnostics.md">Edit on GitHub</a>
+        </div>
+      </header>
+
+      <details class="docs-toc" open>
+<summary>On this page</summary>
+<ul>
+<li><a href="#reading-timings">Reading Timings</a></li>
+<li><a href="#configuration">Configuration</a></li>
+<li><a href="#understanding-a-decision">Understanding a Decision</a></li>
+</ul>
+</details>
+
+      <div class="docs-prose">
+<p>Open any message in <strong>Mail Stream</strong> or its decision page and expand <strong>Message Analysis Timeline</strong> to inspect phase timings, triggered checks, and mailbox worker receipts. Operators can also look up local message references (<code>M-1842</code>) or decision numbers (<code>170</code> / <code>#170</code>) under <strong>Status → Case Diagnostics</strong> (scoped strictly to mailboxes you can read).</p>
+
+<p>Use <strong>Copy Markdown</strong> in the detail view to export a redacted English summary (relative timings, software versions, outcomes, and reason codes — no raw bodies, subjects, headers, OCR snippets, hostnames, or local IDs). Check before sharing that event sequences or timings do not identify a sensitive incident.</p>
+
+<h2 id="reading-timings">Reading Timings</h2>
+
+<ul>
+<li>Each <strong>run</strong> is one processing attempt (initial intake, investigator retry, explicit review request, or deferred worker action).</li>
+<li>Offsets start at the first shown run; parent phases include retries and nested attachment work.</li>
+<li>Attachment duration includes socket round-trip time; server metrics separate lock wait from sandbox execution.</li>
+<li>Reports keep up to 64 runs, 1,024 events (256 per run), and 64 human decisions. Looking up a report never fetches or reprocesses mail.</li>
+</ul>
+
+<h2 id="configuration">Configuration</h2>
+
+<p>Enabled by default in <code>config/instance.toml</code>:</p>
+
+<pre data-lang="toml"><code class="language-toml">[telemetry]
+enabled = true
+retention_days = 30          # 1..365 days</code></pre>
+
+<p><code>ops</code> prunes expired telemetry hourly, and portal queries apply the retention cutoff immediately. Workers record via small batches with a 30s backoff on write errors without altering mail policy.</p>
+
+<h2 id="understanding-a-decision">Understanding a Decision</h2>
+
+<p>See <a href="/docs/decision-flow/"><code>docs/decision-flow.md</code></a> for the exact pipeline flowchart. Expand a run to trace checks in evaluation order:</p>
+
+<div tabindex="0" role="region" aria-label="Documentation table" class="table-wrapper doc-table-wrap">
+<table class="doc-table">
+<thead><tr><th scope="col">Result</th><th scope="col">Interpretation</th></tr></thead>
+<tbody>
+<tr><td><code>no_match</code></td><td>Condition evaluated false.</td></tr>
+<tr><td><code>suppressed</code></td><td>A guard or earlier finding discounted the signal.</td></tr>
+<tr><td><code>skipped</code></td><td>Bypassed (for example after an earlier decision).</td></tr>
+<tr><td><code>insufficient_evidence</code></td><td>Missing input (such as OCR returning no text).</td></tr>
+<tr><td><code>error</code></td><td>Check or dependency failed.</td></tr>
+</tbody>
+</table>
+</div>
+
+<p><strong>An absent check has no known result.</strong> Only checks marked <code>triggered</code> that change the warning level (0 = safe, 1 = review, 2 = suspicious, 3 = phishing) raised a floor. Always check the final worker <strong>receipt</strong> to confirm what actually happened in the mailbox.</p>
+
+<h3 id="recorded-coverage-areas">Recorded Coverage Areas</h3>
+
+<ul>
+<li><strong>Identity &amp; sender:</strong> SPF/DKIM/DMARC (including <code>foreign_brand_dkim_fail</code>), missing auth, display-name collisions, mixed-script/zero-width obfuscation, lookalikes, and authenticated <code>smtp.auth=</code> skip checks.</li>
+<li><strong>History &amp; conversation:</strong> Correspondence/baseline availability, thread pivots, maturity, style/infra drift, policy preset suppressions, and prior feedback.</li>
+<li><strong>Reputation &amp; extraction:</strong> Rspamd (when enabled), public feeds, deceptive links (<code>url_userinfo</code>, <code>url_ip_host</code>), attachment/OCR coverage (benign unsupported buckets like <code>.p7s</code> or <code>.txt</code> are omitted from <code>Errors and coverage gaps</code> while counted in operations), passive footer IBANs, and anchor comparisons.</li>
+<li><strong>Classification &amp; delivery:</strong> Validated model verdict/confidence, rule floors, hard invariants, compound vetoes, Investigator clearing basis (<strong>Grounded AI clear</strong>, <strong>Logical first-time IBAN clear</strong>, <strong>Passive IBAN suppressed</strong>, <strong>Policy preset suppressed</strong>), human choices, and receipts.</li>
+</ul>
+
+<h3 id="sharing-an-issue-report">Sharing an Issue Report</h3>
+
+<p>Markdown format 2 maps scores to bands (<code>low</code> <code>&lt; 0.50</code>, <code>medium</code> <code>0.50..0.85</code>, <code>high</code> <code>&gt;= 0.85</code>) and strips private switches, numeric thresholds, spam scores, and local identifiers.</p>
+
+<p>Example synthetic traces:</p>
+
+<pre data-lang="text"><code class="language-text"># False alarm on a routine invoice (account matched baseline; model raised review)
+payment_anchor   no_match     comparison_matched
+classification   ok           model_verdict       before=0 after=1 floor=safe
+assessment       ok           model_verdict       verdict=review action=flag_only
+
+# Missed account change in a scan (OCR returned no text -&gt; account missing, not matched)
+ocr_coverage     no_match               ocr_no_text
+payment_anchor   insufficient_evidence  account_missing
+assessment       ok                     no_warning   verdict=safe floor=safe</code></pre>
+
+<p>To benchmark telemetry latency locally on disposable PostgreSQL:</p>
+
+<pre data-lang="bash"><code class="language-bash">python3 scripts/test_disposable_pg.py -v -j1 tests.test_decision_parity tests.benchmark_decision_history</code></pre>
+      </div>
+
+      <nav class="docs-pager" aria-label="Adjacent documentation">
+        <a class="docs-pager-link docs-pager-prev" href="/docs/campaign-metadata/"><span>Previous</span><strong>Campaign &amp; flood detection</strong></a>
+        <a class="docs-pager-link docs-pager-next" href="/docs/flag-answers/"><span>Next</span><strong>Portal decision choices</strong></a>
+      </nav>
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-inner">
+      <p>
+        <strong>Dokimasia</strong> · Open-source, self-hosted email security under
+        <a id="doc-case-diagnostics-footer-license-link" href="https://www.gnu.org/licenses/agpl-3.0.html">AGPL-3.0-or-later</a>
+      </p>
+      <div class="footer-links">
+        <a id="doc-case-diagnostics-footer-home-link" href="/">Overview</a>
+        <a id="doc-case-diagnostics-footer-compare-link" href="/compare/">Compare</a>
+        <a id="doc-case-diagnostics-footer-docs-link" href="/docs/">Documentation</a>
+        <a id="doc-case-diagnostics-footer-llms-link" href="/llms.txt">llms.txt</a>
+        <a id="doc-case-diagnostics-footer-github-link" href="https://github.com/rvleij/dokimasia">GitHub</a>
+        <a id="doc-case-diagnostics-footer-security-link" href="https://github.com/rvleij/dokimasia/blob/main/SECURITY.md">Security Policy</a>
+      </div>
+    </div>
+    <p class="disclaimer">
+      Independent open-source project. Not affiliated with, endorsed by, or connected to any commercial email security vendor.
+    </p>
+  </div>
+</footer>
+
+<script type="module" src="/assets/site.js"></script>
+<script defer src="https://stats.vleij.com/script.js" data-website-id="01a25abe-e3d8-7505-bdcc-b44b8d94d15c"></script>
+</body>
+</html>

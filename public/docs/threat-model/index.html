@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dokimasia Threat Model — Dokimasia Docs</title>
+<meta name="description" content="This document summarizes the threats Dokimasia mitigates, its trust boundaries, and residual risks when self-hosting.">
+<meta name="robots" content="index, follow">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f4ef">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b111d">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/styles.css">
+<link rel="canonical" href="https://dokimasia.dev/docs/threat-model/">
+<link rel="alternate" type="text/markdown" href="/docs/threat-model.md" title="Markdown version of Dokimasia Threat Model">
+<link rel="alternate" type="text/markdown" href="/llms.txt" title="LLM-friendly documentation index">
+<meta property="og:title" content="Dokimasia Threat Model — Dokimasia Docs">
+<meta property="og:description" content="This document summarizes the threats Dokimasia mitigates, its trust boundaries, and residual risks when self-hosting.">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="Dokimasia">
+<meta property="og:url" content="https://dokimasia.dev/docs/threat-model/">
+<meta property="og:image" content="https://dokimasia.dev/assets/images/portal-overview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Dokimasia Threat Model — Dokimasia Docs">
+<meta name="twitter:description" content="This document summarizes the threats Dokimasia mitigates, its trust boundaries, and residual risks when self-hosting.">
+<meta name="twitter:image" content="https://dokimasia.dev/assets/images/portal-overview.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Dokimasia Threat Model",
+  "description": "This document summarizes the threats Dokimasia mitigates, its trust boundaries, and residual risks when self-hosting.",
+  "url": "https://dokimasia.dev/docs/threat-model/",
+  "dateModified": "2026-12-26",
+  "inLanguage": "en",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "Dokimasia",
+    "url": "https://dokimasia.dev/"
+  },
+  "author": {
+    "@type": "Organization",
+    "name": "Dokimasia",
+    "url": "https://dokimasia.dev/"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Dokimasia",
+      "item": "https://dokimasia.dev/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Documentation",
+      "item": "https://dokimasia.dev/docs/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Threat model",
+      "item": "https://dokimasia.dev/docs/threat-model/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a id="doc-threat-model-brand-home-link" class="wordmark" href="/" aria-label="Dokimasia home">
+      <span class="wordmark-mark" aria-hidden="true">δ</span>
+      <span>Dokimasia</span>
+    </a>
+
+    <nav class="primary-nav" aria-label="Primary">
+      <a id="doc-threat-model-nav-protection" href="/#protection">Protection</a>
+      <a id="doc-threat-model-nav-portal" href="/#portal">Portal</a>
+      <a id="doc-threat-model-nav-safety" href="/#safety">Safety</a>
+      <a id="doc-threat-model-nav-compare" href="/compare/">Compare</a>
+      <a id="doc-threat-model-nav-docs" href="/docs/" aria-current="page">Docs</a>
+      <a id="doc-threat-model-nav-start" href="/#start">Get started</a>
+      <a id="doc-threat-model-nav-faq" href="/#faq">FAQ</a>
+    </nav>
+
+    <div class="header-actions">
+      <a id="doc-threat-model-header-github-link" class="btn btn-secondary btn-sm nav-cta" href="https://github.com/rvleij/dokimasia">GitHub</a>
+      <button id="doc-threat-model-mobile-menu-open" type="button" class="menu-trigger" popovertarget="mobile-nav" aria-label="Open menu">Menu</button>
+    </div>
+  </div>
+</header>
+
+<nav id="mobile-nav" class="mobile-nav" popover aria-label="Mobile navigation">
+  <div class="mobile-nav-head">
+    <span class="mobile-nav-brand">
+      <span class="wordmark-mark" aria-hidden="true">δ</span>
+      <span class="mobile-nav-title">Dokimasia</span>
+    </span>
+    <button id="doc-threat-model-mobile-menu-close" type="button" class="mobile-nav-close" popovertarget="mobile-nav" popovertargetaction="hide">Close</button>
+  </div>
+  <ul class="mobile-nav-list">
+    <li><a id="doc-threat-model-mobile-protection" href="/#protection">Protection</a></li>
+    <li><a id="doc-threat-model-mobile-portal" href="/#portal">Portal</a></li>
+    <li><a id="doc-threat-model-mobile-safety" href="/#safety">Safety</a></li>
+    <li><a id="doc-threat-model-mobile-compare" href="/compare/">Compare vs. Cloud Email Security</a></li>
+    <li><a id="doc-threat-model-mobile-docs" href="/docs/" aria-current="page">Documentation</a></li>
+    <li><a id="doc-threat-model-mobile-start" href="/#start">Get started</a></li>
+    <li><a id="doc-threat-model-mobile-faq" href="/#faq">FAQ</a></li>
+    <li class="mobile-nav-divider"><a id="doc-threat-model-mobile-llms" href="/llms.txt">llms.txt (AI agent index)</a></li>
+    <li><a id="doc-threat-model-mobile-github" href="https://github.com/rvleij/dokimasia">View on GitHub</a></li>
+  </ul>
+</nav>
+
+<main id="main-content" class="docs-main">
+  <div class="container docs-layout">
+    <nav class="docs-sidebar" aria-label="Documentation navigation">
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Getting started</p>
+<ul>
+<li><a href="/docs/getting-started/">Getting started &amp; installation</a></li>
+<li><a href="/docs/imap-providers/">IMAP provider setup</a></li>
+<li><a href="/docs/llm-providers/">LLM models &amp; providers</a></li>
+<li><a href="/docs/updating/">Updating &amp; recovery</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Hosting &amp; integrations</p>
+<ul>
+<li><a href="/docs/hosting-tailscale/">Tailscale Serve hosting</a></li>
+<li><a href="/docs/hosting-lan-session/">LAN &amp; VPN hosting</a></li>
+<li><a href="/docs/hosting-reverse-proxy/">Reverse proxy hosting</a></li>
+<li><a href="/docs/home-assistant/">Home Assistant alerts</a></li>
+<li><a href="/docs/a2a-agents/">A2A specialist agents</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Security, privacy &amp; detection</p>
+<ul>
+<li><a href="/docs/architecture/">Architecture</a></li>
+<li><a href="/docs/decision-flow/">Decision flow</a></li>
+<li><a href="/docs/threat-model/" aria-current="page">Threat model</a></li>
+<li><a href="/docs/privacy-and-outbound-data/">Privacy &amp; outbound data</a></li>
+<li><a href="/docs/hardening-isolation/">Hardening &amp; isolation</a></li>
+<li><a href="/docs/attachment-extraction/">Attachment sandbox</a></li>
+<li><a href="/docs/campaign-metadata/">Campaign &amp; flood detection</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Operations &amp; portal</p>
+<ul>
+<li><a href="/docs/case-diagnostics/">Case diagnostics</a></li>
+<li><a href="/docs/flag-answers/">Portal decision choices</a></li>
+<li><a href="/docs/decision-quiet-hours/">Notification quiet hours</a></li>
+<li><a href="/docs/fp-domain-sources/">Domain comparison evidence</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Evaluation</p>
+<ul>
+<li><a href="/docs/commercial-comparison/">Commercial comparison</a></li>
+</ul>
+</div>
+<div class="docs-nav-group docs-nav-agent">
+<p class="docs-nav-heading">For AI agents</p>
+<ul>
+<li><a href="/llms.txt">llms.txt (index)</a></li>
+<li><a href="/llms-full.txt">llms-full.txt (bundle)</a></li>
+</ul>
+</div>
+</nav>
+
+    <article class="docs-article">
+      <nav class="docs-breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span aria-hidden="true">/</span>
+        <a href="/docs/">Docs</a>
+        <span aria-hidden="true">/</span>
+        <span>Security, privacy &amp; detection</span>
+      </nav>
+
+      <header class="docs-article-head">
+        <p class="eyebrow">Security, privacy &amp; detection</p>
+        <h1>Dokimasia Threat Model</h1>
+        <div class="docs-meta">
+          <span>Synced from <code>rvleij/dokimasia@v2026.12.21.1 (9180ddf)</code> (2026-12-26)</span>
+          <span aria-hidden="true">·</span>
+          <a href="/docs/threat-model.md">View Markdown</a>
+          <span aria-hidden="true">·</span>
+          <a href="https://github.com/rvleij/dokimasia/blob/main/docs/threat-model.md">Edit on GitHub</a>
+        </div>
+      </header>
+
+      <details class="docs-toc" open>
+<summary>On this page</summary>
+<ul>
+<li><a href="#1-assets-protected">1. Assets Protected</a></li>
+<li><a href="#2-threats--mitigations">2. Threats &amp; Mitigations</a></li>
+<li><a href="#3-trust-boundaries">3. Trust Boundaries</a></li>
+<li><a href="#4-non-goals">4. Non-Goals</a></li>
+</ul>
+</details>
+
+      <div class="docs-prose">
+<p>This document summarizes the threats Dokimasia mitigates, its trust boundaries, and residual risks when self-hosting.</p>
+
+<hr>
+
+<h2 id="1-assets-protected">1. Assets Protected</h2>
+
+<ul>
+<li><strong>User attention &amp; financial safety:</strong> Phishing, credential theft, Business Email Compromise (BEC), invoice/IBAN swaps, and multi-turn social engineering.</li>
+<li><strong>Mailbox integrity &amp; privacy:</strong> Preserving <code>\Seen</code> unread state, human-set flags, and preventing silent deletion or unauthorized replies.</li>
+<li><strong>Secrets &amp; credentials:</strong> IMAP app passwords, PostgreSQL role credentials, LLM keys, signing secrets, and portal login hashes.</li>
+<li><strong>Multi-user boundaries:</strong> Keeping mailboxes, baselines, alerts, and portal views isolated per user.</li>
+</ul>
+
+<hr>
+
+<h2 id="2-threats--mitigations">2. Threats &amp; Mitigations</h2>
+
+<div tabindex="0" role="region" aria-label="Documentation table" class="table-wrapper doc-table-wrap">
+<table class="doc-table">
+<thead><tr><th scope="col">Threat</th><th scope="col">How Dokimasia Mitigates It</th></tr></thead>
+<tbody>
+<tr><td><strong>Excessive work / resource exhaustion</strong></td><td><a href="/docs/architecture/#intake-limits-and-inspection-coverage">Intake limits</a> bound message size (64 MiB), MIME depth/parts, decoded text, and link extraction, with separate sandbox budgets for documents and OCR. Incomplete inspections surface explicit coverage notices.</td></tr>
+<tr><td><strong>Malformed LLM replies</strong></td><td>Responses are size-bounded and strictly schema-validated; deterministic safety rules govern mailbox actions and lowering requirements independently of model output.</td></tr>
+<tr><td><strong>Prompt injection in untrusted mail</strong></td><td>Stage 1 has zero tools, strict JSON schema checks, and non-overridable safety floors. Stage 2 wraps bodies, links, attachments, search snippets, and tool replies in randomized per-run delimiters. The Investigator can escalate at <code>&gt;= 0.75</code> confidence, can never weaken hard invariants or compound vetoes, and can clear soft warnings only with <code>&gt;= 0.85</code> confidence and affirmative tool grounding.</td></tr>
+<tr><td><strong>IBAN hijacking &amp; baseline poisoning</strong></td><td>Passive footer/newsletter IBANs stay quiet. First-time invoices clear automatically as <code>observed</code> only under passing DKIM + DMARC (or local submission), non-young domain age, zero risk signals, and positive corroboration (<code>strict_personal</code> requires prior outbound correspondence). Manual portal anchoring (<code>013</code>) accepts aligned DKIM with <code>dmarc != fail</code>. Any different IBAN or <code>revoked</code> sender stays locked for human review.</td></tr>
+<tr><td><strong>Spoofed auth headers or shared domains</strong></td><td>Only <code>Authentication-Results</code> stamped by your configured <code>authserv_id</code> are trusted. <code>[skip_review].addresses</code> requires <code>smtp.auth=</code>. Shared consumer/ISP domains (<code>gmail.com</code>, <code>t-online.de</code>, etc.) and multi-tenant platforms (<code>onmicrosoft.com</code>, <code>appspotmail.com</code>) never earn private own-domain trust or inherit parent RDAP/CT age.</td></tr>
+<tr><td><strong>Malicious attachments &amp; OCR lures</strong></td><td>With <code>--profile attachments</code>, PDF, QR, offline Tesseract OCR (<code>eng</code>/<code>nld</code>/<code>deu</code>), SVG, ICS, and Office XML inspection runs in a <code>network_mode: none</code>, non-root, read-only container with <code>bubblewrap</code> and <code>seccomp-extractor.json</code>. Active payloads and OCR lookalikes trigger hard warnings; raw OCR text is never stored in PostgreSQL.</td></tr>
+<tr><td><strong>Post-compromise vendor hijack &amp; thread takeover</strong></td><td>Baselines watch for partial <code>Cc</code>/recipient drops, dormant-thread revivals, channel switches, first-time sensitive asks on mature contacts, and combined subtle drift cues (investigated quietly before alerting).</td></tr>
+<tr><td><strong>Baseline poisoning by spoofed/suspicious mail</strong></td><td>Pre-verdict lookups stay read-only. Sender, org (DMARC-passing non-shared domains), and thread baselines update only after clean safe delivery or explicit human confirmation.</td></tr>
+<tr><td><strong>Email-bombing floods &amp; callback phishing</strong></td><td>Adaptive 15-minute flood detection tracks distinct non-reply, non-mature sender domains (requiring bulk/signup corroboration unless extreme; bypassed during catch-up), consolidates alerts on a 6-hour cooldown, and immediately elevates buried MFA/security/bank alerts. Callback lures are flagged across body + OCR without storing raw phone numbers.</td></tr>
+<tr><td><strong>SSRF &amp; tracking beacons in web lookup</strong></td><td>Opt-in web search strips emails, URLs, IBANs, and phones before querying and never visits email links. Official-site IBAN checks (<code>dmarc=pass</code> only) use query-less HTTPS on the sender's own domain, pin validated public IPs per hop, and block private/loopback/metadata IPs. Advisory BIMI checks query <code>default._bimi.&lt;domain&gt;</code> TXT only.</td></tr>
+<tr><td><strong>Post-reply exposure &amp; outbound ATO</strong></td><td>Read-only <code>Sent</code> Watch alerts immediately if you reply to a flagged thread (live or retroactively) and flags unusual outbound domain bursts without polluting contacts.</td></tr>
+<tr><td><strong>Community pack regex/supply-chain abuse</strong></td><td>Declarative packs undergo strict schema, path, public-suffix, and safe substring checks; custom tactic packs cap at <code>review</code> severity.</td></tr>
+<tr><td><strong>External A2A data leaks</strong></td><td>Disabled by default per mailbox; defaults to <code>entity_only</code> (zero PII) unless <code>trusted_local_excerpt</code> is explicitly enabled. Responses are delimiter-wrapped and advisory only.</td></tr>
+<tr><td><strong>Portal forgery &amp; unauthorized actions</strong></td><td>Portal runs under restricted <code>dokimasia_cards</code> (views + RPCs only, zero IMAP access). State-changing routes require <code>POST</code>, strict <code>Origin</code>, signed CSRF tokens, and per-mailbox access checks.</td></tr>
+<tr><td><strong>Reverse-proxy header spoofing &amp; brute force</strong></td><td><code>tailscale</code> and <code>forward_auth</code> fail closed unless the peer IP matches <code>trusted_proxy_ips</code> (and optional mTLS cert). <code>local_single_user</code> enforces loopback + Host checks and rejects proxy headers. <code>basic_session</code> uses constant-time <code>scrypt</code> checks and per-IP rate limiting.</td></tr>
+<tr><td><strong>Accidental deletion or flag loss</strong></td><td><code>BODY.PEEK[]</code> never sets <code>\Seen</code>. Human <code>\Flagged</code> is never overwritten; automated changes require Dokimasia ownership proof (IMAP keywords or DB ledger proof on Gmail). Quarantine moves verify <code>Message-ID</code> before <code>UID EXPUNGE</code> (or guarded fallback) and never auto-move to <code>Junk</code>. Folder-move monitoring (<code>Junk</code>/<code>Archive</code>) peeks headers only and marks automated/bursty archive moves as observation-only without trust credit.</td></tr>
+<tr><td><strong>PII leaks in alerts or config</strong></td><td>Push notices, quiet-hours summaries, digests, and calibration reports pass aggregate-only PII filters (<code>dokimasia/lane_source.py</code>). Config loaders reject inline secrets fail-closed.</td></tr>
+<tr><td><strong>Container compromise, egress pivoting &amp; cross-mailbox DB read</strong></td><td>Runtime containers run non-root (<code>10001</code>), read-only, <code>cap_drop: [ALL]</code>, <code>deploy/seccomp-app.json</code>, zero DB owner creds, zero Docker socket (except opt-in secret-free <code>admin</code>), and IMAP-free <code>ops</code>. Outbound traffic goes through per-role <code>egress-proxy</code> + bounded <code>:5353</code> DNS (zero DoH). PG17 <code>RESTRICTIVE</code> RLS (<code>028</code>, <code>030</code>) + optional per-mailbox containers isolate Mailbox A from Mailbox B. See <a href="/docs/hardening-isolation/">Hardening &amp; Isolation</a>.</td></tr>
+<tr><td><strong>Forged or partial mailbox recovery</strong></td><td>Resuming paused mailboxes requires <code>MANAGE_WRITES</code>, <code>Origin</code>, CSRF, and an expiring HMAC review bound to every unacknowledged action ID and state, rechecked under the mailbox lock (<code>profile_action_receipt_resolution</code>).</td></tr>
+</tbody>
+</table>
+</div>
+
+<hr>
+
+<h2 id="3-trust-boundaries">3. Trust Boundaries</h2>
+
+<ol>
+<li><strong>Untrusted input:</strong> All email headers (except your configured <code>authserv_id</code> <code>Authentication-Results</code>), bodies, HTML, attachments, OCR text, web snippets, and A2A replies.</li>
+<li><strong>External LLM &amp; optional enrichment APIs:</strong> Sends bounded metadata, links, body text (<code>max_body_chars</code>), and bounded OCR snippets when enabled, replacing unverified IBANs with opaque handles (<code>iban_1</code>) and honoring <code>share_role_description</code> / <code>share_measured_norms</code>. See <a href="/docs/privacy-and-outbound-data/">Privacy &amp; Outbound Data Matrix</a>. Run local Ollama/vLLM with web search and A2A disabled for zero third-party transfer.</li>
+<li><strong>Database &amp; host:</strong> PostgreSQL stores compact baselines, receipts, and investigation notes (<strong>zero raw email bodies, raw phone numbers, or raw OCR text</strong>). Protect host access, <code>.env</code> (<code>0600</code>), and <code>dokimasia_admin_backups</code> (<code>0700</code>).</li>
+<li><strong>IMAP credentials:</strong> Zero SMTP code exists. Use <strong>IMAP-only</strong> app passwords where supported (Mailcow, Fastmail); on Gmail App Passwords, <code>.env</code> permissions and Dokimasia's IMAP-only codebase enforce read/flag/quarantine-only behavior.</li>
+<li><strong>Optional <code>admin</code> Docker controller (<code>--profile operator</code> / <code>deploy/compose.auto-update.yaml</code>):</strong> Sole container mounting <code>/var/run/docker.sock</code> (host-root equivalent), holding zero app secrets. Default <code>compose.yaml</code> and <code>mode = "notify_only"</code> never mount the Docker socket.</li>
+</ol>
+
+<hr>
+
+<h2 id="4-non-goals">4. Non-Goals</h2>
+
+<ul>
+<li>Not a replacement for MTA-level SPF/DKIM/DMARC enforcement, antivirus, or Rspamd/provider spam filtering.</li>
+<li>Does not decrypt PGP or S/MIME mail.</li>
+<li>Does not defend against a compromised IMAP server or compromised host root account.</li>
+</ul>
+      </div>
+
+      <nav class="docs-pager" aria-label="Adjacent documentation">
+        <a class="docs-pager-link docs-pager-prev" href="/docs/decision-flow/"><span>Previous</span><strong>Decision flow</strong></a>
+        <a class="docs-pager-link docs-pager-next" href="/docs/privacy-and-outbound-data/"><span>Next</span><strong>Privacy &amp; outbound data</strong></a>
+      </nav>
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-inner">
+      <p>
+        <strong>Dokimasia</strong> · Open-source, self-hosted email security under
+        <a id="doc-threat-model-footer-license-link" href="https://www.gnu.org/licenses/agpl-3.0.html">AGPL-3.0-or-later</a>
+      </p>
+      <div class="footer-links">
+        <a id="doc-threat-model-footer-home-link" href="/">Overview</a>
+        <a id="doc-threat-model-footer-compare-link" href="/compare/">Compare</a>
+        <a id="doc-threat-model-footer-docs-link" href="/docs/">Documentation</a>
+        <a id="doc-threat-model-footer-llms-link" href="/llms.txt">llms.txt</a>
+        <a id="doc-threat-model-footer-github-link" href="https://github.com/rvleij/dokimasia">GitHub</a>
+        <a id="doc-threat-model-footer-security-link" href="https://github.com/rvleij/dokimasia/blob/main/SECURITY.md">Security Policy</a>
+      </div>
+    </div>
+    <p class="disclaimer">
+      Independent open-source project. Not affiliated with, endorsed by, or connected to any commercial email security vendor.
+    </p>
+  </div>
+</footer>
+
+<script type="module" src="/assets/site.js"></script>
+<script defer src="https://stats.vleij.com/script.js" data-website-id="01a25abe-e3d8-7505-bdcc-b44b8d94d15c"></script>
+</body>
+</html>

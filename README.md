@@ -6,9 +6,10 @@ Built with zero build steps, zero runtime dependencies, self-hosted variable fon
 
 ## Repository Layout
 
-- `public/` — Deployable static site root served on Cloudflare Pages (`index.html`, `404.html`, `favicon.svg`, `robots.txt`, `sitemap.xml`, `_headers`, `assets/`).
+- `public/` — Deployable static site root served on Cloudflare Pages (`index.html`, `404.html`, `compare/`, `docs/`, `llms.txt`, `llms-full.txt`, `favicon.svg`, `robots.txt`, `sitemap.xml`, `_headers`, `assets/`).
+- `scripts/sync_docs.py` — Syncs curated public docs from `../dokimasia/docs/` into `public/docs/`, `public/llms.txt`, `public/llms-full.txt`, and `public/sitemap.xml` (pure Python stdlib).
 - `scripts/preview.py` — Local HTTP preview server enforcing `public/_headers`.
-- `scripts/audit_site.py` — Checks unique IDs, anchors, image dimensions, CSP hygiene, jargon boundaries, and layout safety.
+- `scripts/audit_site.py` — Checks unique IDs, anchors, image dimensions, CSP hygiene, jargon boundaries on marketing pages, docs links, `llms.txt`/`llms-full.txt`, and layout safety.
 - `scripts/sync-screenshots.sh` — Copies redacted `portal-*.png` screenshots from `../dokimasia/docs/images` and encodes `.webp` versions with `cwebp`.
 - `.github/workflows/` — SHA-pinned CI audits (`ci.yml`) and Cloudflare Pages deployment (`deploy.yml`).
 
@@ -24,11 +25,12 @@ python3 scripts/preview.py
 # Open http://127.0.0.1:8788/
 ```
 
-## Syncing Portal Screenshots
+## Syncing Documentation & Portal Screenshots
 
-When portal screenshots change in `rvleij/dokimasia`:
+When documentation or portal screenshots change in `rvleij/dokimasia`:
 
 ```bash
+python3 scripts/sync_docs.py /path/to/dokimasia
 ./scripts/sync-screenshots.sh /path/to/dokimasia
 ```
 

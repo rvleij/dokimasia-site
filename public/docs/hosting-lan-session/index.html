@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hosting the Dokimasia Portal on a LAN or VPN (basic_session) — Dokimasia Docs</title>
+<meta name="description" content="basic_session provides built-in password authentication backed by scrypt password hashing and signed HttpOnly session cookies — no external identity…">
+<meta name="robots" content="index, follow">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f4ef">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b111d">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/styles.css">
+<link rel="canonical" href="https://dokimasia.dev/docs/hosting-lan-session/">
+<link rel="alternate" type="text/markdown" href="/docs/hosting-lan-session.md" title="Markdown version of Hosting the Dokimasia Portal on a LAN or VPN (basic_session)">
+<link rel="alternate" type="text/markdown" href="/llms.txt" title="LLM-friendly documentation index">
+<meta property="og:title" content="Hosting the Dokimasia Portal on a LAN or VPN (basic_session) — Dokimasia Docs">
+<meta property="og:description" content="basic_session provides built-in password authentication backed by scrypt password hashing and signed HttpOnly session cookies — no external identity…">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="Dokimasia">
+<meta property="og:url" content="https://dokimasia.dev/docs/hosting-lan-session/">
+<meta property="og:image" content="https://dokimasia.dev/assets/images/portal-overview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Hosting the Dokimasia Portal on a LAN or VPN (basic_session) — Dokimasia Docs">
+<meta name="twitter:description" content="basic_session provides built-in password authentication backed by scrypt password hashing and signed HttpOnly session cookies — no external identity…">
+<meta name="twitter:image" content="https://dokimasia.dev/assets/images/portal-overview.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Hosting the Dokimasia Portal on a LAN or VPN (basic_session)",
+  "description": "basic_session provides built-in password authentication backed by scrypt password hashing and signed HttpOnly session cookies \u2014 no external identity\u2026",
+  "url": "https://dokimasia.dev/docs/hosting-lan-session/",
+  "dateModified": "2026-12-26",
+  "inLanguage": "en",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "Dokimasia",
+    "url": "https://dokimasia.dev/"
+  },
+  "author": {
+    "@type": "Organization",
+    "name": "Dokimasia",
+    "url": "https://dokimasia.dev/"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Dokimasia",
+      "item": "https://dokimasia.dev/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Documentation",
+      "item": "https://dokimasia.dev/docs/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "LAN & VPN hosting",
+      "item": "https://dokimasia.dev/docs/hosting-lan-session/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a id="doc-hosting-lan-session-brand-home-link" class="wordmark" href="/" aria-label="Dokimasia home">
+      <span class="wordmark-mark" aria-hidden="true">δ</span>
+      <span>Dokimasia</span>
+    </a>
+
+    <nav class="primary-nav" aria-label="Primary">
+      <a id="doc-hosting-lan-session-nav-protection" href="/#protection">Protection</a>
+      <a id="doc-hosting-lan-session-nav-portal" href="/#portal">Portal</a>
+      <a id="doc-hosting-lan-session-nav-safety" href="/#safety">Safety</a>
+      <a id="doc-hosting-lan-session-nav-compare" href="/compare/">Compare</a>
+      <a id="doc-hosting-lan-session-nav-docs" href="/docs/" aria-current="page">Docs</a>
+      <a id="doc-hosting-lan-session-nav-start" href="/#start">Get started</a>
+      <a id="doc-hosting-lan-session-nav-faq" href="/#faq">FAQ</a>
+    </nav>
+
+    <div class="header-actions">
+      <a id="doc-hosting-lan-session-header-github-link" class="btn btn-secondary btn-sm nav-cta" href="https://github.com/rvleij/dokimasia">GitHub</a>
+      <button id="doc-hosting-lan-session-mobile-menu-open" type="button" class="menu-trigger" popovertarget="mobile-nav" aria-label="Open menu">Menu</button>
+    </div>
+  </div>
+</header>
+
+<nav id="mobile-nav" class="mobile-nav" popover aria-label="Mobile navigation">
+  <div class="mobile-nav-head">
+    <span class="mobile-nav-brand">
+      <span class="wordmark-mark" aria-hidden="true">δ</span>
+      <span class="mobile-nav-title">Dokimasia</span>
+    </span>
+    <button id="doc-hosting-lan-session-mobile-menu-close" type="button" class="mobile-nav-close" popovertarget="mobile-nav" popovertargetaction="hide">Close</button>
+  </div>
+  <ul class="mobile-nav-list">
+    <li><a id="doc-hosting-lan-session-mobile-protection" href="/#protection">Protection</a></li>
+    <li><a id="doc-hosting-lan-session-mobile-portal" href="/#portal">Portal</a></li>
+    <li><a id="doc-hosting-lan-session-mobile-safety" href="/#safety">Safety</a></li>
+    <li><a id="doc-hosting-lan-session-mobile-compare" href="/compare/">Compare vs. Cloud Email Security</a></li>
+    <li><a id="doc-hosting-lan-session-mobile-docs" href="/docs/" aria-current="page">Documentation</a></li>
+    <li><a id="doc-hosting-lan-session-mobile-start" href="/#start">Get started</a></li>
+    <li><a id="doc-hosting-lan-session-mobile-faq" href="/#faq">FAQ</a></li>
+    <li class="mobile-nav-divider"><a id="doc-hosting-lan-session-mobile-llms" href="/llms.txt">llms.txt (AI agent index)</a></li>
+    <li><a id="doc-hosting-lan-session-mobile-github" href="https://github.com/rvleij/dokimasia">View on GitHub</a></li>
+  </ul>
+</nav>
+
+<main id="main-content" class="docs-main">
+  <div class="container docs-layout">
+    <nav class="docs-sidebar" aria-label="Documentation navigation">
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Getting started</p>
+<ul>
+<li><a href="/docs/getting-started/">Getting started &amp; installation</a></li>
+<li><a href="/docs/imap-providers/">IMAP provider setup</a></li>
+<li><a href="/docs/llm-providers/">LLM models &amp; providers</a></li>
+<li><a href="/docs/updating/">Updating &amp; recovery</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Hosting &amp; integrations</p>
+<ul>
+<li><a href="/docs/hosting-tailscale/">Tailscale Serve hosting</a></li>
+<li><a href="/docs/hosting-lan-session/" aria-current="page">LAN &amp; VPN hosting</a></li>
+<li><a href="/docs/hosting-reverse-proxy/">Reverse proxy hosting</a></li>
+<li><a href="/docs/home-assistant/">Home Assistant alerts</a></li>
+<li><a href="/docs/a2a-agents/">A2A specialist agents</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Security, privacy &amp; detection</p>
+<ul>
+<li><a href="/docs/architecture/">Architecture</a></li>
+<li><a href="/docs/decision-flow/">Decision flow</a></li>
+<li><a href="/docs/threat-model/">Threat model</a></li>
+<li><a href="/docs/privacy-and-outbound-data/">Privacy &amp; outbound data</a></li>
+<li><a href="/docs/hardening-isolation/">Hardening &amp; isolation</a></li>
+<li><a href="/docs/attachment-extraction/">Attachment sandbox</a></li>
+<li><a href="/docs/campaign-metadata/">Campaign &amp; flood detection</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Operations &amp; portal</p>
+<ul>
+<li><a href="/docs/case-diagnostics/">Case diagnostics</a></li>
+<li><a href="/docs/flag-answers/">Portal decision choices</a></li>
+<li><a href="/docs/decision-quiet-hours/">Notification quiet hours</a></li>
+<li><a href="/docs/fp-domain-sources/">Domain comparison evidence</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Evaluation</p>
+<ul>
+<li><a href="/docs/commercial-comparison/">Commercial comparison</a></li>
+</ul>
+</div>
+<div class="docs-nav-group docs-nav-agent">
+<p class="docs-nav-heading">For AI agents</p>
+<ul>
+<li><a href="/llms.txt">llms.txt (index)</a></li>
+<li><a href="/llms-full.txt">llms-full.txt (bundle)</a></li>
+</ul>
+</div>
+</nav>
+
+    <article class="docs-article">
+      <nav class="docs-breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span aria-hidden="true">/</span>
+        <a href="/docs/">Docs</a>
+        <span aria-hidden="true">/</span>
+        <span>Hosting &amp; integrations</span>
+      </nav>
+
+      <header class="docs-article-head">
+        <p class="eyebrow">Hosting &amp; integrations</p>
+        <h1>Hosting the Dokimasia Portal on a LAN or VPN (basic_session)</h1>
+        <div class="docs-meta">
+          <span>Synced from <code>rvleij/dokimasia@v2026.12.21.1 (9180ddf)</code> (2026-12-26)</span>
+          <span aria-hidden="true">·</span>
+          <a href="/docs/hosting-lan-session.md">View Markdown</a>
+          <span aria-hidden="true">·</span>
+          <a href="https://github.com/rvleij/dokimasia/blob/main/docs/hosting-lan-session.md">Edit on GitHub</a>
+        </div>
+      </header>
+
+      <details class="docs-toc" open>
+<summary>On this page</summary>
+<ul>
+<li><a href="#choose-a-host-interface">Choose a host interface</a></li>
+<li><a href="#1-generate-scrypt-password-hashes">1. Generate scrypt Password Hashes</a></li>
+<li><a href="#2-configure-instancetoml">2. Configure instance.toml</a></li>
+<li><a href="#3-single-user-localhost-option-local_single_user">3. Single-User Localhost Option (local_single_user)</a></li>
+<li><a href="#security-guarantees">Security Guarantees</a></li>
+</ul>
+</details>
+
+      <div class="docs-prose">
+<p><code>basic_session</code> provides built-in password authentication backed by <code>scrypt</code> password hashing and signed <code>HttpOnly</code> session cookies — no external identity provider (Authentik/Authelia) required.</p>
+
+<h2 id="choose-a-host-interface">Choose a host interface</h2>
+
+<p>For a new deployment, supply the Docker host's actual LAN or VPN address. For example, on a private encrypted VPN you could run</p>
+
+<pre data-lang="bash"><code class="language-bash">python3 -m dokimasia.init_cli --portal-host-ip 192.168.1.50 --public-url http://192.168.1.50:8793</code></pre>
+
+<p>For an existing installation set <code>DOKIMASIA_PORTAL_HOST_IP=192.168.1.50</code> in <code>.env</code>, keep <code>DOKIMASIA_PORTAL_PORT</code> at the intended host port and set <code>[instance].public_url</code> accordingly. Set IPv6 host addresses in brackets in <code>.env</code>. The container listener uses <code>DOKIMASIA_PORTAL_BIND</code> and internal port 8793. Review any existing <code>ports</code> overrides to avoid duplicate publications. Restrict access to trusted clients and use HTTPS outside an encrypted tunnel. Keep <code>local_single_user</code> on loopback.</p>
+
+<p>After editing principal names, <a href="/docs/updating/#service-environment-migration">prepare and check the service configuration</a>, then run <code>docker compose up -d</code>. From another device check the configured URL, sign in, open a permitted mailbox, check a signed link and log out.</p>
+
+<h2 id="1-generate-scrypt-password-hashes">1. Generate <code>scrypt</code> Password Hashes</h2>
+
+<p>Never place plaintext passwords or hashes inside <code>instance.toml</code>. Generate password hashes using Dokimasia's password-hashing helper and place them in your <code>chmod 600</code> secrets file:</p>
+
+<pre data-lang="bash"><code class="language-bash">python3 -m dokimasia.decision_access --hash-password</code></pre>
+
+<p>Add the output to your secrets file (for example <code>/etc/dokimasia/secrets.env</code>):</p>
+
+<pre data-lang="dotenv"><code class="language-dotenv">DOKIMASIA_CARD_SECRET=&lt;64-hex-random-secret&gt;
+DOKIMASIA_PW_ALICE=scrypt:16384:8:1:...
+DOKIMASIA_PW_BOB=scrypt:16384:8:1:...</code></pre>
+
+<h2 id="2-configure-instancetoml">2. Configure <code>instance.toml</code></h2>
+
+<pre data-lang="toml"><code class="language-toml">[instance]
+# Use https:// when behind a TLS proxy, or http://&lt;lan-ip&gt;:8793 for LAN/WireGuard.
+public_url = "http://192.168.1.50:8793"
+secrets_file = "/etc/dokimasia/secrets.env"
+
+[portal]
+enabled = true
+bind = "0.0.0.0"
+port = 8793
+auth_mode = "basic_session"
+
+[portal.basic_session]
+session_ttl_seconds = 43200     # 12 hours (300..604800)
+max_login_attempts = 10         # per IP per lockout window (1..100)
+lockout_window_seconds = 300    # 5 minutes (30..3600)
+
+[portal.principals.alice]
+login = "alice"
+password_hash_env = "DOKIMASIA_PW_ALICE"
+mailboxes = ["alice", "kid"]
+
+[portal.principals.bob]
+login = "bob"
+password_hash_env = "DOKIMASIA_PW_BOB"
+mailboxes = ["bob"]</code></pre>
+
+<h2 id="3-single-user-localhost-option-local_single_user">3. Single-User Localhost Option (<code>local_single_user</code>)</h2>
+
+<p>For strictly local access on <code>127.0.0.1</code> (no reverse proxy, no LAN exposure), you can select <code>auth_mode = "local_single_user"</code> with <code>bind = "127.0.0.1"</code> and exactly one <code>[portal.principals.&lt;name&gt;]</code> entry. The portal refuses non-loopback bindings, requires a loopback <code>Host</code> header (<code>localhost</code>, <code>127.0.0.1</code>, or <code>[::1]</code> to defend against DNS rebinding), and rejects requests carrying proxy forwarding headers (<code>X-Forwarded-For</code>, <code>Forwarded</code>, <code>X-Real-IP</code>).</p>
+
+<h2 id="security-guarantees">Security Guarantees</h2>
+
+<ul>
+<li><code>GET /login</code> sets a signed login-CSRF cookie (<code>SameSite=Strict</code>); <code>POST /login</code> validates Origin, CSRF token, and the <code>scrypt</code> password hash in constant time (running equivalent dummy work for unknown logins) while rate-limiting repeated failures per client IP (<code>429 Too Many Requests</code>). When placing <code>basic_session</code> behind a TLS reverse proxy, clients share that proxy's source-IP rate-limit bucket (since <code>X-Forwarded-For</code> is intentionally ignored), and the proxy <strong>must preserve</strong> Dokimasia's <code>Referrer-Policy: same-origin</code> header (overwriting it with <code>no-referrer</code> causes browsers to send <code>Origin: null</code> and fail form POSTs with <code>403</code>).</li>
+<li><code>POST /logout</code> requires same-origin verification and clears both session and CSRF cookies (<code>Max-Age=0</code>). Rotating a user's <code>scrypt</code> hash in <code>secrets.env</code> immediately invalidates their active session cookies.</li>
+<li>When <code>public_url</code> uses <code>https://</code>, cookies automatically use the <code>__Host-</code> prefix with <code>Secure</code>.</li>
+</ul>
+      </div>
+
+      <nav class="docs-pager" aria-label="Adjacent documentation">
+        <a class="docs-pager-link docs-pager-prev" href="/docs/hosting-tailscale/"><span>Previous</span><strong>Tailscale Serve hosting</strong></a>
+        <a class="docs-pager-link docs-pager-next" href="/docs/hosting-reverse-proxy/"><span>Next</span><strong>Reverse proxy hosting</strong></a>
+      </nav>
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-inner">
+      <p>
+        <strong>Dokimasia</strong> · Open-source, self-hosted email security under
+        <a id="doc-hosting-lan-session-footer-license-link" href="https://www.gnu.org/licenses/agpl-3.0.html">AGPL-3.0-or-later</a>
+      </p>
+      <div class="footer-links">
+        <a id="doc-hosting-lan-session-footer-home-link" href="/">Overview</a>
+        <a id="doc-hosting-lan-session-footer-compare-link" href="/compare/">Compare</a>
+        <a id="doc-hosting-lan-session-footer-docs-link" href="/docs/">Documentation</a>
+        <a id="doc-hosting-lan-session-footer-llms-link" href="/llms.txt">llms.txt</a>
+        <a id="doc-hosting-lan-session-footer-github-link" href="https://github.com/rvleij/dokimasia">GitHub</a>
+        <a id="doc-hosting-lan-session-footer-security-link" href="https://github.com/rvleij/dokimasia/blob/main/SECURITY.md">Security Policy</a>
+      </div>
+    </div>
+    <p class="disclaimer">
+      Independent open-source project. Not affiliated with, endorsed by, or connected to any commercial email security vendor.
+    </p>
+  </div>
+</footer>
+
+<script type="module" src="/assets/site.js"></script>
+<script defer src="https://stats.vleij.com/script.js" data-website-id="01a25abe-e3d8-7505-bdcc-b44b8d94d15c"></script>
+</body>
+</html>

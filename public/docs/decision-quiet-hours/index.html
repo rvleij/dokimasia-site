@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiet Hours for Dokimasia Decision Notifications — Dokimasia Docs</title>
+<meta name="description" content="Dokimasia supports configurable quiet hours for non-urgent push notifications via PostgreSQL (dokimasia.decision_notice_hours, disabled by default).">
+<meta name="robots" content="index, follow">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f4ef">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b111d">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/styles.css">
+<link rel="canonical" href="https://dokimasia.dev/docs/decision-quiet-hours/">
+<link rel="alternate" type="text/markdown" href="/docs/decision-quiet-hours.md" title="Markdown version of Quiet Hours for Dokimasia Decision Notifications">
+<link rel="alternate" type="text/markdown" href="/llms.txt" title="LLM-friendly documentation index">
+<meta property="og:title" content="Quiet Hours for Dokimasia Decision Notifications — Dokimasia Docs">
+<meta property="og:description" content="Dokimasia supports configurable quiet hours for non-urgent push notifications via PostgreSQL (dokimasia.decision_notice_hours, disabled by default).">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="Dokimasia">
+<meta property="og:url" content="https://dokimasia.dev/docs/decision-quiet-hours/">
+<meta property="og:image" content="https://dokimasia.dev/assets/images/portal-overview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Quiet Hours for Dokimasia Decision Notifications — Dokimasia Docs">
+<meta name="twitter:description" content="Dokimasia supports configurable quiet hours for non-urgent push notifications via PostgreSQL (dokimasia.decision_notice_hours, disabled by default).">
+<meta name="twitter:image" content="https://dokimasia.dev/assets/images/portal-overview.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Quiet Hours for Dokimasia Decision Notifications",
+  "description": "Dokimasia supports configurable quiet hours for non-urgent push notifications via PostgreSQL (dokimasia.decision_notice_hours, disabled by default).",
+  "url": "https://dokimasia.dev/docs/decision-quiet-hours/",
+  "dateModified": "2026-12-26",
+  "inLanguage": "en",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "Dokimasia",
+    "url": "https://dokimasia.dev/"
+  },
+  "author": {
+    "@type": "Organization",
+    "name": "Dokimasia",
+    "url": "https://dokimasia.dev/"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Dokimasia",
+      "item": "https://dokimasia.dev/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Documentation",
+      "item": "https://dokimasia.dev/docs/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Notification quiet hours",
+      "item": "https://dokimasia.dev/docs/decision-quiet-hours/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a id="doc-decision-quiet-hours-brand-home-link" class="wordmark" href="/" aria-label="Dokimasia home">
+      <span class="wordmark-mark" aria-hidden="true">δ</span>
+      <span>Dokimasia</span>
+    </a>
+
+    <nav class="primary-nav" aria-label="Primary">
+      <a id="doc-decision-quiet-hours-nav-protection" href="/#protection">Protection</a>
+      <a id="doc-decision-quiet-hours-nav-portal" href="/#portal">Portal</a>
+      <a id="doc-decision-quiet-hours-nav-safety" href="/#safety">Safety</a>
+      <a id="doc-decision-quiet-hours-nav-compare" href="/compare/">Compare</a>
+      <a id="doc-decision-quiet-hours-nav-docs" href="/docs/" aria-current="page">Docs</a>
+      <a id="doc-decision-quiet-hours-nav-start" href="/#start">Get started</a>
+      <a id="doc-decision-quiet-hours-nav-faq" href="/#faq">FAQ</a>
+    </nav>
+
+    <div class="header-actions">
+      <a id="doc-decision-quiet-hours-header-github-link" class="btn btn-secondary btn-sm nav-cta" href="https://github.com/rvleij/dokimasia">GitHub</a>
+      <button id="doc-decision-quiet-hours-mobile-menu-open" type="button" class="menu-trigger" popovertarget="mobile-nav" aria-label="Open menu">Menu</button>
+    </div>
+  </div>
+</header>
+
+<nav id="mobile-nav" class="mobile-nav" popover aria-label="Mobile navigation">
+  <div class="mobile-nav-head">
+    <span class="mobile-nav-brand">
+      <span class="wordmark-mark" aria-hidden="true">δ</span>
+      <span class="mobile-nav-title">Dokimasia</span>
+    </span>
+    <button id="doc-decision-quiet-hours-mobile-menu-close" type="button" class="mobile-nav-close" popovertarget="mobile-nav" popovertargetaction="hide">Close</button>
+  </div>
+  <ul class="mobile-nav-list">
+    <li><a id="doc-decision-quiet-hours-mobile-protection" href="/#protection">Protection</a></li>
+    <li><a id="doc-decision-quiet-hours-mobile-portal" href="/#portal">Portal</a></li>
+    <li><a id="doc-decision-quiet-hours-mobile-safety" href="/#safety">Safety</a></li>
+    <li><a id="doc-decision-quiet-hours-mobile-compare" href="/compare/">Compare vs. Cloud Email Security</a></li>
+    <li><a id="doc-decision-quiet-hours-mobile-docs" href="/docs/" aria-current="page">Documentation</a></li>
+    <li><a id="doc-decision-quiet-hours-mobile-start" href="/#start">Get started</a></li>
+    <li><a id="doc-decision-quiet-hours-mobile-faq" href="/#faq">FAQ</a></li>
+    <li class="mobile-nav-divider"><a id="doc-decision-quiet-hours-mobile-llms" href="/llms.txt">llms.txt (AI agent index)</a></li>
+    <li><a id="doc-decision-quiet-hours-mobile-github" href="https://github.com/rvleij/dokimasia">View on GitHub</a></li>
+  </ul>
+</nav>
+
+<main id="main-content" class="docs-main">
+  <div class="container docs-layout">
+    <nav class="docs-sidebar" aria-label="Documentation navigation">
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Getting started</p>
+<ul>
+<li><a href="/docs/getting-started/">Getting started &amp; installation</a></li>
+<li><a href="/docs/imap-providers/">IMAP provider setup</a></li>
+<li><a href="/docs/llm-providers/">LLM models &amp; providers</a></li>
+<li><a href="/docs/updating/">Updating &amp; recovery</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Hosting &amp; integrations</p>
+<ul>
+<li><a href="/docs/hosting-tailscale/">Tailscale Serve hosting</a></li>
+<li><a href="/docs/hosting-lan-session/">LAN &amp; VPN hosting</a></li>
+<li><a href="/docs/hosting-reverse-proxy/">Reverse proxy hosting</a></li>
+<li><a href="/docs/home-assistant/">Home Assistant alerts</a></li>
+<li><a href="/docs/a2a-agents/">A2A specialist agents</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Security, privacy &amp; detection</p>
+<ul>
+<li><a href="/docs/architecture/">Architecture</a></li>
+<li><a href="/docs/decision-flow/">Decision flow</a></li>
+<li><a href="/docs/threat-model/">Threat model</a></li>
+<li><a href="/docs/privacy-and-outbound-data/">Privacy &amp; outbound data</a></li>
+<li><a href="/docs/hardening-isolation/">Hardening &amp; isolation</a></li>
+<li><a href="/docs/attachment-extraction/">Attachment sandbox</a></li>
+<li><a href="/docs/campaign-metadata/">Campaign &amp; flood detection</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Operations &amp; portal</p>
+<ul>
+<li><a href="/docs/case-diagnostics/">Case diagnostics</a></li>
+<li><a href="/docs/flag-answers/">Portal decision choices</a></li>
+<li><a href="/docs/decision-quiet-hours/" aria-current="page">Notification quiet hours</a></li>
+<li><a href="/docs/fp-domain-sources/">Domain comparison evidence</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Evaluation</p>
+<ul>
+<li><a href="/docs/commercial-comparison/">Commercial comparison</a></li>
+</ul>
+</div>
+<div class="docs-nav-group docs-nav-agent">
+<p class="docs-nav-heading">For AI agents</p>
+<ul>
+<li><a href="/llms.txt">llms.txt (index)</a></li>
+<li><a href="/llms-full.txt">llms-full.txt (bundle)</a></li>
+</ul>
+</div>
+</nav>
+
+    <article class="docs-article">
+      <nav class="docs-breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span aria-hidden="true">/</span>
+        <a href="/docs/">Docs</a>
+        <span aria-hidden="true">/</span>
+        <span>Operations &amp; portal</span>
+      </nav>
+
+      <header class="docs-article-head">
+        <p class="eyebrow">Operations &amp; portal</p>
+        <h1>Quiet Hours for Dokimasia Decision Notifications</h1>
+        <div class="docs-meta">
+          <span>Synced from <code>rvleij/dokimasia@v2026.12.21.1 (9180ddf)</code> (2026-12-26)</span>
+          <span aria-hidden="true">·</span>
+          <a href="/docs/decision-quiet-hours.md">View Markdown</a>
+          <span aria-hidden="true">·</span>
+          <a href="https://github.com/rvleij/dokimasia/blob/main/docs/decision-quiet-hours.md">Edit on GitHub</a>
+        </div>
+      </header>
+
+      <details class="docs-toc" open>
+<summary>On this page</summary>
+<ul>
+<li><a href="#behavior">Behavior</a></li>
+<li><a href="#activation--rollback">Activation &amp; Rollback</a></li>
+</ul>
+</details>
+
+      <div class="docs-prose">
+<p>Dokimasia supports configurable quiet hours for non-urgent push notifications via PostgreSQL (<code>dokimasia.decision_notice_hours</code>, disabled by default).</p>
+
+<h2 id="behavior">Behavior</h2>
+
+<ul>
+<li><strong>Window &amp; shared time zone:</strong> Configured by <code>starts</code> (inclusive, default <code>00:00:00</code>), <code>ends</code> (exclusive, default <code>08:00:00</code>), and <code>timezone</code> (any valid IANA time zone such as <code>UTC</code> or <code>Europe/Amsterdam</code>, validated by the database). Calculations do not depend on the database session time zone. Flag-investigation daily budgets (<code>dokimasia.flag_investigation.reserve()</code>) and daily/monthly flag reports also use <code>dokimasia.decision_notice_hours.timezone</code> as the single shared calendar day boundary (falling back to <code>[instance].timezone</code> / <code>UTC</code>).</li>
+<li><strong>Immediate portal visibility:</strong> All cases still appear in the web portal right away; quiet hours only hold non-urgent push notifications until morning.</li>
+<li><strong>Response deadlines:</strong> For deferred items only, response windows start counting when quiet hours end — <strong>72 hours</strong> for follow-up cases and <strong>14 days</strong> for standard mail decisions.</li>
+<li><strong>Overnight summary batch:</strong> As soon as quiet hours end, the scheduler sends a single consolidated morning summary (<code>Dokimasia — Action: overnight summary (N cases)</code> in English, localized for <code>nl</code> and <code>de</code>) listing queued cases through each recipient's configured channel (<code>ntfy</code>, <code>webhook</code>, <code>telegram</code>, or <code>matrix</code>; <code>none</code> stays portal-only).</li>
+<li><strong>Idempotency &amp; retries:</strong> During a delivery outage, the pending batch keeps its original body, destination, and deduplication key, retrying with exponential backoff starting at <strong>60 seconds</strong> (up to 3600 seconds) — including when a Matrix server returns HTTP 200 without an event ID.</li>
+<li><strong>Urgent bypass:</strong> High-severity threats bypass quiet hours immediately:
+<ul>
+<li>Confirmed hard security evidence, <strong>or</strong></li>
+<li>An unambiguous bank-account/IBAN change against a verified or observed payment anchor.</li>
+<li>Routine warning prose or AI confidence alone never triggers the urgent bypass.</li>
+</ul></li>
+<li><strong>Uninterrupted background protection:</strong> IMAP inbox flagging, quarantine moves, and health monitoring continue running normally throughout quiet hours.</li>
+</ul>
+
+<h2 id="activation--rollback">Activation &amp; Rollback</h2>
+
+<ol>
+<li><strong>Ensure database setup has run:</strong> The quiet-hours configuration row and time-window logic are installed automatically by <code>python -m dokimasia.migrate</code>. When <code>[instance].timezone</code> is set to a non-UTC timezone and the quiet-hours row is still untouched (<code>enabled = false AND timezone = 'UTC'</code>), <code>migrate</code> seeds <code>decision_notice_hours.timezone</code> automatically from <code>instance.toml</code> without overwriting custom SQL settings. Quiet hours start disabled (<code>enabled = false</code>) and do not affect existing alerts.</li>
+<li><strong>Enable and configure your schedule:</strong> Update the configuration row in PostgreSQL as the database owner, for example: Adjust <code>starts</code>, <code>ends</code>, or <code>timezone</code> outside active quiet hours after the morning batch has sent; already-queued notifications keep their scheduled morning delivery time.
+<pre data-lang="sql"><code class="language-sql">UPDATE dokimasia.decision_notice_hours
+SET enabled = true,
+    starts = '00:00:00',
+    ends = '08:00:00',
+    timezone = 'Europe/Amsterdam'
+WHERE singleton;</code></pre></li>
+<li><strong>Disable cleanly:</strong> Set <code>enabled = false</code> while leaving services running. New notifications resume immediate delivery, while any already-queued overnight summary still delivers on schedule. Never restore an older database snapshot over live decision or delivery records.</li>
+</ol>
+      </div>
+
+      <nav class="docs-pager" aria-label="Adjacent documentation">
+        <a class="docs-pager-link docs-pager-prev" href="/docs/flag-answers/"><span>Previous</span><strong>Portal decision choices</strong></a>
+        <a class="docs-pager-link docs-pager-next" href="/docs/fp-domain-sources/"><span>Next</span><strong>Domain comparison evidence</strong></a>
+      </nav>
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-inner">
+      <p>
+        <strong>Dokimasia</strong> · Open-source, self-hosted email security under
+        <a id="doc-decision-quiet-hours-footer-license-link" href="https://www.gnu.org/licenses/agpl-3.0.html">AGPL-3.0-or-later</a>
+      </p>
+      <div class="footer-links">
+        <a id="doc-decision-quiet-hours-footer-home-link" href="/">Overview</a>
+        <a id="doc-decision-quiet-hours-footer-compare-link" href="/compare/">Compare</a>
+        <a id="doc-decision-quiet-hours-footer-docs-link" href="/docs/">Documentation</a>
+        <a id="doc-decision-quiet-hours-footer-llms-link" href="/llms.txt">llms.txt</a>
+        <a id="doc-decision-quiet-hours-footer-github-link" href="https://github.com/rvleij/dokimasia">GitHub</a>
+        <a id="doc-decision-quiet-hours-footer-security-link" href="https://github.com/rvleij/dokimasia/blob/main/SECURITY.md">Security Policy</a>
+      </div>
+    </div>
+    <p class="disclaimer">
+      Independent open-source project. Not affiliated with, endorsed by, or connected to any commercial email security vendor.
+    </p>
+  </div>
+</footer>
+
+<script type="module" src="/assets/site.js"></script>
+<script defer src="https://stats.vleij.com/script.js" data-website-id="01a25abe-e3d8-7505-bdcc-b44b8d94d15c"></script>
+</body>
+</html>

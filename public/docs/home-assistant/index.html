@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home Assistant Alerts (Android &amp; iOS Companion App) — Dokimasia Docs</title>
+<meta name="description" content="Dokimasia&#x27;s webhook backend (payload_format = &quot;dokimasia&quot;) integrates directly with Home Assistant (2024.10+) using an official Automation Blueprint…">
+<meta name="robots" content="index, follow">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f4ef">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b111d">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/styles.css">
+<link rel="canonical" href="https://dokimasia.dev/docs/home-assistant/">
+<link rel="alternate" type="text/markdown" href="/docs/home-assistant.md" title="Markdown version of Home Assistant Alerts (Android &amp; iOS Companion App)">
+<link rel="alternate" type="text/markdown" href="/llms.txt" title="LLM-friendly documentation index">
+<meta property="og:title" content="Home Assistant Alerts (Android &amp; iOS Companion App) — Dokimasia Docs">
+<meta property="og:description" content="Dokimasia&#x27;s webhook backend (payload_format = &quot;dokimasia&quot;) integrates directly with Home Assistant (2024.10+) using an official Automation Blueprint…">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="Dokimasia">
+<meta property="og:url" content="https://dokimasia.dev/docs/home-assistant/">
+<meta property="og:image" content="https://dokimasia.dev/assets/images/portal-overview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Home Assistant Alerts (Android &amp; iOS Companion App) — Dokimasia Docs">
+<meta name="twitter:description" content="Dokimasia&#x27;s webhook backend (payload_format = &quot;dokimasia&quot;) integrates directly with Home Assistant (2024.10+) using an official Automation Blueprint…">
+<meta name="twitter:image" content="https://dokimasia.dev/assets/images/portal-overview.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Home Assistant Alerts (Android & iOS Companion App)",
+  "description": "Dokimasia's webhook backend (payload_format = \"dokimasia\") integrates directly with Home Assistant (2024.10+) using an official Automation Blueprint\u2026",
+  "url": "https://dokimasia.dev/docs/home-assistant/",
+  "dateModified": "2026-12-26",
+  "inLanguage": "en",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "Dokimasia",
+    "url": "https://dokimasia.dev/"
+  },
+  "author": {
+    "@type": "Organization",
+    "name": "Dokimasia",
+    "url": "https://dokimasia.dev/"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Dokimasia",
+      "item": "https://dokimasia.dev/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Documentation",
+      "item": "https://dokimasia.dev/docs/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Home Assistant alerts",
+      "item": "https://dokimasia.dev/docs/home-assistant/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a id="doc-home-assistant-brand-home-link" class="wordmark" href="/" aria-label="Dokimasia home">
+      <span class="wordmark-mark" aria-hidden="true">δ</span>
+      <span>Dokimasia</span>
+    </a>
+
+    <nav class="primary-nav" aria-label="Primary">
+      <a id="doc-home-assistant-nav-protection" href="/#protection">Protection</a>
+      <a id="doc-home-assistant-nav-portal" href="/#portal">Portal</a>
+      <a id="doc-home-assistant-nav-safety" href="/#safety">Safety</a>
+      <a id="doc-home-assistant-nav-compare" href="/compare/">Compare</a>
+      <a id="doc-home-assistant-nav-docs" href="/docs/" aria-current="page">Docs</a>
+      <a id="doc-home-assistant-nav-start" href="/#start">Get started</a>
+      <a id="doc-home-assistant-nav-faq" href="/#faq">FAQ</a>
+    </nav>
+
+    <div class="header-actions">
+      <a id="doc-home-assistant-header-github-link" class="btn btn-secondary btn-sm nav-cta" href="https://github.com/rvleij/dokimasia">GitHub</a>
+      <button id="doc-home-assistant-mobile-menu-open" type="button" class="menu-trigger" popovertarget="mobile-nav" aria-label="Open menu">Menu</button>
+    </div>
+  </div>
+</header>
+
+<nav id="mobile-nav" class="mobile-nav" popover aria-label="Mobile navigation">
+  <div class="mobile-nav-head">
+    <span class="mobile-nav-brand">
+      <span class="wordmark-mark" aria-hidden="true">δ</span>
+      <span class="mobile-nav-title">Dokimasia</span>
+    </span>
+    <button id="doc-home-assistant-mobile-menu-close" type="button" class="mobile-nav-close" popovertarget="mobile-nav" popovertargetaction="hide">Close</button>
+  </div>
+  <ul class="mobile-nav-list">
+    <li><a id="doc-home-assistant-mobile-protection" href="/#protection">Protection</a></li>
+    <li><a id="doc-home-assistant-mobile-portal" href="/#portal">Portal</a></li>
+    <li><a id="doc-home-assistant-mobile-safety" href="/#safety">Safety</a></li>
+    <li><a id="doc-home-assistant-mobile-compare" href="/compare/">Compare vs. Cloud Email Security</a></li>
+    <li><a id="doc-home-assistant-mobile-docs" href="/docs/" aria-current="page">Documentation</a></li>
+    <li><a id="doc-home-assistant-mobile-start" href="/#start">Get started</a></li>
+    <li><a id="doc-home-assistant-mobile-faq" href="/#faq">FAQ</a></li>
+    <li class="mobile-nav-divider"><a id="doc-home-assistant-mobile-llms" href="/llms.txt">llms.txt (AI agent index)</a></li>
+    <li><a id="doc-home-assistant-mobile-github" href="https://github.com/rvleij/dokimasia">View on GitHub</a></li>
+  </ul>
+</nav>
+
+<main id="main-content" class="docs-main">
+  <div class="container docs-layout">
+    <nav class="docs-sidebar" aria-label="Documentation navigation">
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Getting started</p>
+<ul>
+<li><a href="/docs/getting-started/">Getting started &amp; installation</a></li>
+<li><a href="/docs/imap-providers/">IMAP provider setup</a></li>
+<li><a href="/docs/llm-providers/">LLM models &amp; providers</a></li>
+<li><a href="/docs/updating/">Updating &amp; recovery</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Hosting &amp; integrations</p>
+<ul>
+<li><a href="/docs/hosting-tailscale/">Tailscale Serve hosting</a></li>
+<li><a href="/docs/hosting-lan-session/">LAN &amp; VPN hosting</a></li>
+<li><a href="/docs/hosting-reverse-proxy/">Reverse proxy hosting</a></li>
+<li><a href="/docs/home-assistant/" aria-current="page">Home Assistant alerts</a></li>
+<li><a href="/docs/a2a-agents/">A2A specialist agents</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Security, privacy &amp; detection</p>
+<ul>
+<li><a href="/docs/architecture/">Architecture</a></li>
+<li><a href="/docs/decision-flow/">Decision flow</a></li>
+<li><a href="/docs/threat-model/">Threat model</a></li>
+<li><a href="/docs/privacy-and-outbound-data/">Privacy &amp; outbound data</a></li>
+<li><a href="/docs/hardening-isolation/">Hardening &amp; isolation</a></li>
+<li><a href="/docs/attachment-extraction/">Attachment sandbox</a></li>
+<li><a href="/docs/campaign-metadata/">Campaign &amp; flood detection</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Operations &amp; portal</p>
+<ul>
+<li><a href="/docs/case-diagnostics/">Case diagnostics</a></li>
+<li><a href="/docs/flag-answers/">Portal decision choices</a></li>
+<li><a href="/docs/decision-quiet-hours/">Notification quiet hours</a></li>
+<li><a href="/docs/fp-domain-sources/">Domain comparison evidence</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Evaluation</p>
+<ul>
+<li><a href="/docs/commercial-comparison/">Commercial comparison</a></li>
+</ul>
+</div>
+<div class="docs-nav-group docs-nav-agent">
+<p class="docs-nav-heading">For AI agents</p>
+<ul>
+<li><a href="/llms.txt">llms.txt (index)</a></li>
+<li><a href="/llms-full.txt">llms-full.txt (bundle)</a></li>
+</ul>
+</div>
+</nav>
+
+    <article class="docs-article">
+      <nav class="docs-breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span aria-hidden="true">/</span>
+        <a href="/docs/">Docs</a>
+        <span aria-hidden="true">/</span>
+        <span>Hosting &amp; integrations</span>
+      </nav>
+
+      <header class="docs-article-head">
+        <p class="eyebrow">Hosting &amp; integrations</p>
+        <h1>Home Assistant Alerts (Android &amp; iOS Companion App)</h1>
+        <div class="docs-meta">
+          <span>Synced from <code>rvleij/dokimasia@v2026.12.21.1 (9180ddf)</code> (2026-12-26)</span>
+          <span aria-hidden="true">·</span>
+          <a href="/docs/home-assistant.md">View Markdown</a>
+          <span aria-hidden="true">·</span>
+          <a href="https://github.com/rvleij/dokimasia/blob/main/docs/home-assistant.md">Edit on GitHub</a>
+        </div>
+      </header>
+
+      <details class="docs-toc" open>
+<summary>On this page</summary>
+<ul>
+<li><a href="#1-import-the-blueprint">1. Import the Blueprint</a></li>
+<li><a href="#2-generate-a-unique-webhook-id-per-recipient">2. Generate a Unique Webhook ID (Per Recipient)</a></li>
+<li><a href="#3-configure-dokimasia-env--configinstancetoml">3. Configure Dokimasia (.env + config/instance.toml)</a></li>
+<li><a href="#4-smoke-test-safely">4. Smoke Test Safely</a></li>
+<li><a href="#security-quiet-hours--privacy-notes">Security, Quiet Hours &amp; Privacy Notes</a></li>
+<li><a href="#troubleshooting">Troubleshooting</a></li>
+</ul>
+</details>
+
+      <div class="docs-prose">
+<p>Dokimasia's <code>webhook</code> backend (<code>payload_format = "dokimasia"</code>) integrates directly with <strong>Home Assistant (2024.10+)</strong> using an official Automation Blueprint, giving you native <strong>Android and iOS Companion App</strong> push alerts across multiple devices with severity channels, retry deduplication, and 1-tap deep links directly to <code>/decisions/&lt;id&gt;</code>.</p>
+
+<p>You do not need a separate mobile app, public ports on Home Assistant, or extra Dokimasia containers.</p>
+
+<hr>
+
+<h2 id="1-import-the-blueprint">1. Import the Blueprint</h2>
+
+<p>Click the badge below to import <a href="https://github.com/rvleij/dokimasia/blob/main/docs/home-assistant/dokimasia-alert-blueprint.yaml"><code>dokimasia-alert-blueprint.yaml</code></a> into Home Assistant:</p>
+
+<p><a href="https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Frvleij%2Fdokimasia%2Fmain%2Fdocs%2Fhome-assistant%2Fdokimasia-alert-blueprint.yaml"><img src="https://my.home-assistant.io/badges/blueprint_import.svg" alt="Import Dokimasia Email Security Alerts Blueprint" loading="lazy"></a></p>
+
+<p><strong>Manual import (or air-gapped setup):</strong></p>
+
+<ol>
+<li>In Home Assistant, go to <strong>Settings → Automations &amp; scenes → Blueprints → Import Blueprint</strong> and paste: <em>(Or copy <a href="https://github.com/rvleij/dokimasia/blob/main/docs/home-assistant/dokimasia-alert-blueprint.yaml"><code>docs/home-assistant/dokimasia-alert-blueprint.yaml</code></a> directly into <code>/config/blueprints/automation/dokimasia/dokimasia-alert-blueprint.yaml</code> and reload automations.)</em>
+<pre data-lang="text"><code class="language-text">https://raw.githubusercontent.com/rvleij/dokimasia/main/docs/home-assistant/dokimasia-alert-blueprint.yaml</code></pre></li>
+</ol>
+
+<hr>
+
+<h2 id="2-generate-a-unique-webhook-id-per-recipient">2. Generate a Unique Webhook ID (Per Recipient)</h2>
+
+<p>Home Assistant webhooks rely on the webhook ID as a bearer secret. Generate a high-entropy ID:</p>
+
+<pre data-lang="bash"><code class="language-bash">openssl rand -hex 24</code></pre>
+
+<p>Then create an automation from the <strong>Dokimasia Email Security Alerts</strong> blueprint:</p>
+
+<ol>
+<li>Paste the generated hex secret into <strong>Webhook ID</strong>.</li>
+<li>Keep <strong>Restrict webhook to local network</strong> enabled (<code>local_only: true</code>) unless Dokimasia reaches Home Assistant across a non-local proxy or tunnel.</li>
+<li>Under <strong>Companion App devices</strong>, select one or more Android/iOS devices (phone, tablet) for this recipient.
+<ul>
+<li>Optional: if a device's <code>notify.mobile_app_*</code> action name was renamed after pairing, or you prefer an HA Notify Group, enter comma-separated <code>notify.*</code> names under <strong>Extra notify actions or groups</strong> (e.g. <code>notify.primary_devices</code>).</li>
+</ul></li>
+<li>Leave <strong>Minimum severity to notify</strong> at <code>review</code> (or <code>suspicious</code>) if you want scheduled digests, weekly calibration reports, and operator watchdog silence notices (<code>info</code>) excluded from mobile push alerts. Note that Quiet Hours morning summaries arrive with <code>severity = "review"</code> — choose <code>review</code> to receive morning summaries on your phone, or <code>suspicious</code> to keep phones quiet for overnight summaries too.</li>
+</ol>
+
+<blockquote class="doc-callout">
+<p><strong>Multi-household privacy requirement:</strong> Dokimasia enforces unique destinations per recipient (<code>enforce_distinct_destinations</code>). Never share the same webhook URL across two Dokimasia recipients — create <strong>one automation with its own unique <code>webhook_id</code></strong> per person, picking only their devices.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="3-configure-dokimasia-env--configinstancetoml">3. Configure Dokimasia (<code>.env</code> + <code>config/instance.toml</code>)</h2>
+
+<p>Keep the secret webhook URL inside <code>.env</code> (<code>chmod 600</code>), never inside <code>config/instance.toml</code>:</p>
+
+<pre data-lang="dotenv"><code class="language-dotenv">DOKIMASIA_HA_WEBHOOK_PRIMARY=http://192.168.1.50:8123/api/webhook/&lt;your-48-hex-secret&gt;</code></pre>
+
+<p>Choose either standalone Home Assistant delivery or side-by-side delivery alongside Matrix (<code>ntfy</code> / <code>telegram</code> work identically):</p>
+
+<h3 id="home-assistant-only-backend--webhook">Home Assistant Only (<code>backend = "webhook"</code>)</h3>
+
+<pre data-lang="toml"><code class="language-toml">[notifications]
+backend = "webhook"
+push_min_severity = "suspicious"
+
+[notifications.webhook]
+payload_format = "dokimasia"
+
+[notifications.webhook.recipients.primary]
+url_env = "DOKIMASIA_HA_WEBHOOK_PRIMARY"</code></pre>
+
+<h3 id="alongside-matrix-or-ntfy--telegram">Alongside Matrix (or <code>ntfy</code> / <code>telegram</code>)</h3>
+
+<p>Any recipient can fan out to multiple channels simultaneously using <code>backends = [...]</code> (note the plural key) while other household members stay on a single channel:</p>
+
+<pre data-lang="toml"><code class="language-toml">[notifications]
+backend = "matrix"
+push_min_severity = "suspicious"
+
+# Fan out "primary" alerts to BOTH Matrix and Home Assistant;
+# other recipients stay Matrix-only and do not need a webhook URL.
+[notifications.recipients.primary]
+backends = ["matrix", "webhook"]
+
+[notifications.webhook]
+payload_format = "dokimasia"
+
+[notifications.webhook.recipients.primary]
+url_env = "DOKIMASIA_HA_WEBHOOK_PRIMARY"</code></pre>
+
+<p>Notes when running Matrix + Home Assistant side-by-side:</p>
+
+<ul>
+<li><strong>Keep digests in Matrix, live threats on phones:</strong> Scheduled daily digests, weekly scorecards, and watchdog alerts omit <code>severity</code> in webhook payloads, which the blueprint maps to <code>info</code>. Leaving <strong>Minimum severity to notify</strong> at <code>review</code> (or <code>suspicious</code>) keeps routine digests in Matrix without buzzing phones. <em>(If you run <code>--profile operator</code> with <code>webhook</code> as the operator's only channel and want watchdog alerts in Home Assistant, either keep Matrix/ntfy alongside it or configure an operator automation with <code>min_severity: info</code>.)</em></li>
+<li><strong>Retry &amp; deduplication safety:</strong> Each fan-out channel receives its own deduplication key, hashed into a deterministic <code>idempotency_key</code> (<code>mg-&lt;32hex&gt;</code>), and the blueprint sets <code>tag: "{{ trigger.json.idempotency_key }}"</code> on Companion App alerts so retries update in place instead of duplicating. Every channel listed for a recipient must succeed before a notification batch completes, so keep Home Assistant reliably reachable on the same host or LAN.</li>
+</ul>
+
+<p>Regenerate the egress allowlist and recreate <code>egress-proxy</code> and <code>ops</code> so the new webhook URL and <code>.env</code> variable take effect:</p>
+
+<pre data-lang="bash"><code class="language-bash">python3 -m dokimasia.service_env
+docker compose up -d egress-proxy ops
+# Or, if you run the optional watchdog/status profile (`--profile operator`):
+docker compose --profile operator up -d egress-proxy ops watchdog</code></pre>
+
+<hr>
+
+<h2 id="4-smoke-test-safely">4. Smoke Test Safely</h2>
+
+<p>Send a synthetic <code>"dokimasia"</code> webhook payload from the host (or inside the <code>ops</code> network) before waiting for real mail:</p>
+
+<pre data-lang="bash"><code class="language-bash">curl -fsS -X POST \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "source": "dokimasia",
+    "recipient": "primary",
+    "severity": "urgent",
+    "url": "https://dokimasia.your-tailnet.ts.net/decisions/1",
+    "text": "Dokimasia test alert: verify Companion App channel and deep link.",
+    "idempotency_key": "smoke-test-1",
+    "timestamp": 1734200000
+  }' \
+  "http://192.168.1.50:8123/api/webhook/&lt;your-48-hex-secret&gt;"</code></pre>
+
+<p>Verify that:</p>
+
+<ol>
+<li>All selected Android/iOS devices receive the alert in the <strong>Dokimasia Urgent</strong> channel (high priority on Android, time-sensitive interruption on iOS).</li>
+<li>Tapping the notification (or <strong>Open in Dokimasia</strong>) opens your Dokimasia portal decision directly.</li>
+</ol>
+
+<hr>
+
+<h2 id="security-quiet-hours--privacy-notes">Security, Quiet Hours &amp; Privacy Notes</h2>
+
+<ul>
+<li><strong>Keep <code>local_only</code> enabled when possible:</strong> Default <code>local_only: true</code> limits the webhook to local RFC1918/LAN requests so an internet-exposed Home Assistant instance cannot be triggered externally. If Dokimasia and HA connect across an encrypted tunnel or reverse proxy, use <code>https://</code> and a 48-hex (<code>192-bit</code>) <code>webhook_id</code>.</li>
+<li><strong>Works with Quiet Hours:</strong> When using <a href="/docs/decision-quiet-hours/"><code>docs/decision-quiet-hours.md</code></a>, non-urgent mail batches into a morning summary (<code>severity = "review"</code> — delivered on phones when <code>min_severity</code> is <code>review</code>, hidden from phones when set to <code>suspicious</code>), while urgent detections (phishing, IBAN swaps, <code>Sent</code> Watch alerts) bypass quiet hours immediately with <code>severity = "urgent"</code> (<code>priority: high</code> / <code>ttl: 0</code> on Android, <code>time-sensitive</code> on iOS).</li>
+<li><strong>Persistent UI notifications stay off by default:</strong> <code>enable_persistent_notification</code> shows sidebar notifications for <code>urgent</code> alerts only and defaults to <code>false</code>, since HA persistent notifications are visible to every user signed into the same Home Assistant instance.</li>
+</ul>
+
+<hr>
+
+<h2 id="troubleshooting">Troubleshooting</h2>
+
+<ul>
+<li><strong><code>NotifyRoutingError: decision recipients share a destination</code>:</strong> Two recipients resolve to the same webhook URL. Create a separate HA automation and unique <code>webhook_id</code> per recipient.</li>
+<li><strong>Selected device receives no notification:</strong> The blueprint derives <code>notify.mobile_app_&lt;slug&gt;</code> from the device's original integration name. If you renamed it later, check <strong>Developer Tools → Actions</strong> for the exact <code>notify.mobile_app_*</code> action name and enter it under <strong>Extra notify actions or groups</strong> (or target an HA Notify Group).</li>
+<li><strong>Docker container cannot resolve <code>homeassistant.local</code>:</strong> mDNS (<code>.local</code>) is generally unavailable inside Docker bridge networks. Use Home Assistant's LAN IP (<code>http://192.168.1.50:8123/api/webhook/...</code>) or an internal DNS hostname.</li>
+<li><strong>Home Assistant returns <code>403</code> / drops the webhook:</strong> <code>local_only: true</code> rejects requests routed through a reverse proxy or Tailscale IP (<code>100.64.0.0/10</code>). Route over direct LAN/Docker IP, or turn off <strong>Restrict webhook to local network</strong> only when protected by TLS and a strong <code>webhook_id</code>.</li>
+<li><strong>Tapping a notification shows a portal login prompt:</strong> Normal when <code>basic_session</code> or <code>forward_auth</code> sessions expire — sign in once to open <code>/</code> and select the open decision, or tap the notification again to jump directly to <code>/decisions/&lt;id&gt;</code>. Under <a href="/docs/hosting-tailscale/"><code>docs/hosting-tailscale.md</code></a> with Tailscale active on your phone, <code>/decisions/&lt;id&gt;</code> opens seamlessly.</li>
+</ul>
+      </div>
+
+      <nav class="docs-pager" aria-label="Adjacent documentation">
+        <a class="docs-pager-link docs-pager-prev" href="/docs/hosting-reverse-proxy/"><span>Previous</span><strong>Reverse proxy hosting</strong></a>
+        <a class="docs-pager-link docs-pager-next" href="/docs/a2a-agents/"><span>Next</span><strong>A2A specialist agents</strong></a>
+      </nav>
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-inner">
+      <p>
+        <strong>Dokimasia</strong> · Open-source, self-hosted email security under
+        <a id="doc-home-assistant-footer-license-link" href="https://www.gnu.org/licenses/agpl-3.0.html">AGPL-3.0-or-later</a>
+      </p>
+      <div class="footer-links">
+        <a id="doc-home-assistant-footer-home-link" href="/">Overview</a>
+        <a id="doc-home-assistant-footer-compare-link" href="/compare/">Compare</a>
+        <a id="doc-home-assistant-footer-docs-link" href="/docs/">Documentation</a>
+        <a id="doc-home-assistant-footer-llms-link" href="/llms.txt">llms.txt</a>
+        <a id="doc-home-assistant-footer-github-link" href="https://github.com/rvleij/dokimasia">GitHub</a>
+        <a id="doc-home-assistant-footer-security-link" href="https://github.com/rvleij/dokimasia/blob/main/SECURITY.md">Security Policy</a>
+      </div>
+    </div>
+    <p class="disclaimer">
+      Independent open-source project. Not affiliated with, endorsed by, or connected to any commercial email security vendor.
+    </p>
+  </div>
+</footer>
+
+<script type="module" src="/assets/site.js"></script>
+<script defer src="https://stats.vleij.com/script.js" data-website-id="01a25abe-e3d8-7505-bdcc-b44b8d94d15c"></script>
+</body>
+</html>

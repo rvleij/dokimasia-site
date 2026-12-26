@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Getting Started &amp; Installation — Dokimasia Docs</title>
+<meta name="description" content="This guide gets a self-hosted Dokimasia stack running with Docker Compose in about 5 minutes.">
+<meta name="robots" content="index, follow">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f4ef">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b111d">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/styles.css">
+<link rel="canonical" href="https://dokimasia.dev/docs/getting-started/">
+<link rel="alternate" type="text/markdown" href="/docs/getting-started.md" title="Markdown version of Getting Started &amp; Installation">
+<link rel="alternate" type="text/markdown" href="/llms.txt" title="LLM-friendly documentation index">
+<meta property="og:title" content="Getting Started &amp; Installation — Dokimasia Docs">
+<meta property="og:description" content="This guide gets a self-hosted Dokimasia stack running with Docker Compose in about 5 minutes.">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="Dokimasia">
+<meta property="og:url" content="https://dokimasia.dev/docs/getting-started/">
+<meta property="og:image" content="https://dokimasia.dev/assets/images/portal-overview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Getting Started &amp; Installation — Dokimasia Docs">
+<meta name="twitter:description" content="This guide gets a self-hosted Dokimasia stack running with Docker Compose in about 5 minutes.">
+<meta name="twitter:image" content="https://dokimasia.dev/assets/images/portal-overview.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Getting Started & Installation",
+  "description": "This guide gets a self-hosted Dokimasia stack running with Docker Compose in about 5 minutes.",
+  "url": "https://dokimasia.dev/docs/getting-started/",
+  "dateModified": "2026-12-26",
+  "inLanguage": "en",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "Dokimasia",
+    "url": "https://dokimasia.dev/"
+  },
+  "author": {
+    "@type": "Organization",
+    "name": "Dokimasia",
+    "url": "https://dokimasia.dev/"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Dokimasia",
+      "item": "https://dokimasia.dev/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Documentation",
+      "item": "https://dokimasia.dev/docs/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Getting started & installation",
+      "item": "https://dokimasia.dev/docs/getting-started/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a id="doc-getting-started-brand-home-link" class="wordmark" href="/" aria-label="Dokimasia home">
+      <span class="wordmark-mark" aria-hidden="true">δ</span>
+      <span>Dokimasia</span>
+    </a>
+
+    <nav class="primary-nav" aria-label="Primary">
+      <a id="doc-getting-started-nav-protection" href="/#protection">Protection</a>
+      <a id="doc-getting-started-nav-portal" href="/#portal">Portal</a>
+      <a id="doc-getting-started-nav-safety" href="/#safety">Safety</a>
+      <a id="doc-getting-started-nav-compare" href="/compare/">Compare</a>
+      <a id="doc-getting-started-nav-docs" href="/docs/" aria-current="page">Docs</a>
+      <a id="doc-getting-started-nav-start" href="/#start">Get started</a>
+      <a id="doc-getting-started-nav-faq" href="/#faq">FAQ</a>
+    </nav>
+
+    <div class="header-actions">
+      <a id="doc-getting-started-header-github-link" class="btn btn-secondary btn-sm nav-cta" href="https://github.com/rvleij/dokimasia">GitHub</a>
+      <button id="doc-getting-started-mobile-menu-open" type="button" class="menu-trigger" popovertarget="mobile-nav" aria-label="Open menu">Menu</button>
+    </div>
+  </div>
+</header>
+
+<nav id="mobile-nav" class="mobile-nav" popover aria-label="Mobile navigation">
+  <div class="mobile-nav-head">
+    <span class="mobile-nav-brand">
+      <span class="wordmark-mark" aria-hidden="true">δ</span>
+      <span class="mobile-nav-title">Dokimasia</span>
+    </span>
+    <button id="doc-getting-started-mobile-menu-close" type="button" class="mobile-nav-close" popovertarget="mobile-nav" popovertargetaction="hide">Close</button>
+  </div>
+  <ul class="mobile-nav-list">
+    <li><a id="doc-getting-started-mobile-protection" href="/#protection">Protection</a></li>
+    <li><a id="doc-getting-started-mobile-portal" href="/#portal">Portal</a></li>
+    <li><a id="doc-getting-started-mobile-safety" href="/#safety">Safety</a></li>
+    <li><a id="doc-getting-started-mobile-compare" href="/compare/">Compare vs. Cloud Email Security</a></li>
+    <li><a id="doc-getting-started-mobile-docs" href="/docs/" aria-current="page">Documentation</a></li>
+    <li><a id="doc-getting-started-mobile-start" href="/#start">Get started</a></li>
+    <li><a id="doc-getting-started-mobile-faq" href="/#faq">FAQ</a></li>
+    <li class="mobile-nav-divider"><a id="doc-getting-started-mobile-llms" href="/llms.txt">llms.txt (AI agent index)</a></li>
+    <li><a id="doc-getting-started-mobile-github" href="https://github.com/rvleij/dokimasia">View on GitHub</a></li>
+  </ul>
+</nav>
+
+<main id="main-content" class="docs-main">
+  <div class="container docs-layout">
+    <nav class="docs-sidebar" aria-label="Documentation navigation">
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Getting started</p>
+<ul>
+<li><a href="/docs/getting-started/" aria-current="page">Getting started &amp; installation</a></li>
+<li><a href="/docs/imap-providers/">IMAP provider setup</a></li>
+<li><a href="/docs/llm-providers/">LLM models &amp; providers</a></li>
+<li><a href="/docs/updating/">Updating &amp; recovery</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Hosting &amp; integrations</p>
+<ul>
+<li><a href="/docs/hosting-tailscale/">Tailscale Serve hosting</a></li>
+<li><a href="/docs/hosting-lan-session/">LAN &amp; VPN hosting</a></li>
+<li><a href="/docs/hosting-reverse-proxy/">Reverse proxy hosting</a></li>
+<li><a href="/docs/home-assistant/">Home Assistant alerts</a></li>
+<li><a href="/docs/a2a-agents/">A2A specialist agents</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Security, privacy &amp; detection</p>
+<ul>
+<li><a href="/docs/architecture/">Architecture</a></li>
+<li><a href="/docs/decision-flow/">Decision flow</a></li>
+<li><a href="/docs/threat-model/">Threat model</a></li>
+<li><a href="/docs/privacy-and-outbound-data/">Privacy &amp; outbound data</a></li>
+<li><a href="/docs/hardening-isolation/">Hardening &amp; isolation</a></li>
+<li><a href="/docs/attachment-extraction/">Attachment sandbox</a></li>
+<li><a href="/docs/campaign-metadata/">Campaign &amp; flood detection</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Operations &amp; portal</p>
+<ul>
+<li><a href="/docs/case-diagnostics/">Case diagnostics</a></li>
+<li><a href="/docs/flag-answers/">Portal decision choices</a></li>
+<li><a href="/docs/decision-quiet-hours/">Notification quiet hours</a></li>
+<li><a href="/docs/fp-domain-sources/">Domain comparison evidence</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Evaluation</p>
+<ul>
+<li><a href="/docs/commercial-comparison/">Commercial comparison</a></li>
+</ul>
+</div>
+<div class="docs-nav-group docs-nav-agent">
+<p class="docs-nav-heading">For AI agents</p>
+<ul>
+<li><a href="/llms.txt">llms.txt (index)</a></li>
+<li><a href="/llms-full.txt">llms-full.txt (bundle)</a></li>
+</ul>
+</div>
+</nav>
+
+    <article class="docs-article">
+      <nav class="docs-breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span aria-hidden="true">/</span>
+        <a href="/docs/">Docs</a>
+        <span aria-hidden="true">/</span>
+        <span>Getting started</span>
+      </nav>
+
+      <header class="docs-article-head">
+        <p class="eyebrow">Getting started</p>
+        <h1>Getting Started &amp; Installation</h1>
+        <div class="docs-meta">
+          <span>Synced from <code>rvleij/dokimasia@v2026.12.21.1 (9180ddf)</code> (2026-12-26)</span>
+          <span aria-hidden="true">·</span>
+          <a href="/docs/getting-started.md">View Markdown</a>
+          <span aria-hidden="true">·</span>
+          <a href="https://github.com/rvleij/dokimasia/blob/main/docs/getting-started.md">Edit on GitHub</a>
+        </div>
+      </header>
+
+      <details class="docs-toc" open>
+<summary>On this page</summary>
+<ul>
+<li><a href="#prerequisites">Prerequisites</a></li>
+<li><a href="#step-1-clone-the-repository">Step 1: Clone the Repository</a></li>
+<li><a href="#step-2-generate-configuration--env">Step 2: Generate Configuration &amp; .env</a></li>
+<li><a href="#step-3-start-dokimasia">Step 3: Start Dokimasia</a></li>
+<li><a href="#step-4-multi-mailbox-setup--role-profiles">Step 4: Multi-Mailbox Setup &amp; Role Profiles</a></li>
+<li><a href="#step-5-optional-features">Step 5: Optional Features</a></li>
+<li><a href="#step-6-safe-rollout-dark---card_only---flag_only---move">Step 6: Safe Rollout (dark -&gt; card_only -&gt; flag_only -&gt; move)</a></li>
+<li><a href="#troubleshooting">Troubleshooting</a></li>
+</ul>
+</details>
+
+      <div class="docs-prose">
+<p>This guide gets a self-hosted <a href="https://dokimasia.dev">Dokimasia</a> stack running with Docker Compose in about 5 minutes.</p>
+
+<p>Dokimasia uses <strong>PostgreSQL 17 + pgvector</strong> (bundled in <a href="https://github.com/rvleij/dokimasia/blob/main/compose.yaml"><code>compose.yaml</code></a>), pulls multi-arch (<code>linux/amd64</code> + <code>linux/arm64</code>) GHCR images by default, applies migrations automatically at startup, and supports <strong>English</strong> (<code>en</code>), <strong>Dutch</strong> (<code>nl</code>), and <strong>German</strong> (<code>de</code>).</p>
+
+<hr>
+
+<h2 id="prerequisites">Prerequisites</h2>
+
+<ol>
+<li><strong>Docker Engine + Docker Compose &gt;= 2.24.0</strong> (<code>docker compose version</code>).</li>
+<li><strong>An IMAP mailbox</strong> — standard IMAP (<code>Mailcow/Dovecot</code>, <code>Fastmail</code>, generic IMAP with an <strong>IMAP-only app password</strong>) or <strong>Gmail / Google Workspace</strong> (App Password). <em>(Outlook.com / Hotmail / Microsoft 365 requires OAuth2 and is not supported.)</em> See <a href="/docs/imap-providers/"><strong>IMAP Provider Setup</strong></a>.</li>
+<li><strong>An OpenAI-compatible LLM API key</strong> (Ollama Cloud, OpenAI, OpenRouter, DeepInfra, or local Ollama/vLLM). See <a href="/docs/llm-providers/"><strong>LLM Models &amp; Provider Guide</strong></a>.</li>
+</ol>
+
+<hr>
+
+<h2 id="step-1-clone-the-repository">Step 1: Clone the Repository</h2>
+
+<pre data-lang="bash"><code class="language-bash">git clone https://github.com/rvleij/dokimasia.git
+cd dokimasia</code></pre>
+
+<blockquote class="doc-callout">
+<p><strong>Security rule:</strong> Never commit <code>.env</code>, <code>config/instance.toml</code>, or <code>config/mailboxes/</code>. Keep secrets in <code>.env</code> (<code>chmod 600</code>); TOML files accept only <code>*_env</code> or <code>*_file</code> references and reject inline secrets.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="step-2-generate-configuration--env">Step 2: Generate Configuration &amp; <code>.env</code></h2>
+
+<h3 id="guided-setup-wizard-recommended">Guided Setup Wizard (Recommended)</h3>
+
+<p>Run the built-in wizard (Python 3.12+ or <code>dokimasia-init</code>) to generate <code>.env</code> (<code>chmod 600</code> with random DB passwords, runtime role passwords, egress tokens, portal keys, and <code>scrypt</code> login hash), <code>config/instance.toml</code>, and <code>config/mailboxes/primary.toml</code>:</p>
+
+<pre data-lang="bash"><code class="language-bash"># Generic / self-hosted IMAP:
+python3 -m dokimasia.init_cli
+
+# Or Gmail App Password preset:
+python3 -m dokimasia.init_cli --provider gmail</code></pre>
+
+<p><em>(No Python 3.12 on your host? Run the wizard via Docker:)</em></p>
+
+<pre data-lang="bash"><code class="language-bash">docker run --rm -it --entrypoint python --user "$(id -u):$(id -g)" \
+  -e PYTHONPATH=/app -v "$PWD:/work" -w /work \
+  ghcr.io/rvleij/dokimasia:latest -m dokimasia.init_cli</code></pre>
+
+<p>Fill in your real <code>DOKIMASIA_IMAP_PW_PRIMARY</code> and <code>OPENAI_API_KEY</code> inside <code>.env</code>.</p>
+
+<h3 id="manual-setup-alternative">Manual Setup (Alternative)</h3>
+
+<pre data-lang="bash"><code class="language-bash">mkdir -p config/mailboxes &amp;&amp; chmod 755 config config/mailboxes
+cp .env.example .env &amp;&amp; chmod 600 .env
+cp config/instance.example.toml config/instance.toml &amp;&amp; chmod 644 config/instance.toml
+cp config/mailbox.example.toml config/mailboxes/primary.toml &amp;&amp; chmod 644 config/mailboxes/primary.toml</code></pre>
+
+<p>Update all three files before starting:</p>
+
+<ol>
+<li><strong><code>.env</code></strong>: replace every placeholder (<code>POSTGRES_PASSWORD</code>/<code>PGPASSWORD</code>, <code>DOKIMASIA_{CARDS,WORKER,OPS,MONITOR,BACKUP}_PGPASSWORD</code>, <code>DOKIMASIA_CARD_SECRET</code>, <code>DOKIMASIA_PORTAL_SESSION_SECRET</code>, <code>DOKIMASIA_IMAP_PW_PRIMARY</code>, <code>OPENAI_API_KEY</code>), set <code>DOKIMASIA_EGRESS_TOKEN_{WORKER,OPS,WATCHDOG,ADMIN}</code> (<code>openssl rand -hex 24</code> each), and generate a colon-delimited <code>scrypt</code> hash for <code>DOKIMASIA_PORTAL_PW_ADMIN</code>:
+<pre data-lang="bash"><code class="language-bash">python3 -m dokimasia.decision_access --hash-password</code></pre></li>
+<li><strong><code>config/instance.toml</code></strong>: set <code>[mailboxes.primary].address</code>, <code>[instance].timezone</code>, <code>[instance].language</code> (<code>en</code>, <code>nl</code>, or <code>de</code>), and <code>[portal].auth_mode</code>.</li>
+<li><strong><code>config/mailboxes/primary.toml</code></strong>: set <code>[imap].host</code>, <code>[imap].mailbox</code>, <strong><code>[imap].authserv_id</code></strong> (exact hostname before <code>;</code> in your provider's topmost <code>Authentication-Results</code> header), <code>[folders].spam</code> (<code>"auto"</code>, <code>"Spam"</code>, or <code>"Junk"</code>), and <code>[llm]</code>.</li>
+</ol>
+
+<p>Then generate and verify the scoped service environment lists and egress allowlist (repeat this after any TOML <code>*_env</code> or provider URL change):</p>
+
+<pre data-lang="bash"><code class="language-bash">python3 -m dokimasia.service_env
+docker compose config --format json | python3 -m dokimasia.service_env --check</code></pre>
+
+<p>For headless LAN/VPN access, see <a href="/docs/hosting-lan-session/"><strong>LAN / VPN Setup (<code>basic_session</code>)</strong></a>; for automatic HTTPS with zero open ports, see <a href="/docs/hosting-tailscale/"><strong>Tailscale Serve</strong></a>.</p>
+
+<h3 id="choosing-llm-models-quick-tips">Choosing LLM Models (Quick Tips)</h3>
+
+<div tabindex="0" role="region" aria-label="Documentation table" class="table-wrapper doc-table-wrap">
+<table class="doc-table">
+<thead><tr><th scope="col">Setup</th><th scope="col"><code>[llm]</code> (Fast intake — 100% of mail)</th><th scope="col"><code>[investigator_llm]</code> (~5–15% uncertain slice)</th></tr></thead>
+<tbody>
+<tr><td><strong>Two-tier cloud (Recommended)</strong></td><td>Fast non-reasoning model (<code>deepseek-v4.1-flash</code>, <code>gpt-4o-mini</code>)</td><td>Distinct reasoning family (<code>max_tokens = 0</code>, <code>temperature = "omit"</code>, <code>reasoning_effort = "medium"</code> or <code>"high"</code>)</td></tr>
+<tr><td><strong>Simplest start</strong></td><td>One fast model</td><td><em>(Omit — inherits <code>[llm]</code>)</em></td></tr>
+<tr><td><strong>100% local (zero egress)</strong></td><td>Local Ollama / vLLM 8B–14B</td><td>Local 24B–32B+ <em>(or omit)</em></td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Keep <code>[llm]</code> fast (set <code>reasoning_effort = "none"</code> or <code>"low"</code> on hybrid models so they don't default to heavy thinking) and set <code>max_tokens = 0</code> + <code>temperature = "omit"</code> on <code>[investigator_llm]</code>. For local Ollama, set <code>OLLAMA_API_KEY=ollama</code> in <code>.env</code>. See <a href="/docs/llm-providers/"><strong>LLM Models &amp; Provider Guide</strong></a>.</p>
+
+<hr>
+
+<h2 id="step-3-start-dokimasia">Step 3: Start Dokimasia</h2>
+
+<pre data-lang="bash"><code class="language-bash">docker compose up -d
+docker compose ps -a</code></pre>
+
+<p><em>(To build locally from source instead of pulling GHCR images, add <code>-f compose.build.yaml --build</code>.)</em></p>
+
+<p>On startup, Docker Compose runs:</p>
+
+<ol>
+<li><code>postgres</code> (<code>pgvector/pgvector:0.8.7-pg17-trixie</code>).</li>
+<li><code>migrate</code> (one-shot): creates least-privilege database roles and applies SQL migrations (<code>001</code>–<code>031</code>).</li>
+<li><code>egress-proxy</code>: internal-network allowlist proxy, <code>GET</code>-only lookup broker, and bounded <code>:5353</code> DNS forwarder.</li>
+<li><code>dokimasia</code>: per-mailbox worker (live <code>&lt; 2s</code> triage, 30-day catch-up, Investigator, <code>Sent</code> Watch, hourly <code>baseline</code>, 15-min <code>profile-backfill</code>).</li>
+<li><code>ops</code>: IMAP-free, socketless scheduler (digests, alerts, relation/tactic/intel/calibration jobs).</li>
+<li><code>portal</code>: read/decision web UI on <code>http://127.0.0.1:8793/</code> (<code>dokimasia_cards</code> role).</li>
+</ol>
+
+<p>Verify portal health:</p>
+
+<pre data-lang="bash"><code class="language-bash">curl --retry 30 --retry-connrefused --retry-all-errors --retry-delay 2 --max-time 5 -fsS http://127.0.0.1:8793/healthz
+# Expected: ok</code></pre>
+
+<h3 id="verify-scheduled-work">Verify scheduled work</h3>
+
+<p>Confirm <code>migrate</code> exited <code>0</code>, <code>postgres</code> stayed healthy, and both worker jobs (<code>baseline</code>, <code>profile-backfill</code>) and <code>ops</code> jobs (<code>baseline-relation</code>, <code>digest</code>) report return code <code>0</code>:</p>
+
+<pre data-lang="bash"><code class="language-bash">docker compose exec -T dokimasia python - &lt;&lt;'PY'
+import json
+from pathlib import Path
+jobs = json.loads(Path("/state/worker-scheduler.json").read_text())["jobs"]
+for name in ("baseline", "profile-backfill"):
+    job = jobs.get(name, {})
+    print(name, job.get("returncode"), job.get("finished_at"), job.get("success_at"))
+PY
+
+docker compose exec -T ops python - &lt;&lt;'PY'
+import json
+from pathlib import Path
+jobs = json.loads(Path("/state-ops/scheduler.json").read_text())["jobs"]
+for name in ("baseline-relation", "digest"):
+    job = jobs.get(name, {})
+    print(name, job.get("returncode"), job.get("finished_at"), job.get("success_at"))
+PY</code></pre>
+
+<p>Missing timestamps mean the first run hasn't finished yet (<code>digest</code> runs at or after <code>08:00</code> in your configured timezone). For failures, inspect <code>docker compose logs --tail=80 dokimasia ops egress-proxy</code> locally (keep logs private). If PostgreSQL restarted during initial setup, see <a href="/docs/updating/#interrupted-postgresql-bootstrap">Interrupted PostgreSQL bootstrap</a>.</p>
+
+<p>Open <code>http://127.0.0.1:8793/</code> in your browser (or via SSH port forward / Tailscale Serve):</p>
+
+<figure class="doc-figure">
+  <picture>
+    <source type="image/webp" srcset="/assets/images/portal-overview.webp">
+    <img src="/assets/images/portal-overview.png" alt="Dokimasia Portal Overview dashboard" width="1280" height="981" loading="lazy">
+  </picture>
+  <figcaption>Dokimasia Portal Overview dashboard (sample data).</figcaption>
+</figure>
+
+<h3 id="initial-catch-up--limits">Initial Catch-Up &amp; <code>[limits]</code></h3>
+
+<p>Startup anchors at the inbox tip so new mail is protected immediately, then quietly triages up to <code>initial_triage_days = 30</code> / <code>initial_triage_max_mails = 500</code> newest-first with push alerts suppressed (set <code>initial_triage_days = 0</code> for live-only). If older mail remains, you can run scoped catch-up batches from <strong>Overview</strong> or <strong>Senders &amp; Learning</strong>.</p>
+
+<h3 id="standard-runtime-vs-attested-attested-images">Standard (<code>runtime</code>) vs. Attested (<code>attested</code>) Images</h3>
+
+<div tabindex="0" role="region" aria-label="Documentation table" class="table-wrapper doc-table-wrap">
+<table class="doc-table">
+<thead><tr><th scope="col">Image (GHCR default)</th><th scope="col">Docker Hub mirror</th><th scope="col">Target</th><th scope="col">When to use</th></tr></thead>
+<tbody>
+<tr><td><code>ghcr.io/rvleij/dokimasia</code></td><td><code>rvleij/dokimasia</code></td><td><code>runtime</code></td><td><strong>Default</strong> (<code>migrate</code>, <code>egress-proxy</code>, <code>dokimasia</code>, <code>ops</code>, <code>portal</code>)</td></tr>
+<tr><td><code>ghcr.io/rvleij/dokimasia-extractor</code></td><td><code>rvleij/dokimasia-extractor</code></td><td><code>runtime</code></td><td><strong>Optional attachment sandbox</strong> (<code>--profile attachments</code>)</td></tr>
+<tr><td><code>ghcr.io/rvleij/dokimasia-attested</code></td><td><code>rvleij/dokimasia-attested</code></td><td><code>attested</code></td><td><strong><code>--profile operator</code></strong> (<code>admin</code>, <code>watchdog</code>, <code>status</code>) or attested fleets (<a href="https://github.com/rvleij/dokimasia/blob/main/docs/release-playbook.md">Release Playbook</a>)</td></tr>
+<tr><td><code>ghcr.io/rvleij/dokimasia-extractor-attested</code></td><td><code>rvleij/dokimasia-extractor-attested</code></td><td><code>attested</code></td><td>Attested fleets with attachment extraction</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>To use Docker Hub instead of GHCR, set <code>DOKIMASIA_IMAGE</code>, <code>DOKIMASIA_EXTRACTOR_IMAGE</code>, and <code>DOKIMASIA_OPERATOR_IMAGE</code> in <code>.env</code> (<code>docker.io/rvleij/...:latest</code>).</p>
+
+<hr>
+
+<h2 id="step-4-multi-mailbox-setup--role-profiles">Step 4: Multi-Mailbox Setup &amp; Role Profiles</h2>
+
+<p>Add <code>[mailboxes.&lt;label&gt;]</code> sections in <code>config/instance.toml</code> with matching files in <code>config/mailboxes/</code>. Each mailbox gets its own isolated worker process, optional <code>alert_recipient</code>, portal scope, and <code>[mailbox_profile]</code> (<code>policy_preset = "strict_personal" | "balanced" | "business_ap" | "inbound_support"</code> and <code>role_description</code>).</p>
+
+<p>For container-level secret, volume, and PostgreSQL 17 Row-Level Security isolation between mailboxes, generate per-mailbox services:</p>
+
+<pre data-lang="bash"><code class="language-bash">python3 -m dokimasia.compose_isolation generate --write-env
+docker compose -f compose.yaml -f compose.isolated.yaml up -d</code></pre>
+
+<hr>
+
+<h2 id="step-5-optional-features">Step 5: Optional Features</h2>
+
+<h3 id="offline-attachment-sandbox---profile-attachments">Offline Attachment Sandbox (<code>--profile attachments</code>)</h3>
+
+<p>Inspect PDFs, QR codes, images via offline Tesseract OCR (<code>eng</code>/<code>nld</code>/<code>deu</code>), <code>.svg</code>, <code>.ics</code>, and Office XML inside a <code>network_mode: none</code> + <code>bubblewrap</code> container:</p>
+
+<pre data-lang="bash"><code class="language-bash"># Set [features].attachment_extractor = true in config/instance.toml, then:
+DOKIMASIA_ATTACHMENT_EXTRACTION=1 docker compose --profile attachments up -d</code></pre>
+
+<blockquote class="doc-callout">
+<p><strong>Ubuntu 24.04+ (<code>AppArmor</code> + unprivileged userns):</strong> Ubuntu 24.04 sets <code>kernel.apparmor_restrict_unprivileged_userns=1</code>, which blocks <code>bubblewrap</code> under Docker's default AppArmor profile. If <code>attachment-extractor</code> reports <code>unhealthy</code>, add a local <code>compose.attachments-apparmor.yaml</code> keeping <code>no-new-privileges:true</code>, <code>seccomp=./deploy/seccomp-extractor.json</code>, <code>cap_drop: [ALL]</code>, <code>read_only: true</code>, and <code>network_mode: none</code>: ``<code>yaml services: attachment-extractor: security_opt: !override - no-new-privileges:true - apparmor=unconfined - seccomp=./deploy/seccomp-extractor.json </code>`<code> Start with </code>DOKIMASIA_ATTACHMENT_EXTRACTION=1 docker compose -f compose.yaml -f compose.attachments-apparmor.yaml --profile attachments up -d<code> (and set </code>[features].extractor_apparmor = "unconfined"<code> if using </code>--profile operator<code>). See [</code>docs/attachment-extraction.md`](attachment-extraction.md).</p>
+</blockquote>
+
+<h3 id="web-search--website-iban-verification">Web Search &amp; Website IBAN Verification</h3>
+
+<p>Enable <code>[features].web_verification = true</code> and <code>[web_search]</code> (<code>brave</code>, <code>searxng</code>, or <code>tavily</code>) in <code>config/instance.toml</code>, add any API key to <code>.env</code>, then update the service environment and recreate <code>egress-proxy</code> + <code>dokimasia</code>:</p>
+
+<pre data-lang="toml"><code class="language-toml">[features]
+web_verification = true
+
+[web_search]
+provider = "brave"                 # "brave" | "searxng" | "tavily"
+api_key_env = "BRAVE_SEARCH_API_KEY"
+allow_canonical_domain_fetch = true
+daily_budget_per_mailbox = 25</code></pre>
+
+<pre data-lang="bash"><code class="language-bash">python3 -m dokimasia.service_env
+docker compose up -d egress-proxy dokimasia</code></pre>
+
+<h3 id="seed-public-scam-playbooks-optional">Seed Public Scam Playbooks (Optional)</h3>
+
+<p>With <code>DOKIMASIA_RELATION_LIVE_KEY</code> (or <code>DEEPINFRA_API_KEY</code>) set in <code>.env</code> and <code>egress-proxy</code> updated via <code>service_env</code>:</p>
+
+<pre data-lang="bash"><code class="language-bash">docker compose exec ops python scripts/seed_tactic_memory.py --packs global-en,nl</code></pre>
+
+<h3 id="push-notifications--a2a-agents">Push Notifications &amp; A2A Agents</h3>
+
+<p>Configure <code>[notifications]</code> (<code>ntfy</code>, <code>webhook</code>, <code>telegram</code>, <code>matrix</code>) or <code>[features].a2a_agents = true</code> (<a href="/docs/a2a-agents/"><code>docs/a2a-agents.md</code></a>) in <code>config/instance.toml</code>, add credentials to <code>.env</code>, then regenerate the egress allowlist and recreate affected services:</p>
+
+<pre data-lang="bash"><code class="language-bash">python3 -m dokimasia.service_env
+docker compose up -d egress-proxy ops dokimasia</code></pre>
+
+<p>See <a href="/docs/decision-quiet-hours/"><strong>Quiet Hours</strong></a> and <a href="/docs/home-assistant/"><strong>Home Assistant Alerts</strong></a>.</p>
+
+<hr>
+
+<h2 id="step-6-safe-rollout-dark---card_only---flag_only---move">Step 6: Safe Rollout (<code>dark</code> -&gt; <code>card_only</code> -&gt; <code>flag_only</code> -&gt; <code>move</code>)</h2>
+
+<p>In <code>config/mailboxes/&lt;label&gt;.toml</code> under <code>[actions]</code>:</p>
+
+<ol>
+<li><strong><code>mode = "dark"</code>:</strong> Logs verdicts in the portal without modifying IMAP flags or folders. Verify <code>SPF/DKIM/DMARC</code> and <code>authserv_id</code> in <strong>Mail Stream</strong>.</li>
+<li><strong><code>mode = "card_only"</code>:</strong> Publishes portal cards and push alerts without automatic IMAP writes (also used when pausing writes in the portal).</li>
+<li><strong><code>mode = "flag_only"</code>:</strong> Flags warnings in <code>INBOX</code> (<code>Dokimasia-*</code> keywords / Apple Mail colors / Gmail <code>Dokimasia/&lt;State&gt;</code> labels).</li>
+<li><strong><code>mode = "move"</code>:</strong> Keeps <code>suspicious</code> mail flagged in <code>INBOX</code> and moves confirmed <code>phishing</code> (or independently supported Investigator phishing upgrades on unread mail) to <code>AI Quarantine</code>, preserving <code>\Seen</code> and human stars.</li>
+</ol>
+
+<p>After changing mailbox TOML settings: <code>docker compose restart dokimasia</code>.</p>
+
+<hr>
+
+<h2 id="troubleshooting">Troubleshooting</h2>
+
+<ul>
+<li><strong><code>PermissionError</code> on <code>/config/instance.toml</code>:</strong> Containers run as UID <code>10001</code>. Keep <code>./config</code> readable (<code>0755</code> dirs, <code>0644</code> TOML files), run <code>python3 -m dokimasia.service_env</code>, and run <code>docker compose up -d</code>.</li>
+<li><strong>Login rejected (<code>401</code>) with <code>basic_session</code>:</strong> Generate a colon-delimited hash (<code>scrypt:16384:8:1:...</code>) via <code>python3 -m dokimasia.decision_access --hash-password</code>, store it in <code>DOKIMASIA_PORTAL_PW_ADMIN</code>, and recreate <code>portal</code>.</li>
+<li><strong><code>SPF/DKIM/DMARC</code> shows <code>none/none/none</code>:</strong> <code>[imap].authserv_id</code> does not match the exact host before <code>;</code> in your provider's topmost <code>Authentication-Results</code> header. See <a href="/docs/imap-providers/"><strong>IMAP Provider Setup</strong></a>.</li>
+<li><strong>Provider connection fails (<code>egress failure</code>):</strong> Run <code>python3 -m dokimasia.service_env</code> and recreate <code>egress-proxy</code> alongside <code>dokimasia</code>/<code>ops</code>. Check <code>docker compose logs --since 30m egress-proxy</code>.</li>
+<li><strong><code>attachment-extractor</code> unhealthy on Ubuntu 24.04+:</strong> Apply <code>compose.attachments-apparmor.yaml</code> under Step 5.</li>
+<li><strong>LLM truncation (<code>max_tokens</code>) or HTTP <code>400</code> on <code>temperature</code>:</strong> Set <code>max_tokens = 0</code> and <code>temperature = "omit"</code> in <code>[investigator_llm]</code>, and use a fast non-reasoning model in <code>[llm]</code>.</li>
+</ul>
+      </div>
+
+      <nav class="docs-pager" aria-label="Adjacent documentation">
+        
+        <a class="docs-pager-link docs-pager-next" href="/docs/imap-providers/"><span>Next</span><strong>IMAP provider setup</strong></a>
+      </nav>
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-inner">
+      <p>
+        <strong>Dokimasia</strong> · Open-source, self-hosted email security under
+        <a id="doc-getting-started-footer-license-link" href="https://www.gnu.org/licenses/agpl-3.0.html">AGPL-3.0-or-later</a>
+      </p>
+      <div class="footer-links">
+        <a id="doc-getting-started-footer-home-link" href="/">Overview</a>
+        <a id="doc-getting-started-footer-compare-link" href="/compare/">Compare</a>
+        <a id="doc-getting-started-footer-docs-link" href="/docs/">Documentation</a>
+        <a id="doc-getting-started-footer-llms-link" href="/llms.txt">llms.txt</a>
+        <a id="doc-getting-started-footer-github-link" href="https://github.com/rvleij/dokimasia">GitHub</a>
+        <a id="doc-getting-started-footer-security-link" href="https://github.com/rvleij/dokimasia/blob/main/SECURITY.md">Security Policy</a>
+      </div>
+    </div>
+    <p class="disclaimer">
+      Independent open-source project. Not affiliated with, endorsed by, or connected to any commercial email security vendor.
+    </p>
+  </div>
+</footer>
+
+<script type="module" src="/assets/site.js"></script>
+<script defer src="https://stats.vleij.com/script.js" data-website-id="01a25abe-e3d8-7505-bdcc-b44b8d94d15c"></script>
+</body>
+</html>

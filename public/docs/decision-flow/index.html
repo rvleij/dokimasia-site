@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dokimasia Mail Processing Decision Flow — Dokimasia Docs</title>
+<meta name="description" content="This document maps the exact end-to-end decision flow implemented across Stage 1 intake, the Doubt Gate, universal hold_phase1 alert holding, the unified…">
+<meta name="robots" content="index, follow">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f4ef">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b111d">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/styles.css">
+<link rel="canonical" href="https://dokimasia.dev/docs/decision-flow/">
+<link rel="alternate" type="text/markdown" href="/docs/decision-flow.md" title="Markdown version of Dokimasia Mail Processing Decision Flow">
+<link rel="alternate" type="text/markdown" href="/llms.txt" title="LLM-friendly documentation index">
+<meta property="og:title" content="Dokimasia Mail Processing Decision Flow — Dokimasia Docs">
+<meta property="og:description" content="This document maps the exact end-to-end decision flow implemented across Stage 1 intake, the Doubt Gate, universal hold_phase1 alert holding, the unified…">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="Dokimasia">
+<meta property="og:url" content="https://dokimasia.dev/docs/decision-flow/">
+<meta property="og:image" content="https://dokimasia.dev/assets/images/portal-overview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Dokimasia Mail Processing Decision Flow — Dokimasia Docs">
+<meta name="twitter:description" content="This document maps the exact end-to-end decision flow implemented across Stage 1 intake, the Doubt Gate, universal hold_phase1 alert holding, the unified…">
+<meta name="twitter:image" content="https://dokimasia.dev/assets/images/portal-overview.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Dokimasia Mail Processing Decision Flow",
+  "description": "This document maps the exact end-to-end decision flow implemented across Stage 1 intake, the Doubt Gate, universal hold_phase1 alert holding, the unified\u2026",
+  "url": "https://dokimasia.dev/docs/decision-flow/",
+  "dateModified": "2026-12-26",
+  "inLanguage": "en",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "Dokimasia",
+    "url": "https://dokimasia.dev/"
+  },
+  "author": {
+    "@type": "Organization",
+    "name": "Dokimasia",
+    "url": "https://dokimasia.dev/"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Dokimasia",
+      "item": "https://dokimasia.dev/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Documentation",
+      "item": "https://dokimasia.dev/docs/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Decision flow",
+      "item": "https://dokimasia.dev/docs/decision-flow/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a id="doc-decision-flow-brand-home-link" class="wordmark" href="/" aria-label="Dokimasia home">
+      <span class="wordmark-mark" aria-hidden="true">δ</span>
+      <span>Dokimasia</span>
+    </a>
+
+    <nav class="primary-nav" aria-label="Primary">
+      <a id="doc-decision-flow-nav-protection" href="/#protection">Protection</a>
+      <a id="doc-decision-flow-nav-portal" href="/#portal">Portal</a>
+      <a id="doc-decision-flow-nav-safety" href="/#safety">Safety</a>
+      <a id="doc-decision-flow-nav-compare" href="/compare/">Compare</a>
+      <a id="doc-decision-flow-nav-docs" href="/docs/" aria-current="page">Docs</a>
+      <a id="doc-decision-flow-nav-start" href="/#start">Get started</a>
+      <a id="doc-decision-flow-nav-faq" href="/#faq">FAQ</a>
+    </nav>
+
+    <div class="header-actions">
+      <a id="doc-decision-flow-header-github-link" class="btn btn-secondary btn-sm nav-cta" href="https://github.com/rvleij/dokimasia">GitHub</a>
+      <button id="doc-decision-flow-mobile-menu-open" type="button" class="menu-trigger" popovertarget="mobile-nav" aria-label="Open menu">Menu</button>
+    </div>
+  </div>
+</header>
+
+<nav id="mobile-nav" class="mobile-nav" popover aria-label="Mobile navigation">
+  <div class="mobile-nav-head">
+    <span class="mobile-nav-brand">
+      <span class="wordmark-mark" aria-hidden="true">δ</span>
+      <span class="mobile-nav-title">Dokimasia</span>
+    </span>
+    <button id="doc-decision-flow-mobile-menu-close" type="button" class="mobile-nav-close" popovertarget="mobile-nav" popovertargetaction="hide">Close</button>
+  </div>
+  <ul class="mobile-nav-list">
+    <li><a id="doc-decision-flow-mobile-protection" href="/#protection">Protection</a></li>
+    <li><a id="doc-decision-flow-mobile-portal" href="/#portal">Portal</a></li>
+    <li><a id="doc-decision-flow-mobile-safety" href="/#safety">Safety</a></li>
+    <li><a id="doc-decision-flow-mobile-compare" href="/compare/">Compare vs. Cloud Email Security</a></li>
+    <li><a id="doc-decision-flow-mobile-docs" href="/docs/" aria-current="page">Documentation</a></li>
+    <li><a id="doc-decision-flow-mobile-start" href="/#start">Get started</a></li>
+    <li><a id="doc-decision-flow-mobile-faq" href="/#faq">FAQ</a></li>
+    <li class="mobile-nav-divider"><a id="doc-decision-flow-mobile-llms" href="/llms.txt">llms.txt (AI agent index)</a></li>
+    <li><a id="doc-decision-flow-mobile-github" href="https://github.com/rvleij/dokimasia">View on GitHub</a></li>
+  </ul>
+</nav>
+
+<main id="main-content" class="docs-main">
+  <div class="container docs-layout">
+    <nav class="docs-sidebar" aria-label="Documentation navigation">
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Getting started</p>
+<ul>
+<li><a href="/docs/getting-started/">Getting started &amp; installation</a></li>
+<li><a href="/docs/imap-providers/">IMAP provider setup</a></li>
+<li><a href="/docs/llm-providers/">LLM models &amp; providers</a></li>
+<li><a href="/docs/updating/">Updating &amp; recovery</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Hosting &amp; integrations</p>
+<ul>
+<li><a href="/docs/hosting-tailscale/">Tailscale Serve hosting</a></li>
+<li><a href="/docs/hosting-lan-session/">LAN &amp; VPN hosting</a></li>
+<li><a href="/docs/hosting-reverse-proxy/">Reverse proxy hosting</a></li>
+<li><a href="/docs/home-assistant/">Home Assistant alerts</a></li>
+<li><a href="/docs/a2a-agents/">A2A specialist agents</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Security, privacy &amp; detection</p>
+<ul>
+<li><a href="/docs/architecture/">Architecture</a></li>
+<li><a href="/docs/decision-flow/" aria-current="page">Decision flow</a></li>
+<li><a href="/docs/threat-model/">Threat model</a></li>
+<li><a href="/docs/privacy-and-outbound-data/">Privacy &amp; outbound data</a></li>
+<li><a href="/docs/hardening-isolation/">Hardening &amp; isolation</a></li>
+<li><a href="/docs/attachment-extraction/">Attachment sandbox</a></li>
+<li><a href="/docs/campaign-metadata/">Campaign &amp; flood detection</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Operations &amp; portal</p>
+<ul>
+<li><a href="/docs/case-diagnostics/">Case diagnostics</a></li>
+<li><a href="/docs/flag-answers/">Portal decision choices</a></li>
+<li><a href="/docs/decision-quiet-hours/">Notification quiet hours</a></li>
+<li><a href="/docs/fp-domain-sources/">Domain comparison evidence</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Evaluation</p>
+<ul>
+<li><a href="/docs/commercial-comparison/">Commercial comparison</a></li>
+</ul>
+</div>
+<div class="docs-nav-group docs-nav-agent">
+<p class="docs-nav-heading">For AI agents</p>
+<ul>
+<li><a href="/llms.txt">llms.txt (index)</a></li>
+<li><a href="/llms-full.txt">llms-full.txt (bundle)</a></li>
+</ul>
+</div>
+</nav>
+
+    <article class="docs-article">
+      <nav class="docs-breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span aria-hidden="true">/</span>
+        <a href="/docs/">Docs</a>
+        <span aria-hidden="true">/</span>
+        <span>Security, privacy &amp; detection</span>
+      </nav>
+
+      <header class="docs-article-head">
+        <p class="eyebrow">Security, privacy &amp; detection</p>
+        <h1>Dokimasia Mail Processing Decision Flow</h1>
+        <div class="docs-meta">
+          <span>Synced from <code>rvleij/dokimasia@v2026.12.21.1 (9180ddf)</code> (2026-12-26)</span>
+          <span aria-hidden="true">·</span>
+          <a href="/docs/decision-flow.md">View Markdown</a>
+          <span aria-hidden="true">·</span>
+          <a href="https://github.com/rvleij/dokimasia/blob/main/docs/decision-flow.md">Edit on GitHub</a>
+        </div>
+      </header>
+
+      <details class="docs-toc" open>
+<summary>On this page</summary>
+<ul>
+<li><a href="#1-end-to-end-mail-processing-pipeline">1. End-to-End Mail Processing Pipeline</a></li>
+<li><a href="#2-stage-1-intake-attachment-coverage-floors--doubt-gate">2. Stage 1 Intake, Attachment Coverage, Floors &amp; Doubt Gate</a></li>
+<li><a href="#3-stage-2-investigator-contract--iban-lifecycle">3. Stage 2 Investigator Contract &amp; IBAN Lifecycle</a></li>
+<li><a href="#4-portal-decision-eligibility-manual-iban-anchoring--closed-loop-learning">4. Portal Decision Eligibility, Manual IBAN Anchoring &amp; Closed-Loop Learning</a></li>
+</ul>
+</details>
+
+      <div class="docs-prose">
+<p>This document maps the exact end-to-end decision flow implemented across Stage 1 intake, the Doubt Gate, universal <code>hold_phase1</code> alert holding, the unified durable IMAP action outbox (<code>profile_action_outbox</code>), Stage 2 Investigator contract verification, the IBAN trust lifecycle, and Portal human decisions.</p>
+
+<p>For runtime container topology see <a href="/docs/architecture/"><code>docs/architecture.md</code></a>. For agent harness guardrails see <a href="https://github.com/rvleij/dokimasia/blob/main/docs/target-architecture-agent-harness.md"><code>docs/target-architecture-agent-harness.md</code></a>. For reading recorded timelines see <a href="/docs/case-diagnostics/"><code>docs/case-diagnostics.md</code></a>. For portal button effects see <a href="/docs/flag-answers/"><code>docs/flag-answers.md</code></a>.</p>
+
+<hr>
+
+<h2 id="1-end-to-end-mail-processing-pipeline">1. End-to-End Mail Processing Pipeline</h2>
+
+<pre data-lang="mermaid"><code class="language-mermaid">flowchart TD
+    IMAP["IMAP INBOX (read-only EXAMINE + BODY.PEEK)"] --&gt; Fetch["Stage 1 Intake: Fetch, Parse, Dedupe, Self-Mail Bypass"]
+    Fetch --&gt;|"Duplicate or authenticated skip_review"| DoneSkip["Log duplicate or bypass (no model call)"]
+    Fetch --&gt;|"Process"| Stage1["Stage 1 Analysis (rules, attachment sandbox, baselines, fast LLM, live review_feedback, contact evidence)"]
+    Stage1 --&gt; Gate{"evaluate_doubt_gate"}
+
+    Gate --&gt;|"No gate matched and level == 0"| CleanDone["Level 0 Clean (optional Checked marker, commit learning)"]
+    Gate --&gt;|"Gate matched and hold_alert == True"| HoldPath["hold_phase1 (all mailboxes): Suppress Stage-1 flag &amp; push; queue Stage 2 job (hold_alert=true)"]
+    Gate --&gt;|"Gate matched and hold_alert == False (high risk / changed IBAN / flood / learned spam)"| ImmPath["profile_actions.intake: Create Decision Card + alert + durable profile_action_outbox; queue Stage 2"]
+
+    ImmPath --&gt; Outbox1["Unified Durable Outbox: Tier A (CONDSTORE+UIDPLUS) or Tier B (Gmail/generic) flag or unread AI Quarantine move"]
+    HoldPath --&gt; Stage2["Stage 2 Background Investigator (read-only tool belt + verify_evidence_contract)"]
+    ImmPath --&gt; Stage2
+
+    Stage2 --&gt; Outbox2["Queue investigator_outbox row"]
+    Outbox2 --&gt; Drain{"Single-writer Drain Order: profile_actions -&gt; investigator_worker -&gt; profile_actions"}
+    Drain --&gt;|"soft_clear or iban_verified_clear"| ClearPath["Supersede pending Stage-1 outbox or remove Dokimasia-owned flag; optional Checked; expire open Decision Card unless warning_unchanged"]
+    Drain --&gt;|"upgrade (conf &gt;= 0.75)"| UpPath["Upgrade owned flag or unread AI Quarantine move + unified Decision Card &amp; alert"]
+    Drain --&gt;|"keep_human or fallback_alert"| HumanPath["Emit/keep warning + open Decision Card"]
+
+    HumanPath --&gt; Portal["Portal Human Decision (review_valid / review_valid_anchor / review_spam + Undo / review_self)"]
+    Portal --&gt; CardIntent["Durable Outbox &amp; Card Intent worker: unflag_restore or spam_to_junk (dynamic Spam/Junk) + closed-loop learning"]</code></pre>
+
+<h3 id="key-runtime-switches-affecting-flow">Key runtime switches affecting flow</h3>
+
+<div tabindex="0" role="region" aria-label="Documentation table" class="table-wrapper doc-table-wrap">
+<table class="doc-table">
+<thead><tr><th scope="col">Switch</th><th scope="col">Where checked</th><th scope="col">Effect</th></tr></thead>
+<tbody>
+<tr><td><code>[actions].mode</code></td><td>Mailbox TOML (<code>dark</code> / <code>card_only</code> / <code>flag_only</code> / <code>move</code>)</td><td>Steady-state write mode for every mailbox. Every non-dark PostgreSQL mailbox routes flags, unread quarantine moves, and manual spam moves through the unified durable outbox (<code>profile_action_outbox</code>).</td></tr>
+<tr><td>Write pause overlay (<code>card_only</code>)</td><td><code>profile_action_policy</code> / Portal Pause-Resume</td><td>Safety circuit-breaker (tripped automatically on <code>uncertain</code> IMAP receipts or INBOX <code>UIDVALIDITY</code> resets, or toggled manually by the mailbox owner/operator in the Portal). Pauses automatic IMAP writes while keeping read-only intake, cards, and alerts active.</td></tr>
+<tr><td><code>hold_phase1</code></td><td><code>main._process_uid</code></td><td>Active for <strong>all</strong> mailboxes whenever Investigator is enqueueable, <code>inv_gate["hold_alert"]</code> is true, and there is no changed IBAN, buried flood alert, or learned spam. Suppresses Stage-1 flags and push notifications until Stage 2 finishes, eliminating cleared-mail false-flag races.</td></tr>
+<tr><td><code>[actions].allow_manual_spam_move</code></td><td>Mailbox TOML (default <code>true</code>)</td><td>Enables the Portal <em>"This is spam"</em> move to the resolved <code>[folders].spam</code> folder (<code>\Junk</code> / <code>Junk</code> / <code>Spam</code> / <code>[Gmail]/Spam</code>) with <em>Undo</em> (<code>restore_inbox</code>).</td></tr>
+<tr><td><code>[actions].monitor_folder_moves</code></td><td>Mailbox TOML (default <code>true</code>)</td><td>Default-on background folder-move monitor (<code>profile_behavior</code>) for all non-dark mailboxes. Watches <code>Junk</code>/<code>Spam</code> and <code>Archive</code> moves via read-only <code>BODY.PEEK[HEADER.FIELDS (MESSAGE-ID)]</code> to update relation baselines (<code>contact.in_junk</code>, authenticated non-hard <code>contact.in_n</code>) and tactic/calibration learning.</td></tr>
+<tr><td><code>mark_checked</code></td><td><code>cfg.actions.mark_checked</code></td><td>Stamps <code>Dokimasia-Checked</code> on final clean mail (skipped in <code>dark</code> / <code>card_only</code> or when writes are paused). Even when <code>false</code>, Stage-2 clears remove Dokimasia-owned <code>level &gt;= 1</code> warnings and expire the open Decision Card.</td></tr>
+</tbody>
+</table>
+</div>
+
+<hr>
+
+<h2 id="2-stage-1-intake-attachment-coverage-floors--doubt-gate">2. Stage 1 Intake, Attachment Coverage, Floors &amp; Doubt Gate</h2>
+
+<pre data-lang="mermaid"><code class="language-mermaid">flowchart TD
+    Start["Raw message &lt;= 64 MiB"] --&gt; Parse["Bounded MIME parse + edge Authentication-Results (spf, dkim, dmarc, dkim_aligned, dkim_fails, selector shape, local_submission)"]
+    Parse --&gt; Dedupe{"Duplicate delivery or authenticated bypass?"}
+    Dedupe --&gt;|"Yes"| ExitSkip["Skip classification"]
+    Dedupe --&gt;|"No"| Gather["Correspondent + Thread + Relation Baseline + Body IBANs + Offline Attachment/OCR Sandbox"]
+
+    Gather --&gt; AttCov["Attachment Coverage Classifier (attachment_channel)"]
+    AttCov --&gt;|"ok or unsupported in benign bucket (signature, image, audio_video, text, other)"| AttClean["Non-blocking for payment/lowering checks"]
+    AttCov --&gt;|"unsupported in blocking bucket (archive, office, message, risky) or missing mime_bucket or error/timeout/limit/encrypted/disabled"| AttGap["Blocking coverage gap (payment_attachment_unreadable / incomplete)"]
+
+    AttClean --&gt; Rules["Deterministic rule_signals (incl. lowerable foreign_brand_dkim_fail, url_userinfo, url_ip_host, mixed_script_display + homoglyph folding, img-alt link_summary, dual-use local_part_role) + Volume + Public Intel + Drift + Flood"]
+    AttGap --&gt; Rules
+    Rules --&gt; FastLLM["Stage 1 Fast AI Triage ([llm]) -&gt; verdict, confidence, asks_for, bill, payment_kind"]
+    FastLLM --&gt; PostModel["Optional post_model recheck (provider collision, thread pivot, novel sensitive ask)"]
+    PostModel --&gt; Feedback["Review feedback match + benign shape relaxation"]
+
+    Feedback --&gt; Routine{"routine_established_payment?"}
+    Routine --&gt;|"Yes: bill, safe &gt;= 0.85, auth OK (strict DKIM+DMARC or local; aligned DKIM + dmarc != fail only if verified anchor match), no blocking attachment gap, no hard/changed/uncertain/external link"| RoutineTag["Set routine_payment=True, suppress payment ask floor"]
+    Routine --&gt;|"No"| Contact["assess_contact + contact_decision: max(model_verdict, rule_floor)"]
+    RoutineTag --&gt; Contact
+
+    Contact --&gt; Escalate{"Changed IBAN, fresh hard evidence, or volume anomaly?"}
+    Escalate --&gt;|"Yes"| EscUp["Escalate level / immediate alert"]
+    Escalate --&gt;|"No"| LocalLow{"inline_review eligible (not held)?"}
+    EscUp --&gt; LocalLow
+    LocalLow --&gt;|"local_lowering proof"| Lowered["Lower safe soft floor -&gt; level 0, recheck gate"]
+    LocalLow --&gt;|"No proof"| DoubtGate["evaluate_doubt_gate"]
+    Lowered --&gt; DoubtGate
+
+    DoubtGate --&gt; GateList["Checks: high_risk (level&gt;=2 or hard) | phase1_review | low_confidence_safe | ask_non_mature (suppresses payment if routine_payment at level 0) | first_sensitive_ask / sparse_mature_ask | thread pivots | style/infra/composite drift | mailbox_ask_surprise (suppresses payment-only if routine_payment at level 0) | buried_alert | saas_novelty | payment_anchor_changed | unanchored_or_changed_iban | identity_impersonation"]</code></pre>
+
+<h3 id="attachment-coverage-buckets-dokimasiaattachment_channelpy">Attachment coverage buckets (<code>dokimasia/attachment_channel.py</code>)</h3>
+
+<div tabindex="0" role="region" aria-label="Documentation table" class="table-wrapper doc-table-wrap">
+<table class="doc-table">
+<thead><tr><th scope="col">Status / <code>mime_bucket</code></th><th scope="col">Examples</th><th scope="col">Blocks payment / lowering checks?</th><th scope="col">Reported in diagnostics <code>Errors and coverage gaps</code>?</th></tr></thead>
+<tbody>
+<tr><td><code>status == "ok"</code></td><td>PDF, DOCX, XLSX, PPTX, PNG, JPEG, SVG, ICS parsed cleanly</td><td>No</td><td>No</td></tr>
+<tr><td><code>unsupported</code> + benign bucket (<code>signature</code>, <code>image</code>, <code>audio_video</code>, <code>text</code>, <code>other</code>)</td><td><code>.p7s</code>, <code>.gif</code>, <code>.wav</code>, <code>.csv</code>, <code>.xml</code></td><td><strong>No</strong></td><td><strong>No</strong> (still counted in operation rows and <code>statistics()['unsupported']</code>)</td></tr>
+<tr><td><code>unsupported</code> + blocking bucket (<code>archive</code>, <code>office</code>, <code>message</code>, <code>risky</code>)</td><td><code>.zip</code>, <code>.doc</code>, <code>.eml</code>, <code>.html</code>, <code>.js</code>, <code>.exe</code>, <code>.iso</code>, <code>.lnk</code></td><td><strong>Yes</strong></td><td><strong>Yes</strong></td></tr>
+<tr><td><code>unsupported</code> + missing/unknown <code>mime_bucket</code></td><td>Legacy payloads without bucket</td><td><strong>Yes (fail-closed)</strong></td><td><strong>Yes</strong></td></tr>
+<tr><td>Non-<code>ok</code> operational status</td><td><code>encrypted</code>, <code>timeout</code>, <code>ocr_timeout</code>, <code>limit</code>, <code>invalid</code>, <code>disabled</code>, <code>sandbox_failed</code>, <code>budget_exceeded</code></td><td><strong>Yes</strong></td><td><strong>Yes</strong></td></tr>
+</tbody>
+</table>
+</div>
+
+<hr>
+
+<h2 id="3-stage-2-investigator-contract--iban-lifecycle">3. Stage 2 Investigator Contract &amp; IBAN Lifecycle</h2>
+
+<pre data-lang="mermaid"><code class="language-mermaid">flowchart TD
+    Job["Claimed investigator_job (refetch raw message via read-only IMAP)"] --&gt; Prompt["Build prompt: expose verify_sender_website_iban and payment.unverified_ibans ONLY when auth.dmarc == pass"]
+    Prompt --&gt; Loop["Bounded multi-step LLM loop (up to max_steps / wall_clock_s, 10 read-only tools)"]
+    Loop --&gt; Val{"Valid verdict + confidence?"}
+
+    Val --&gt;|"Error / malformed / timeout"| ErrKeep["keep_human (or fallback_alert if hold_alert=true)"]
+    Val --&gt;|"Higher risk and conf &gt;= 0.75"| Upgrade["upgrade (level 1/2/3; quarantine move only if independently supported, incl. url_userinfo deceptive_link)"]
+    Val --&gt;|"verdict != safe or conf &lt; 0.85"| LowKeep["keep_human (low_confidence)"]
+    Val --&gt;|"safe and conf &gt;= 0.85"| HardGuards{"Hard Lowering Guards?"}
+
+    HardGuards --&gt;|"pivot_detected, inspection_incomplete (unless payment_link_text_clipped reconstructed), elevated_phase1_level (non-model-only), hard_signal_floor, rdap_young, ct_young_with_ask, public_intel_match, learned_spam_floor, payment_anchor_changed"| GuardKeep["keep_human (non-overridable)"]
+    HardGuards --&gt;|"Clear"| Compound["Compute shared_compound_vetoes (dmarc_failed, dkim_failed_unaligned, reply_redirect_sensitive_ask, off_channel_sensitive_ask, external_payment_link, brand_mismatch_risk)"]
+
+    Compound --&gt; Identity{"impersonation or lookalike signal?"}
+    Identity --&gt;|"Yes and blockers present"| ImpKeep["keep_human (impersonation_guard_blocked)"]
+    Identity --&gt;|"No (or clean)"| IbanBranch{"iban_needs_verification?"}
+
+    IbanBranch --&gt;|"Yes (early-return branch)"| WebProof{"Valid website IBAN proof (dmarc=pass, HTTPS own domain) and no blockers?"}
+    WebProof --&gt;|"Yes"| WebClear["iban_verified_clear (level 0) + website receipt"]
+    WebProof --&gt;|"No"| CtxCheck{"iban_context_ok? (iban_context_logical, strict DKIM+DMARC pass or local, no veto/changed/revoked/truncated/blocking att, sole valid unquoted IBAN, positive corroboration, tool_grounded)"}
+    CtxCheck --&gt;|"Yes"| CtxClear["iban_verified_clear (level 0) + save observed anchor + observed receipt"]
+    CtxCheck --&gt;|"No"| IbanKeep["keep_human (unverified_or_changed_iban) — stops here; later routes marked *_unnecessary"]
+
+    IbanBranch --&gt;|"No (passive IBAN, no IBAN, or matches verified anchor)"| SentC1{"Contract 1: sent_solicitation_proof?"}
+    SentC1 --&gt;|"Yes"| SoftClear["soft_clear (level 0)"]
+    SentC1 --&gt;|"No"| OrgC2{"Contract 2: org_baseline_corroboration (DMARC pass, non-shared, in_n &gt;= 3)?"}
+    OrgC2 --&gt;|"Yes"| SoftClear
+    OrgC2 --&gt;|"No"| AgedC2b{"Contract 2b: aged_domain (soft lookalike; non-shared/non-multi-tenant; RDAP not_found blocks CT-only, registered_no_age/unsupported_tld allows CT fallback; outages never bypass)?"}
+    AgedC2b --&gt;|"Yes"| SoftClear
+    AgedC2b --&gt;|"No"| ImpBlock{"impersonation / lookalike still active?"}
+    ImpBlock --&gt;|"Yes"| UnprovenKeep["keep_human (unproven domain/sender)"]
+    ImpBlock --&gt;|"No"| WrapCheck{"opaque_click_wrapper corroborated (established sender/org, CNAME ESP + aged, same-SLD TLD + aged, or bulk single-tracker + aged)?"}
+    WrapCheck --&gt;|"No"| NoDetKeep["keep_human"]
+    WrapCheck --&gt;|"Yes"| C3{"Contract 3: ai_lowering_allowed (payment_auth_satisfied accepts aligned DKIM + dmarc != fail ONLY on verified anchor match)?"}
+    C3 --&gt;|"Yes"| SoftClear
+    C3 --&gt;|"No"| C4{"Contract 4: grounded_ai_clear (no Tier-1/compound veto and tool_grounded)?"}
+    C4 --&gt;|"Yes"| SoftClear
+    C4 --&gt;|"No"| FinalKeep["keep_human (no_deterministic_lowering_contract)"]</code></pre>
+
+<h3 id="iban-trust-state-lifecycle">IBAN trust state lifecycle</h3>
+
+<div tabindex="0" role="region" aria-label="Documentation table" class="table-wrapper doc-table-wrap">
+<table class="doc-table">
+<thead><tr><th scope="col">State</th><th scope="col">How entered</th><th scope="col">Auto-clears matching repeat invoice?</th><th scope="col">What happens if a <em>different</em> IBAN appears?</th></tr></thead>
+<tbody>
+<tr><td><code>unknown</code></td><td>Never seen for <code>(mailbox, from_addr)</code></td><td>Only via Stage-2 website proof (<code>dmarc=pass</code>) or <code>iban_context_ok</code> (strict <code>dkim=pass + dmarc=pass</code> or local + corroboration)</td><td>Treated as first-time unverified IBAN</td></tr>
+<tr><td><code>observed</code></td><td>Stage-2 <code>iban_context_ok</code> on first-time valid unquoted IBAN</td><td>Yes (continuity only — never auto-promotes to <code>verified</code>); human can click <strong>Verify as anchor</strong> or <strong>Revoke</strong></td><td>Hard <code>payment_anchor_changed</code> (cannot overwrite)</td></tr>
+<tr><td><code>verified</code></td><td>Human clicks <code>review_valid_anchor</code> or <strong>Verify as anchor</strong> (or CLI bootstrap)</td><td>Yes in Stage 1 (<code>routine_established_payment</code>) and Stage 2 — accepts <code>dmarc=pass</code> <strong>or</strong> (<code>dkim=pass</code> + <code>dkim_aligned=True</code> + <code>dmarc != fail</code>) <strong>or</strong> local submission</td><td>Hard <code>payment_anchor_changed</code> (non-lowerable, no anchor option)</td></tr>
+<tr><td><code>revoked</code></td><td>Human clicks <strong>Revoke</strong> on observed/verified receipt</td><td><strong>Never</strong> — always blocked</td><td><strong>Never</strong> — any second IBAN from that sender also stays blocked for human review</td></tr>
+</tbody>
+</table>
+</div>
+
+<hr>
+
+<h2 id="4-portal-decision-eligibility-manual-iban-anchoring--closed-loop-learning">4. Portal Decision Eligibility, Manual IBAN Anchoring &amp; Closed-Loop Learning</h2>
+
+<pre data-lang="mermaid"><code class="language-mermaid">flowchart TD
+    OpenCard["Open Decision Card (kind=mail, status=open, advice_for IS NULL)"] --&gt; AnchorView{"portal_payment_anchor_candidate (SQL 013)"}
+    AnchorView --&gt;|"Single valid body/attachment IBAN, hard=false, changed=false, uncertain=false, not already verified, AND auth passes manual matrix"| OfferAnchor["Offer review_valid_anchor + review_valid + review_spam + review_self"]
+    AnchorView --&gt;|"Fails any predicate"| NoAnchor["Offer review_valid + review_spam + review_self only"]
+
+    OfferAnchor --&gt; UserPick{"Human choice (POST with CSRF + review_basis)"}
+    NoAnchor --&gt; UserPick
+
+    UserPick --&gt;|"review_valid_anchor"| VerifyRPC["portal_verify_payment_anchor (SECURITY DEFINER + advisory lock): re-verify predicates, upsert trust_state='verified'"]
+    VerifyRPC --&gt; RestoreQueue["Queue unflag_restore Card Intent"]
+    UserPick --&gt;|"review_valid"| RestoreQueue
+    RestoreQueue --&gt; CardWorker["Card Intent worker: remove owned flag + closed-loop learning (style_snapshot if dmarc=pass; deferred thread_turn if dmarc != fail)"]
+
+    UserPick --&gt;|"review_valid (isolated shape?)"| ShapeLearn{"isolated == true (shape-only, no attachments, no payment, no asks, dmarc=pass, no veto)?"}
+    ShapeLearn --&gt;|"Yes"| Learned["outcome='learned' (remembers exact isolated pattern)"]
+    ShapeLearn --&gt;|"No"| NotElig["outcome='not_eligible' (approval still restores mail; no shape pattern saved)"]
+
+    UserPick --&gt;|"review_spam"| SpamJunk["Queue spam_to_junk (if manual Junk enabled) + block sender only after verified move"]
+    UserPick --&gt;|"review_self"| SelfClose["Close decision only; no IMAP or learning changes"]</code></pre>
+
+<h3 id="authentication-matrix-across-automatic-vs-manual-payment-flows">Authentication matrix across automatic vs. manual payment flows</h3>
+
+<div tabindex="0" role="region" aria-label="Documentation table" class="table-wrapper doc-table-wrap">
+<table class="doc-table">
+<thead><tr><th scope="col">Auth state</th><th scope="col">Website IBAN verify (<code>web_verify</code>)</th><th scope="col">Auto-observe 1st IBAN (<code>iban_context_ok</code>)</th><th scope="col">Manual portal anchor (<code>review_valid_anchor</code>)</th><th scope="col">Repeat invoice matching <code>verified</code> anchor</th></tr></thead>
+<tbody>
+<tr><td><code>dmarc=pass</code> (and <code>dkim=pass</code>)</td><td>Allowed</td><td>Allowed</td><td>Allowed</td><td>Allowed</td></tr>
+<tr><td><code>dmarc=pass</code> (<code>dkim != pass</code>)</td><td>Allowed</td><td>Blocked (<code>dkim=pass</code> required)</td><td>Allowed</td><td>Blocked (<code>dkim=pass</code> required)</td></tr>
+<tr><td><code>dmarc=none</code>, <code>dkim=pass</code>, <code>dkim_aligned=True</code></td><td><strong>Blocked</strong> (tool hidden from prompt)</td><td><strong>Blocked</strong></td><td><strong>Allowed</strong></td><td><strong>Allowed</strong></td></tr>
+<tr><td><code>dmarc=none</code>, <code>dkim=pass</code>, <code>dkim_aligned=False</code> (ESP/3rd-party)</td><td><strong>Blocked</strong></td><td><strong>Blocked</strong></td><td><strong>Blocked</strong></td><td><strong>Blocked</strong></td></tr>
+<tr><td><code>dmarc=none</code>, <code>dkim=pass</code>, <code>dkim_aligned</code> missing (pre-upgrade row)</td><td><strong>Blocked</strong></td><td><strong>Blocked</strong></td><td><strong>Blocked</strong></td><td><strong>Blocked</strong></td></tr>
+<tr><td><code>dmarc=fail</code> (any DKIM)</td><td><strong>Blocked</strong></td><td><strong>Blocked</strong>\*</td><td><strong>Blocked</strong></td><td><strong>Blocked</strong>\*</td></tr>
+<tr><td><code>local_submission=True</code> or <code>local_mta_injected=True</code></td><td>Blocked (non-public/not dmarc=pass)</td><td>Allowed</td><td>Allowed (unless <code>dmarc=fail</code>)</td><td>Allowed</td></tr>
+</tbody>
+</table>
+</div>
+
+<p><em>\</em>Precedence note: Python (<code>dokimasia/bills.py</code> and <code>dokimasia/investigator.py</code>) evaluates <code>local_submission</code> / <code>local_mta_injected</code> before checking <code>dmarc == "fail"</code> for columns 2 (<code>iban_context_ok</code>) and 4 (repeat verified anchor), whereas SQL <code>013-aligned-dkim-manual-anchor.sql</code> enforces <code>dmarc &lt;&gt; 'fail'</code> first for column 3 (<code>review_valid_anchor</code> stays blocked on <code>dmarc=fail</code> even for local submission).*</p>
+      </div>
+
+      <nav class="docs-pager" aria-label="Adjacent documentation">
+        <a class="docs-pager-link docs-pager-prev" href="/docs/architecture/"><span>Previous</span><strong>Architecture</strong></a>
+        <a class="docs-pager-link docs-pager-next" href="/docs/threat-model/"><span>Next</span><strong>Threat model</strong></a>
+      </nav>
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-inner">
+      <p>
+        <strong>Dokimasia</strong> · Open-source, self-hosted email security under
+        <a id="doc-decision-flow-footer-license-link" href="https://www.gnu.org/licenses/agpl-3.0.html">AGPL-3.0-or-later</a>
+      </p>
+      <div class="footer-links">
+        <a id="doc-decision-flow-footer-home-link" href="/">Overview</a>
+        <a id="doc-decision-flow-footer-compare-link" href="/compare/">Compare</a>
+        <a id="doc-decision-flow-footer-docs-link" href="/docs/">Documentation</a>
+        <a id="doc-decision-flow-footer-llms-link" href="/llms.txt">llms.txt</a>
+        <a id="doc-decision-flow-footer-github-link" href="https://github.com/rvleij/dokimasia">GitHub</a>
+        <a id="doc-decision-flow-footer-security-link" href="https://github.com/rvleij/dokimasia/blob/main/SECURITY.md">Security Policy</a>
+      </div>
+    </div>
+    <p class="disclaimer">
+      Independent open-source project. Not affiliated with, endorsed by, or connected to any commercial email security vendor.
+    </p>
+  </div>
+</footer>
+
+<script type="module" src="/assets/site.js"></script>
+<script defer src="https://stats.vleij.com/script.js" data-website-id="01a25abe-e3d8-7505-bdcc-b44b8d94d15c"></script>
+</body>
+</html>

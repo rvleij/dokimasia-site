@@ -1,0 +1,2598 @@
+# Dokimasia — Full Public Documentation
+
+> Single-file Markdown bundle for AI agents. Synced from `rvleij/dokimasia@v2026.12.21.1 (9180ddf)` on 2026-12-26.  
+> Website: https://dokimasia.dev/ · Docs Hub: https://dokimasia.dev/docs/ · Compact index: https://dokimasia.dev/llms.txt · Repo: https://github.com/rvleij/dokimasia
+
+
+# Dokimasia
+
+**Dokimasia** is a self-hosted email security reviewer for personal, family, and small-team IMAP mailboxes (Mailcow/Dovecot, Fastmail, Gmail via App Password, and standard IMAP servers).
+
+**Website:** [dokimasia.dev](https://dokimasia.dev) · **Issues:** [GitHub Issues](https://github.com/rvleij/dokimasia/issues) · **Security:** [`SECURITY.md`](https://github.com/rvleij/dokimasia/blob/main/SECURITY.md) · **License:** AGPL-3.0-or-later
+
+Think of Dokimasia as a private second pair of eyes on your inbox. It watches incoming mail over IMAP, combines deterministic security checks with AI review and per-mailbox history, and catches phishing, business email compromise (BEC), fake invoices, bank-account (IBAN) swaps, malicious attachments, and multi-message scams that build trust before pivoting.
+
+> **Hard safety boundary:** Zero SMTP sending, zero replies, and zero silent deletion. Dokimasia never marks mail as read (`\Seen`), never overwrites flags or stars you set yourself, and never auto-moves mail to `Junk`. It only flags suspicious messages and optionally moves confirmed high-risk threats to `AI Quarantine` after verifying the copy landed safely.
+> *(Outlook.com / Hotmail / Microsoft 365 requires OAuth2 and is not currently supported.)*
+
+---
+
+## What It Does
+
+- **Fast screening with deep follow-up:** Every arriving email is screened in under ~2 seconds using deterministic checks and a fast triage model. Uncertain messages (~5–15% of traffic) are handed to a background AI Investigator equipped with read-only mailbox search, DNS/domain-age checks, and optional website IBAN verification.
+- **Deterministic safety seatbelt:** Prompt injection hidden inside an email can never clear hard security findings—such as a failed brand authentication check, a changed bank account number, a lookalike domain, a malicious link, or an active attachment payload.
+- **Conversation, contact & payment memory:** Learns each mailbox's normal correspondents, writing patterns, and bank accounts (including a read-only 180-day backfill) without storing raw email bodies or OCR text in PostgreSQL. Spots reply-address shifts, dormant-thread revivals, display-name impersonation, and swapped IBANs while staying quiet on routine mail and newsletters.
+- **Offline attachment inspection & `Sent` Watch:** An optional offline sandbox (no network access) inspects PDFs, QR codes, images via offline OCR (`en`/`nl`/`de`), SVGs, calendar invites, and Office files. Outbound `Sent` Watch alerts you immediately if you reply to a suspected phishing thread.
+- **Private web portal & flexible alerts:** Review flagged mail, approve or revoke bank accounts, and inspect timelines in English, Dutch, or German. Push alerts via `ntfy`, Home Assistant/webhooks, Telegram, or Matrix; expose the portal privately via Tailscale Serve, built-in password login, or a reverse proxy.
+
+---
+
+## Measured Detection Performance
+
+Dokimasia ships reproducible offline replay suites (`scripts/replay_false_positives.py` and `scripts/replay_gap_suite.py --benchmark`) to test detection quality and false alarms before every release:
+
+| Offline Benchmark (Deterministic Synthetic Corpus) | Result | What It Measures |
+|---|---|---|
+| **Safety seatbelt & false-positive replay** (200 cases) | **67 / 67** harmful caught (**0** missed)<br>**3 / 81** benign false alarms (**3.7%**, down from 21/81 after Investigator review) | End-to-end rules + triage + Investigator lowering across invoices, auth, brands, payments, newsletters, and threads |
+| **Multi-mailbox policy & IMAP safety probes** | **8 / 8** preset probes passed<br>**14 / 14** mailbox safety checks passed | Adaptation across personal, billing, and support mailboxes; zero `\Seen` or human-flag mutations |
+| **Attack & benign gap suite** (28 cases) | **20 / 20** attacks caught (**100%**)<br>**0 / 8** benign false alarms | QR/OCR lookalikes, Office remote templates, abused SaaS links, callback phishing, dormant threads, email bombing |
+| **Multi-turn conversation-pivot replay** (5 paired sequences, 17 turns) | **7 / 7** first risky turns caught<br>**0 / 7** missed harmful · **0 / 7** benign false alarms | Benign relationship buildup that later pivots to BEC, credential theft, or scam vs. routine continuation (with and without history) |
+| **Automated test suite** | **3,200+** unit & **3,300** PostgreSQL 17 integration tests | Includes a 2,304-case deterministic lowering contract matrix and real non-superuser DB role isolation tests |
+
+*Note: Offline replay suites use synthetic fixtures with fixed model opinions to prevent regressions and cannot by themselves establish live field rates across every real mailbox.*
+
+---
+
+## Architecture: How It Works
+
+Dokimasia runs as a small set of isolated, non-root, read-only Docker containers (multi-arch `linux/amd64` + `linux/arm64`) with Linux seccomp filtering enabled by default:
+
+```text
+  IMAP Server (read-only IDLE / BODY.PEEK)
+        │
+        ▼ (via egress-proxy)
+  ┌──────────────────────────┐      Unix socket       ┌──────────────────────────┐
+  │  dokimasia (worker)      │ ◄────────────────────► │  attachment-extractor    │
+  │  - deterministic checks  │  (optional profile)    │  (offline, no network,   │
+  │  - baselines & Stage 1   │                        │   bubblewrap + OCR)      │
+  │  - Stage 2 Investigator  │                        └──────────────────────────┘
+  │  - Sent Watch            │
+  └───────┬──────────┬───────┘
+          │          │  internal egress_net (no direct internet/LAN route)
+          │          ▼
+          │   ┌──────────────────────────┐
+          │   │  egress-proxy            │ ──► Allowlisted IMAP, LLM, alerts,
+          │   │  - per-role allowlists   │     public GET broker (RDAP/IBAN),
+          │   │  - local DNS forwarder   │     and your host DNS (zero DoH)
+          │   └──────────────────────────┘
+          ▼  db_worker_net (least-privilege DB logins, zero owner creds)
+  ┌──────────────────────────┐      db_portal_net     ┌──────────────────────────┐
+  │  PostgreSQL 17 + pgvector│ ◄────────────────────► │  portal (web UI)         │
+  │  (metadata & baselines;  │                        │  - read-only views & RPC │
+  │   optional per-mailbox   │      db_worker_net     ├──────────────────────────┤
+  │   Row-Level Security)    │ ◄────────────────────► │  ops (digests & feeds;   │
+  └──────────────────────────┘                        │   zero IMAP credentials) │
+                                                      └──────────────────────────┘
+```
+
+- **Compartmentalized by default:** Runtime containers never hold database owner passwords, `ops` holds zero IMAP passwords, and ordinary services (`dokimasia`, `ops`, `portal`, `watchdog`, `status`) have zero Docker socket access.
+- **Controlled outbound traffic:** Workers and background jobs sit on an internal Docker network behind `egress-proxy`, which automatically allows your configured IMAP, LLM (including local LAN Ollama), and notification endpoints while blocking unexpected LAN or internet pivoting.
+- **Optional per-mailbox isolation:** Multi-mailbox setups can run one container, state volume, and PostgreSQL 17 Row-Level Security login per mailbox (`python3 -m dokimasia.compose_isolation generate --write-env`) so Mailbox A cannot read or modify Mailbox B's data.
+- **Optional profiles:** Add `--profile attachments` for the offline attachment sandbox and `--profile operator` for host/container health monitoring via a single secret-free `admin` controller. See [`docs/architecture.md`](https://github.com/rvleij/dokimasia/blob/main/docs/architecture.md) and [`docs/hardening-isolation.md`](https://github.com/rvleij/dokimasia/blob/main/docs/hardening-isolation.md).
+
+---
+
+
+---
+
+<!-- Source: https://github.com/rvleij/dokimasia/blob/main/docs/getting-started.md | HTML: https://dokimasia.dev/docs/getting-started/ -->
+
+# Getting Started & Installation
+
+This guide gets a self-hosted [Dokimasia](https://dokimasia.dev) stack running with Docker Compose in about 5 minutes.
+
+Dokimasia uses **PostgreSQL 17 + pgvector** (bundled in [`compose.yaml`](https://github.com/rvleij/dokimasia/blob/main/compose.yaml)), pulls multi-arch (`linux/amd64` + `linux/arm64`) GHCR images by default, applies migrations automatically at startup, and supports **English** (`en`), **Dutch** (`nl`), and **German** (`de`).
+
+---
+
+## Prerequisites
+
+1. **Docker Engine + Docker Compose >= 2.24.0** (`docker compose version`).
+2. **An IMAP mailbox** — standard IMAP (`Mailcow/Dovecot`, `Fastmail`, generic IMAP with an **IMAP-only app password**) or **Gmail / Google Workspace** (App Password). *(Outlook.com / Hotmail / Microsoft 365 requires OAuth2 and is not supported.)* See [**IMAP Provider Setup**](https://dokimasia.dev/docs/imap-providers.md).
+3. **An OpenAI-compatible LLM API key** (Ollama Cloud, OpenAI, OpenRouter, DeepInfra, or local Ollama/vLLM). See [**LLM Models & Provider Guide**](https://dokimasia.dev/docs/llm-providers.md).
+
+---
+
+## Step 1: Clone the Repository
+
+```bash
+git clone https://github.com/rvleij/dokimasia.git
+cd dokimasia
+```
+
+> **Security rule:** Never commit `.env`, `config/instance.toml`, or `config/mailboxes/`. Keep secrets in `.env` (`chmod 600`); TOML files accept only `*_env` or `*_file` references and reject inline secrets.
+
+---
+
+## Step 2: Generate Configuration & `.env`
+
+### Guided Setup Wizard (Recommended)
+
+Run the built-in wizard (Python 3.12+ or `dokimasia-init`) to generate `.env` (`chmod 600` with random DB passwords, runtime role passwords, egress tokens, portal keys, and `scrypt` login hash), `config/instance.toml`, and `config/mailboxes/primary.toml`:
+
+```bash
+# Generic / self-hosted IMAP:
+python3 -m dokimasia.init_cli
+
+# Or Gmail App Password preset:
+python3 -m dokimasia.init_cli --provider gmail
+```
+
+*(No Python 3.12 on your host? Run the wizard via Docker:)*
+```bash
+docker run --rm -it --entrypoint python --user "$(id -u):$(id -g)" \
+  -e PYTHONPATH=/app -v "$PWD:/work" -w /work \
+  ghcr.io/rvleij/dokimasia:latest -m dokimasia.init_cli
+```
+
+Fill in your real `DOKIMASIA_IMAP_PW_PRIMARY` and `OPENAI_API_KEY` inside `.env`.
+
+### Manual Setup (Alternative)
+
+```bash
+mkdir -p config/mailboxes && chmod 755 config config/mailboxes
+cp .env.example .env && chmod 600 .env
+cp config/instance.example.toml config/instance.toml && chmod 644 config/instance.toml
+cp config/mailbox.example.toml config/mailboxes/primary.toml && chmod 644 config/mailboxes/primary.toml
+```
+
+Update all three files before starting:
+1. **`.env`**: replace every placeholder (`POSTGRES_PASSWORD`/`PGPASSWORD`, `DOKIMASIA_{CARDS,WORKER,OPS,MONITOR,BACKUP}_PGPASSWORD`, `DOKIMASIA_CARD_SECRET`, `DOKIMASIA_PORTAL_SESSION_SECRET`, `DOKIMASIA_IMAP_PW_PRIMARY`, `OPENAI_API_KEY`), set `DOKIMASIA_EGRESS_TOKEN_{WORKER,OPS,WATCHDOG,ADMIN}` (`openssl rand -hex 24` each), and generate a colon-delimited `scrypt` hash for `DOKIMASIA_PORTAL_PW_ADMIN`:
+   ```bash
+   python3 -m dokimasia.decision_access --hash-password
+   ```
+2. **`config/instance.toml`**: set `[mailboxes.primary].address`, `[instance].timezone`, `[instance].language` (`en`, `nl`, or `de`), and `[portal].auth_mode`.
+3. **`config/mailboxes/primary.toml`**: set `[imap].host`, `[imap].mailbox`, **`[imap].authserv_id`** (exact hostname before `;` in your provider's topmost `Authentication-Results` header), `[folders].spam` (`"auto"`, `"Spam"`, or `"Junk"`), and `[llm]`.
+
+Then generate and verify the scoped service environment lists and egress allowlist (repeat this after any TOML `*_env` or provider URL change):
+
+```bash
+python3 -m dokimasia.service_env
+docker compose config --format json | python3 -m dokimasia.service_env --check
+```
+
+For headless LAN/VPN access, see [**LAN / VPN Setup (`basic_session`)**](https://dokimasia.dev/docs/hosting-lan-session.md); for automatic HTTPS with zero open ports, see [**Tailscale Serve**](https://dokimasia.dev/docs/hosting-tailscale.md).
+
+### Choosing LLM Models (Quick Tips)
+
+| Setup | `[llm]` (Fast intake — 100% of mail) | `[investigator_llm]` (~5–15% uncertain slice) |
+|---|---|---|
+| **Two-tier cloud (Recommended)** | Fast non-reasoning model (`deepseek-v4.1-flash`, `gpt-4o-mini`) | Distinct reasoning family (`max_tokens = 0`, `temperature = "omit"`, `reasoning_effort = "medium"` or `"high"`) |
+| **Simplest start** | One fast model | *(Omit — inherits `[llm]`)* |
+| **100% local (zero egress)** | Local Ollama / vLLM 8B–14B | Local 24B–32B+ *(or omit)* |
+
+Keep `[llm]` fast (set `reasoning_effort = "none"` or `"low"` on hybrid models so they don't default to heavy thinking) and set `max_tokens = 0` + `temperature = "omit"` on `[investigator_llm]`. For local Ollama, set `OLLAMA_API_KEY=ollama` in `.env`. See [**LLM Models & Provider Guide**](https://dokimasia.dev/docs/llm-providers.md).
+
+---
+
+## Step 3: Start Dokimasia
+
+```bash
+docker compose up -d
+docker compose ps -a
+```
+
+*(To build locally from source instead of pulling GHCR images, add `-f compose.build.yaml --build`.)*
+
+On startup, Docker Compose runs:
+1. `postgres` (`pgvector/pgvector:0.8.7-pg17-trixie`).
+2. `migrate` (one-shot): creates least-privilege database roles and applies SQL migrations (`001`–`031`).
+3. `egress-proxy`: internal-network allowlist proxy, `GET`-only lookup broker, and bounded `:5353` DNS forwarder.
+4. `dokimasia`: per-mailbox worker (live `< 2s` triage, 30-day catch-up, Investigator, `Sent` Watch, hourly `baseline`, 15-min `profile-backfill`).
+5. `ops`: IMAP-free, socketless scheduler (digests, alerts, relation/tactic/intel/calibration jobs).
+6. `portal`: read/decision web UI on `http://127.0.0.1:8793/` (`dokimasia_cards` role).
+
+Verify portal health:
+
+```bash
+curl --retry 30 --retry-connrefused --retry-all-errors --retry-delay 2 --max-time 5 -fsS http://127.0.0.1:8793/healthz
+# Expected: ok
+```
+
+### Verify scheduled work
+
+Confirm `migrate` exited `0`, `postgres` stayed healthy, and both worker jobs (`baseline`, `profile-backfill`) and `ops` jobs (`baseline-relation`, `digest`) report return code `0`:
+
+```bash
+docker compose exec -T dokimasia python - <<'PY'
+import json
+from pathlib import Path
+jobs = json.loads(Path("/state/worker-scheduler.json").read_text())["jobs"]
+for name in ("baseline", "profile-backfill"):
+    job = jobs.get(name, {})
+    print(name, job.get("returncode"), job.get("finished_at"), job.get("success_at"))
+PY
+
+docker compose exec -T ops python - <<'PY'
+import json
+from pathlib import Path
+jobs = json.loads(Path("/state-ops/scheduler.json").read_text())["jobs"]
+for name in ("baseline-relation", "digest"):
+    job = jobs.get(name, {})
+    print(name, job.get("returncode"), job.get("finished_at"), job.get("success_at"))
+PY
+```
+
+Missing timestamps mean the first run hasn't finished yet (`digest` runs at or after `08:00` in your configured timezone). For failures, inspect `docker compose logs --tail=80 dokimasia ops egress-proxy` locally (keep logs private). If PostgreSQL restarted during initial setup, see [Interrupted PostgreSQL bootstrap](https://dokimasia.dev/docs/updating.md#interrupted-postgresql-bootstrap).
+
+Open `http://127.0.0.1:8793/` in your browser (or via SSH port forward / Tailscale Serve):
+
+![Dokimasia Portal Overview dashboard](https://dokimasia.dev/assets/images/portal-overview.png)
+
+### Initial Catch-Up & `[limits]`
+
+Startup anchors at the inbox tip so new mail is protected immediately, then quietly triages up to `initial_triage_days = 30` / `initial_triage_max_mails = 500` newest-first with push alerts suppressed (set `initial_triage_days = 0` for live-only). If older mail remains, you can run scoped catch-up batches from **Overview** or **Senders & Learning**.
+
+### Standard (`runtime`) vs. Attested (`attested`) Images
+
+| Image (GHCR default) | Docker Hub mirror | Target | When to use |
+|---|---|---|---|
+| `ghcr.io/rvleij/dokimasia` | `rvleij/dokimasia` | `runtime` | **Default** (`migrate`, `egress-proxy`, `dokimasia`, `ops`, `portal`) |
+| `ghcr.io/rvleij/dokimasia-extractor` | `rvleij/dokimasia-extractor` | `runtime` | **Optional attachment sandbox** (`--profile attachments`) |
+| `ghcr.io/rvleij/dokimasia-attested` | `rvleij/dokimasia-attested` | `attested` | **`--profile operator`** (`admin`, `watchdog`, `status`) or attested fleets ([Release Playbook](https://github.com/rvleij/dokimasia/blob/main/docs/release-playbook.md)) |
+| `ghcr.io/rvleij/dokimasia-extractor-attested` | `rvleij/dokimasia-extractor-attested` | `attested` | Attested fleets with attachment extraction |
+
+To use Docker Hub instead of GHCR, set `DOKIMASIA_IMAGE`, `DOKIMASIA_EXTRACTOR_IMAGE`, and `DOKIMASIA_OPERATOR_IMAGE` in `.env` (`docker.io/rvleij/...:latest`).
+
+---
+
+## Step 4: Multi-Mailbox Setup & Role Profiles
+
+Add `[mailboxes.<label>]` sections in `config/instance.toml` with matching files in `config/mailboxes/`. Each mailbox gets its own isolated worker process, optional `alert_recipient`, portal scope, and `[mailbox_profile]` (`policy_preset = "strict_personal" | "balanced" | "business_ap" | "inbound_support"` and `role_description`).
+
+For container-level secret, volume, and PostgreSQL 17 Row-Level Security isolation between mailboxes, generate per-mailbox services:
+
+```bash
+python3 -m dokimasia.compose_isolation generate --write-env
+docker compose -f compose.yaml -f compose.isolated.yaml up -d
+```
+
+---
+
+## Step 5: Optional Features
+
+### Offline Attachment Sandbox (`--profile attachments`)
+
+Inspect PDFs, QR codes, images via offline Tesseract OCR (`eng`/`nld`/`deu`), `.svg`, `.ics`, and Office XML inside a `network_mode: none` + `bubblewrap` container:
+
+```bash
+# Set [features].attachment_extractor = true in config/instance.toml, then:
+DOKIMASIA_ATTACHMENT_EXTRACTION=1 docker compose --profile attachments up -d
+```
+
+> **Ubuntu 24.04+ (`AppArmor` + unprivileged userns):** Ubuntu 24.04 sets `kernel.apparmor_restrict_unprivileged_userns=1`, which blocks `bubblewrap` under Docker's default AppArmor profile. If `attachment-extractor` reports `unhealthy`, add a local `compose.attachments-apparmor.yaml` keeping `no-new-privileges:true`, `seccomp=./deploy/seccomp-extractor.json`, `cap_drop: [ALL]`, `read_only: true`, and `network_mode: none`:
+> ```yaml
+> services:
+>   attachment-extractor:
+>     security_opt: !override
+>       - no-new-privileges:true
+>       - apparmor=unconfined
+>       - seccomp=./deploy/seccomp-extractor.json
+> ```
+> Start with `DOKIMASIA_ATTACHMENT_EXTRACTION=1 docker compose -f compose.yaml -f compose.attachments-apparmor.yaml --profile attachments up -d` (and set `[features].extractor_apparmor = "unconfined"` if using `--profile operator`). See [`docs/attachment-extraction.md`](https://dokimasia.dev/docs/attachment-extraction.md).
+
+### Web Search & Website IBAN Verification
+
+Enable `[features].web_verification = true` and `[web_search]` (`brave`, `searxng`, or `tavily`) in `config/instance.toml`, add any API key to `.env`, then update the service environment and recreate `egress-proxy` + `dokimasia`:
+
+```toml
+[features]
+web_verification = true
+
+[web_search]
+provider = "brave"                 # "brave" | "searxng" | "tavily"
+api_key_env = "BRAVE_SEARCH_API_KEY"
+allow_canonical_domain_fetch = true
+daily_budget_per_mailbox = 25
+```
+
+```bash
+python3 -m dokimasia.service_env
+docker compose up -d egress-proxy dokimasia
+```
+
+### Seed Public Scam Playbooks (Optional)
+
+With `DOKIMASIA_RELATION_LIVE_KEY` (or `DEEPINFRA_API_KEY`) set in `.env` and `egress-proxy` updated via `service_env`:
+
+```bash
+docker compose exec ops python scripts/seed_tactic_memory.py --packs global-en,nl
+```
+
+### Push Notifications & A2A Agents
+
+Configure `[notifications]` (`ntfy`, `webhook`, `telegram`, `matrix`) or `[features].a2a_agents = true` ([`docs/a2a-agents.md`](https://dokimasia.dev/docs/a2a-agents.md)) in `config/instance.toml`, add credentials to `.env`, then regenerate the egress allowlist and recreate affected services:
+
+```bash
+python3 -m dokimasia.service_env
+docker compose up -d egress-proxy ops dokimasia
+```
+
+See [**Quiet Hours**](https://dokimasia.dev/docs/decision-quiet-hours.md) and [**Home Assistant Alerts**](https://dokimasia.dev/docs/home-assistant.md).
+
+---
+
+## Step 6: Safe Rollout (`dark` -> `card_only` -> `flag_only` -> `move`)
+
+In `config/mailboxes/<label>.toml` under `[actions]`:
+
+1. **`mode = "dark"`:** Logs verdicts in the portal without modifying IMAP flags or folders. Verify `SPF/DKIM/DMARC` and `authserv_id` in **Mail Stream**.
+2. **`mode = "card_only"`:** Publishes portal cards and push alerts without automatic IMAP writes (also used when pausing writes in the portal).
+3. **`mode = "flag_only"`:** Flags warnings in `INBOX` (`Dokimasia-*` keywords / Apple Mail colors / Gmail `Dokimasia/<State>` labels).
+4. **`mode = "move"`:** Keeps `suspicious` mail flagged in `INBOX` and moves confirmed `phishing` (or independently supported Investigator phishing upgrades on unread mail) to `AI Quarantine`, preserving `\Seen` and human stars.
+
+After changing mailbox TOML settings: `docker compose restart dokimasia`.
+
+---
+
+## Troubleshooting
+
+- **`PermissionError` on `/config/instance.toml`:** Containers run as UID `10001`. Keep `./config` readable (`0755` dirs, `0644` TOML files), run `python3 -m dokimasia.service_env`, and run `docker compose up -d`.
+- **Login rejected (`401`) with `basic_session`:** Generate a colon-delimited hash (`scrypt:16384:8:1:...`) via `python3 -m dokimasia.decision_access --hash-password`, store it in `DOKIMASIA_PORTAL_PW_ADMIN`, and recreate `portal`.
+- **`SPF/DKIM/DMARC` shows `none/none/none`:** `[imap].authserv_id` does not match the exact host before `;` in your provider's topmost `Authentication-Results` header. See [**IMAP Provider Setup**](https://dokimasia.dev/docs/imap-providers.md).
+- **Provider connection fails (`egress failure`):** Run `python3 -m dokimasia.service_env` and recreate `egress-proxy` alongside `dokimasia`/`ops`. Check `docker compose logs --since 30m egress-proxy`.
+- **`attachment-extractor` unhealthy on Ubuntu 24.04+:** Apply `compose.attachments-apparmor.yaml` under Step 5.
+- **LLM truncation (`max_tokens`) or HTTP `400` on `temperature`:** Set `max_tokens = 0` and `temperature = "omit"` in `[investigator_llm]`, and use a fast non-reasoning model in `[llm]`.
+
+
+
+---
+
+<!-- Source: https://github.com/rvleij/dokimasia/blob/main/docs/imap-providers.md | HTML: https://dokimasia.dev/docs/imap-providers/ -->
+
+# IMAP Provider Setup Guide
+
+Dokimasia works with any standards-compliant IMAP server over TLS (`IMAPS`, port `993`). It **never requires SMTP credentials** and operates solely through non-destructive IMAP commands (`BODY.PEEK[]`, `FLAGS`, `Message-ID`-verified `COPY`, and guarded `EXPUNGE`).
+
+This guide covers provider-specific settings for:
+- **Mailcow / Dovecot** (self-hosted, with Rspamd)
+- **Fastmail** (Dovecot/Cyrus-compatible, custom keywords supported)
+- **Gmail / Google Workspace** (App Password, `Dokimasia/<State>` labels via `X-GM-EXT-1`, optional labels-only or `\Flagged` + database-backed unflagging)
+- **Generic IMAP** (Proton Bridge, iCloud, Migadu, Mailbox.org, Posteo, etc.)
+
+*(Not supported: **Outlook.com / Hotmail / Microsoft 365** — Microsoft retired Basic Auth / App Passwords for IMAP and requires OAuth2. Microsoft OAuth2 will only be considered if users explicitly request it.)*
+
+*(After adding or changing `[imap].host` / `port`, run `python3 -m dokimasia.service_env` and recreate `egress-proxy` + `dokimasia` so the egress proxy permits the new IMAP endpoint.)*
+
+---
+
+## Key Provider Differences
+
+| Capability | Mailcow / Dovecot | Fastmail | Gmail (App Password) | Generic IMAP |
+|---|---|---|---|---|
+| Host / Port | `mail.yourdomain.tld:993` | `imap.fastmail.com:993` | `imap.gmail.com:993` | Provider IMAPS `:993` |
+| `Authentication-Results` (`authserv_id`) | Your mail server hostname | Exact host token from your header (e.g. `mx1.messagingengine.com`) | `mx.google.com` | Exact first token before `;` in raw header |
+| `X-Spamd-Result` (`features.rspamd_headers`) | `true` / `"auto"` | `false` | `false` | `false` (unless Rspamd runs at your edge) |
+| Recommended `idle_seconds` | `1500` | `1200` | `1200` *(under Gmail's ~29 min timeout)* | `1200`–`1500` |
+| Custom color flags (`$MailFlagBit*`) | Supported (`PERMANENTFLAGS \*`) | Supported (`PERMANENTFLAGS \*`) | Not supported — mirrors state to `Dokimasia/<State>` Gmail labels (`X-GM-EXT-1`) alongside `\Flagged` (or labels-only with `gmail_star_warnings = false`) and ledger unflagging | Auto-detected from `PERMANENTFLAGS` |
+| Folder discovery (`Sent`, `Archive`, `Spam`) | RFC 6154 `SPECIAL-USE` + standard names | RFC 6154 `SPECIAL-USE` + `Spam` | Automatic RFC 6154 `SPECIAL-USE` across locales (`[Gmail]` / `[Google Mail]`) | RFC 6154 `SPECIAL-USE` or explicit config |
+| Spam / Junk folder (`[folders].spam`) | `Junk` | `Spam` | `"auto"` *(resolves `[Gmail]/Spam`, `[Google Mail]/Spam`, etc.)* | Check provider list or `"auto"` |
+| Quarantine folder (`[folders].review`) | `AI Quarantine` *(or `AI Reviewed`)* | `AI Quarantine` | `AI Quarantine` (created as Gmail label) | `AI Quarantine` |
+
+---
+
+## How Dokimasia Handles Server Capabilities Automatically
+
+### 1. Optional `X-Spamd-Result` Headers
+Mailcow and self-hosted Rspamd setups attach an `X-Spamd-Result` header with scanner scores and symbols. Hosted services like Fastmail and Gmail do not.
+
+Set `rspamd_headers = false` in `[features]` inside `config/instance.toml`:
+
+```toml
+[features]
+rspamd_headers = false
+```
+
+When disabled:
+- Rule checks skip Rspamd score/symbol rules cleanly without raising any missing-scanner warning.
+- AI prompts inform the classifier that Rspamd telemetry is absent for this provider so it evaluates headers, links, attachments, and body text neutrally.
+
+### 2. Dokimasia Mailbox Markers: `Dokimasia-*` Keywords, Gmail Labels, Apple Mail Colours & `\Flagged`
+Dokimasia shows its verdict **inside the mailbox**, so family members who never open the Portal or Matrix can see it too. Each message carries **at most one** Dokimasia state:
+
+| State | Meaning | IMAP keyword | Gmail label (default) | `\Flagged` / Star |
+|---|---|---|---|---|
+| Checked *(opt-in)* | Dokimasia reviewed it and found nothing (final verdict) | `Dokimasia-Checked` | `Dokimasia/Checked` | never |
+| Review | Have a closer look | `Dokimasia-Review` | `Dokimasia/Review` | yes (yellow) |
+| Suspicious | Be careful | `Dokimasia-Suspicious` | `Dokimasia/Suspicious` | yes (orange) |
+| Phishing | Do not act on it (moved to `AI Quarantine` in `move` mode) | `Dokimasia-Phishing` | `Dokimasia/Phishing` | yes (red) |
+
+The default experience is unchanged: **no marker = nothing found**, **flag = be careful**, **moved to `AI Quarantine` = really look out**. Switching state always removes the previous one (a warning removes `Dokimasia-Checked`; "This is legitimate" or an Investigator downgrade swaps the warning for `Dokimasia-Checked` when enabled).
+
+**Custom-keyword servers** (`\*` in `PERMANENTFLAGS`: Dovecot, Mailcow, Fastmail, Cyrus): Dokimasia sets `\Flagged`, Apple Mail's colour bits (`$MailFlagBit0/1/2`, unless `apple_mail_colours = false`) and the `Dokimasia-<State>` keyword. The warning keyword is the proof that Dokimasia (not you) set the flag; it is required before any automatic unflag, Investigator/Clawback upgrade or quarantine move. `Dokimasia-Checked` is **never** ownership proof, so a star you add to a Checked mail stays yours. Optional Thunderbird tags (`$label1`/`$label2`/`$label4`) remain available via `[actions].thunderbird_labels = true`.
+
+**Gmail IMAP** (no custom keywords): Dokimasia sets `\Flagged` (Star) and, when the server advertises `X-GM-EXT-1`, mirrors the state as a Gmail label (`gmail_labels = true`, prefix `gmail_label_prefix = "Dokimasia"`, or per-state overrides such as `gmail_label_checked = "Dokimasia/Gecontroleerd"`). Set `gmail_star_warnings = false` for labels-only warnings (no Star). Only labels in Dokimasia's own namespace are ever removed; your labels are never touched. Before clearing a Star, Dokimasia verifies ownership in its PostgreSQL decision and action ledgers — human-starred messages stay untouched, and Gmail labels are never treated as ownership proof for the Star.
+
+#### Opt-in "Checked" marker (`mark_checked = true`)
+- Applied only on a **final clean verdict**: never while a deep Investigator review is pending (the Investigator stamps it when it confirms the mail is clean), never in `dark` mode, never during observe-only catch-up, and never for `skip_review` mail.
+- Never sets `\Flagged` or `\Seen`; it is removed again if the Investigator later upgrades the mail to a warning.
+- Mailboxes configured in `card_only` mode — or paused in `card_only` by the safety circuit-breaker / Portal pause toggle — skip `Dokimasia-Checked` like every other automatic IMAP write.
+- **Capability-adaptive durable outbox:** Every non-dark PostgreSQL mailbox uses the durable `profile_action_outbox` with crash-safe checkpoints and automatic circuit-breaker pausing on uncertain IMAP acknowledgements. Servers advertising `CONDSTORE` + `UIDPLUS` + `\*` (Dovecot, Mailcow, Fastmail, Cyrus) use **Tier A** conditional `UNCHANGEDSINCE` + `COPYUID` + `UID EXPUNGE`; Gmail (`X-GM-EXT-1`, `[Gmail]/Spam`) and generic IMAP servers use **Tier B** with SHA-256 digest readback, Gmail label mirroring, ledger-proven flag ownership, and guarded `safe_expunge`.
+
+#### Client compatibility
+
+| Client | Warnings | `Dokimasia-Checked` |
+|---|---|---|
+| **Thunderbird** | Flag star; `Dokimasia-*` visible as tags after adding them under *Settings → Tags* (or enable `thunderbird_labels` for coloured `$label*` tags) | Visible as a tag once added under *Tags* |
+| **FairEmail** | Flag (coloured from Apple Mail bits) and `Dokimasia-*` shown as keyword labels | Shown as a keyword label |
+| **Gmail** (web/app) | Star + `Dokimasia/<State>` label (or labels-only) | `Dokimasia/Checked` label |
+| **Apple Mail** | Coloured flag (yellow/orange/red) | **Not visible**: Apple Mail hides custom IMAP keywords |
+
+FairEmail displays the raw Apple Mail colour bits (`$MailFlagBit0/1/2`) as keywords and localises Thunderbird `$label1..5` tags (e.g. "Belangrijk" in Dutch). If that is noisy, set `apple_mail_colours = false` (flags then show uncoloured in Apple Mail) and keep `thunderbird_labels = false`.
+
+#### Thunderbird setup (`user.js` / Tags)
+Unlike FairEmail (which displays every IMAP keyword automatically), **Thunderbird** stores unknown IMAP keywords in its local `.msf` index but **hides them in the UI** until they are defined under `mailnews.tags.<lowercase-key>.*`.
+
+Add the tags manually via *Settings → General → Tags* or place the following in `<Thunderbird profile>/user.js` while Thunderbird is closed (then restart Thunderbird and ensure the *Tags* column is visible). Note that Thunderbird matches tag preference keys in **lowercase** (`dokimasia-checked`, not `Dokimasia-Checked`):
+
+```js
+// Dokimasia IMAP state keywords (loaded by Thunderbird on startup)
+user_pref("mailnews.tags.dokimasia-checked.tag", "Dokimasia Checked");
+user_pref("mailnews.tags.dokimasia-checked.color", "#2E8B57");
+
+user_pref("mailnews.tags.dokimasia-review.tag", "Dokimasia Review");
+user_pref("mailnews.tags.dokimasia-review.color", "#3366FF");
+
+user_pref("mailnews.tags.dokimasia-suspicious.tag", "Dokimasia Suspicious");
+user_pref("mailnews.tags.dokimasia-suspicious.color", "#FF9900");
+
+user_pref("mailnews.tags.dokimasia-phishing.tag", "Dokimasia Phishing");
+user_pref("mailnews.tags.dokimasia-phishing.color", "#CC0000");
+
+// Optional: legacy $Dokimasia* keywords from versions before #112
+// user_pref("mailnews.tags.$dokimasiareview.tag", "$Dokimasia Review");
+// user_pref("mailnews.tags.$dokimasiareview.color", "#3366FF");
+// user_pref("mailnews.tags.$dokimasiasuspicious.tag", "$Dokimasia Suspicious");
+// user_pref("mailnews.tags.$dokimasiasuspicious.color", "#FF9900");
+// user_pref("mailnews.tags.$dokimasiaphishing.tag", "$Dokimasia Phishing");
+// user_pref("mailnews.tags.$dokimasiaphishing.color", "#CC0000");
+```
+
+#### Cleaning up old keywords
+Versions before #112 also wrote one keyword per intent (`MGAction<id>`, `MGInv<id>`, `MGClawback<id>`) and `$Dokimasia*` keywords, which clients like FairEmail list as separate labels. They stay recognised read-only (ownership and clean-up), but nothing writes them any more. To remove them, run the opt-in cleanup tool (dry-run by default, FLAGS-only, refuses Trash/Junk, never touches `\Seen`, `\Flagged`, colour bits or your own keywords):
+
+```bash
+python3 scripts/cleanup_imap_keywords.py --config config/mailboxes/<name>.toml                    # dry-run counts
+python3 scripts/cleanup_imap_keywords.py --config config/mailboxes/<name>.toml --migrate-legacy --apply
+```
+
+`MG*<id>` keywords that are the *only* proof Dokimasia set a `\Flagged` are kept (reported as `kept_sole_proof`) so Dokimasia can still remove its own flag later.
+
+In every mode:
+- `\Seen` is **never** set (`EXAMINE` + `BODY.PEEK[]`).
+- If a message is **already `\Flagged`** by a human (no Dokimasia ownership keyword on custom-keyword servers, or lacking ledger proof on Gmail), Dokimasia leaves its flags untouched.
+- If a Dokimasia-owned `suspicious` message (orange) is confirmed `suspicious`, it stays flagged in `INBOX`. When the Investigator upgrades a `suspicious` message to `phishing` (or upgrades `safe`/`review` to `phishing` **with independent evidence**), Dokimasia recolours the Dokimasia-owned flag to red (removing stale colour bits and keywords via conditional store checks) and moves unread messages into `AI Quarantine`. Safe/review → phishing upgrades without independent evidence stay red-flagged in `INBOX`.
+- Quarantine moves copy first, verify destination `Message-ID`, and delete the source copy using single-UID `UID EXPUNGE` when `UIDPLUS` is advertised (or guarded bare `EXPUNGE` otherwise).
+- In `[folders]`, `quarantine` works as an alias for `review` (default `AI Quarantine`; existing `AI Reviewed` folders stay supported), and `spam`, `sent`, and `archive` accept `""` or `"auto"` for automatic RFC 6154 `SPECIAL-USE` discovery.
+
+### 3. Finding Your `authserv_id`
+Dokimasia only trusts `Authentication-Results` headers written by your own receiving mail server (defending against forged `Authentication-Results` headers sent by attackers). Matching uses an **exact string comparison** (wildcards such as `*` are ignored).
+
+To find `[imap].authserv_id`, view the raw source ("Show original") of a normal incoming email and check the topmost `Authentication-Results:` line:
+
+```text
+Authentication-Results: mx.google.com;
+       dkim=pass header.i=@example.org ...;
+       spf=pass ...;
+       dmarc=pass ...
+```
+
+The first token before the semicolon (`mx.google.com` above) is your `authserv_id`.
+
+---
+
+## Provider Configuration Examples
+
+### Mailcow / Self-Hosted Dovecot + Rspamd
+
+```toml
+# config/mailboxes/primary.toml
+[imap]
+host = "mail.example.com"
+port = 993
+mailbox = "alice@example.com"
+password_env = "DOKIMASIA_IMAP_PW_PRIMARY"
+authserv_id = "mail.example.com"
+idle = true
+idle_seconds = 1500
+
+[folders]
+review = "AI Quarantine"
+spam = "Junk"
+
+[rspamd]
+review_score = 8.0
+```
+
+Create a dedicated **IMAP-only App Password** in Mailcow (*User Settings -> App Passwords -> IMAP only*).
+
+---
+
+### Fastmail
+
+1. In Fastmail: *Settings -> Privacy & Security -> Integrations -> App passwords -> New app password*.
+2. Grant **IMAP only** access (no SMTP, CardDAV, or CalDAV).
+3. Set `rspamd_headers = false` in `config/instance.toml`.
+4. Configure `config/mailboxes/primary.toml`:
+
+```toml
+[imap]
+host = "imap.fastmail.com"
+port = 993
+mailbox = "alice@fastmail.com"
+password_env = "DOKIMASIA_IMAP_PW_PRIMARY"
+# Use the exact first token before ';' in the topmost Authentication-Results header
+# of a received Fastmail message (no wildcards).
+authserv_id = "mx1.messagingengine.com"
+idle = true
+idle_seconds = 1200
+
+[folders]
+review = "AI Quarantine"
+spam = "Spam"
+```
+
+---
+
+### Gmail / Google Workspace (App Password)
+
+Gmail works cleanly as a first-class provider alongside self-hosted IMAP servers.
+
+1. Enable **2-Step Verification** on the Google Account.
+2. Create a 16-character **App Password** (*Google Account -> Security -> App passwords*) for Dokimasia (no separate "Enable IMAP" toggle is required — Gmail keeps IMAP active automatically).
+3. Generate starter config using the Gmail preset:
+   ```bash
+   python3 -m dokimasia.init_cli --provider gmail
+   # or: dokimasia-init --provider gmail
+   ```
+   Or configure `config/instance.toml` (`rspamd_headers = false`) and `config/mailboxes/primary.toml` manually:
+
+```toml
+[imap]
+host = "imap.gmail.com"
+port = 993
+mailbox = "alice@gmail.com"
+password_env = "DOKIMASIA_IMAP_PW_PRIMARY"
+authserv_id = "mx.google.com"
+idle = true
+idle_seconds = 1200
+
+[folders]
+review = "AI Quarantine"
+# "auto" discovers localized folders via RFC 6154 \Junk (e.g. [Gmail]/Spam or [Google Mail]/Spam).
+spam = "auto"
+# Optional overrides (empty / "auto" discovers localized \Sent and \Archive / \All automatically):
+# sent = ""
+# archive = ""
+```
+
+**Gmail notes & security details:**
+- **Localized folder discovery (RFC 6154 `SPECIAL-USE`):** Dokimasia automatically finds localized Sent, All Mail/Archive, Spam, and Trash folders across Gmail account languages (e.g. `[Gmail]/Sent Mail`, Dutch `[Gmail]/Verzonden berichten` / `[Gmail]/Prullenbak`, or German `[Google Mail]/Gesendet` / `[Google Mail]/Papierkorb`), skipping Trash and Spam during context reads and excluding drafts, self-sent copies in `\All`, and duplicate `Message-ID`s.
+- **`AI Quarantine` & `UIDPLUS` / Auto-Expunge:** `AI Quarantine` appears as a Gmail label. Under `mode = "move"`, Dokimasia copies high-risk messages into `AI Quarantine`, verifies the destination `Message-ID`, and removes the `INBOX` label via single-UID `UID EXPUNGE` (`UIDPLUS`). Quarantined mail stays archived safely under `AI Quarantine` regardless of Gmail Auto-Expunge settings.
+- **Gmail labels (`X-GM-EXT-1`), `\Flagged` (Star) & ledger-backed ownership:** Because Gmail omits custom IMAP keywords, Dokimasia applies native `Dokimasia/<State>` Gmail labels via `X-GM-EXT-1` (`Dokimasia/Review`, `Dokimasia/Suspicious`, `Dokimasia/Phishing`, plus optional `Dokimasia/Checked`). Set `gmail_star_warnings = false` to run in labels-only mode (keeping stars completely untouched); when starring is enabled, Dokimasia applies standard `\Flagged` (Star) and verifies PostgreSQL ledger ownership before any automated unflagging or Investigator quarantine move, leaving your own Gmail stars intact.
+- **Consumer `@gmail.com` vs. Google Workspace custom domains:** Shared consumer domains (`gmail.com`, `googlemail.com`) never gain private own-domain trust, so strangers using `@gmail.com` never bypass first-contact, hidden-HTML, impersonation, or escalation checks. Google Workspace accounts on your own private domain retain private own-domain trust.
+- **App Password scope transparency:** Unlike Mailcow or Fastmail, Google App Passwords apply account-wide rather than IMAP-only. Zero outbound sending on Gmail is guaranteed by Dokimasia's codebase, which contains **zero SMTP client code**.
+
+---
+
+### Generic IMAP Provider (Migadu, Mailbox.org, Posteo, iCloud, Proton Bridge)
+
+1. Enable IMAP and create an app-specific password if available.
+2. Set `rspamd_headers = false` in `config/instance.toml` unless your provider attaches `X-Spamd-Result` headers. Mailboxes without Rspamd work with full feature parity — two-way correspondence checks, context-aware IBAN verification, and Investigator clears all work identically without spam-score headers.
+3. Check one received email's raw headers to confirm `[imap].authserv_id`.
+4. Optionally add a `[mailbox_profile]` section in your mailbox config (`policy_preset` and `role_description`) if this mailbox has a specific role such as billing or customer support.
+5. Start in `mode = "dark"` for 24 hours and check **Mail Stream** in the portal to confirm `SPF/DKIM/DMARC` parse properly before switching to `flag_only` or `move`.
+
+---
+
+### Not Supported: Outlook.com / Hotmail / Microsoft 365
+
+Microsoft retired Basic Authentication / App Passwords for consumer and business Microsoft accounts, requiring OAuth2 (`XOAUTH2`) and Azure/Entra app registrations. Dokimasia focuses on standard IMAP app-password servers and Gmail App Passwords; Microsoft OAuth2 is not supported unless explicitly requested by users.
+
+### Investigating missing authentication evidence
+
+Check the mailbox's Analysis page after normal delivery. For a live message the
+timeline distinguishes an absent stamp, an unmatched receiving host, and a
+matched stamp. A match alone does not establish a pass. Review the separate
+DKIM and DMARC results and whether this message requires either or both.
+Imported and forwarded messages may lack the receiving server's evidence.
+Never substitute a sender's signing domain, a wildcard or a forwarding host
+for the configured trusted edge.
+
+The mailbox warning appears when at least 18 of 20 eligible deliveries (90%
+or more over the retained window, minimum 20) lack a matching host. Retries
+count once. No-header, local, catch-up and unsuccessful runs are excluded.
+Compare the exact host token on fresh incoming messages with
+`[imap].authserv_id` and confirm your provider strips forged edge stamps.
+After a configuration correction check a fresh delivery. The warning ages
+out with the retained observations. It never changes authentication or scores.
+
+
+
+---
+
+<!-- Source: https://github.com/rvleij/dokimasia/blob/main/docs/llm-providers.md | HTML: https://dokimasia.dev/docs/llm-providers/ -->
+
+# LLM Models & Provider Guide
+
+Dokimasia works with any **OpenAI-compatible Chat Completions API** (`/v1/chat/completions` supporting JSON output) — cloud-hosted or 100% local. Deterministic rules, baselines, and authenticated self-mail skips handle routine mail at zero token cost, so pairing the right model to each stage keeps triage fast and affordable.
+
+---
+
+## 1. Two-Tier Model Architecture
+
+Configure both tiers in `config/mailboxes/<label>.toml`:
+
+| Workload | Config / Env | Traffic Share | Ideal Model Class |
+|---|---|---|---|
+| **Fast Intake Triage** | `[llm]` | ~100% of non-skipped mail | Fast, low-cost non-reasoning chat model (`< 2s`, strict JSON, reliable `en`/`nl`/`de`) |
+| **Deep Investigation** | `[investigator_llm]` *(unset fields inherit `[llm]`)* | ~5–15% uncertain / pivot slice | Reasoning or frontier model (up to 8–10 steps across **10 read-only tools**) |
+| **Semantic Tactic Memory** *(optional)* | `DOKIMASIA_RELATION_LIVE_KEY` / `DEEPINFRA_API_KEY` | Cold/flagged/drifting mail | `BAAI/bge-m3` embeddings (`1024`-d, 1.5s fail-open) |
+| **Batch Intent Labeling** *(optional, `ops`)* | `DOKIMASIA_RELATION_LABEL_*` | Unmatched headers only (4/hr, 48/day) | Fast JSON model (default: `deepseek-v4-flash`) |
+
+---
+
+## 2. Recommended Setups
+
+| Profile | `[llm]` (Fast Intake) | `[investigator_llm]` (Deep Investigation) |
+|---|---|---|
+| **Two-tier cloud (Recommended)** | Fast non-reasoning or `"low"`-effort flash model (`deepseek-v4.1-flash`, `gpt-4o-mini`) | Distinct model family reasoning model (`reasoning_effort = "medium"`/`"high"`, `max_tokens = 0`, `temperature = "omit"`) |
+| **Simple single-model cloud** | One fast model (`gpt-4o-mini`, `deepseek-v4.1-flash`) | *(Omit — inherits `[llm]`)* |
+| **100% local / zero egress** | Local Ollama / vLLM 8B–14B (`qwen3:14b`) | Local 24B–32B+ *(or omit)* |
+| **Single gateway key** | Fast flash model on OpenRouter or LiteLLM | Distinct frontier model on OpenRouter or LiteLLM |
+
+> **Tip:** Use a **different model family** for `[investigator_llm]` than `[llm]` to avoid correlated blind spots on prompt injections, impersonation, and Dutch/German phrasing.
+
+---
+
+## 3. Provider Comparison
+
+| Provider | OpenAI-compatible `base_url` | Typical `key_env` | Notes |
+|---|---|---|---|
+| **Ollama Cloud** | `https://ollama.com/v1` | `OLLAMA_API_KEY` | Fast open-weight models (`deepseek-v4.1-flash`, Qwen, GLM) |
+| **OpenAI** | `https://api.openai.com/v1` | `OPENAI_API_KEY` | Automatic prefix caching, strong JSON and multilingual support |
+| **OpenRouter** | `https://openrouter.ai/api/v1` | `OPENROUTER_API_KEY` | Mix distinct model families under one key; supports ZDR routing |
+| **DeepInfra** | `https://api.deepinfra.com/v1/openai` | `DEEPINFRA_API_KEY` | Low-cost open-weight models plus `BAAI/bge-m3` embeddings |
+| **Local Ollama / vLLM** | `http://<lan-ip-or-service>:11434/v1` | `OLLAMA_API_KEY` *(dummy value)* | **Zero third-party egress** (use a routable LAN IP or Compose service name — `127.0.0.1` inside containers refers to the container itself) |
+| **LiteLLM Proxy** | `http://litellm:4000/v1` | `LITELLM_API_KEY` | Centralizes keys, spend caps, and fallback providers |
+
+After adding or changing any LLM or embedding URL, regenerate the egress allowlist and recreate `egress-proxy` plus affected services:
+
+```bash
+python3 -m dokimasia.service_env
+docker compose up -d egress-proxy dokimasia ops
+```
+
+---
+
+## 4. Configuration Examples
+
+Place in `config/mailboxes/primary.toml` (store secrets only in `.env`):
+
+### Example A — Recommended Two-Tier Cloud Split
+
+```toml
+[llm]
+base_url = "https://ollama.com/v1"
+model = "deepseek-v4.1-flash"
+key_env = "OLLAMA_API_KEY"
+timeout = 45
+max_body_chars = 6000
+max_tokens = 0                         # safe if "low" emits thinking tokens (or 2000 with "none")
+reasoning_effort = "low"               # set "none" or "low" explicitly on hybrid models
+temperature = 0.0
+
+[investigator_llm]
+# Inherits base_url / key_env from [llm] unless overridden
+model = "glm-5.4"                      # or e.g. "openai/gpt-6.1-sol" via OpenRouter
+timeout = 180
+max_tokens = 0                         # prevent thinking tokens from truncating JSON
+reasoning_effort = "high"              # "low" | "medium" | "high"
+temperature = "omit"                   # omit for reasoning endpoints that reject temperature
+max_steps = 8                          # up to 10
+wall_clock_s = 300.0                   # job leases scale automatically above wall_clock_s
+```
+
+### Example B — OpenAI Direct
+
+```toml
+[llm]
+base_url = "https://api.openai.com/v1"
+model = "gpt-4o-mini"
+key_env = "OPENAI_API_KEY"
+timeout = 45
+max_body_chars = 6000
+max_tokens = 2000
+temperature = 0.0
+
+[investigator_llm]
+model = "o4-mini"
+timeout = 180
+max_tokens = 0
+reasoning_effort = "medium"
+temperature = "omit"
+max_steps = 8
+wall_clock_s = 300.0
+```
+
+### Example C — 100% Local Ollama (Zero Egress)
+
+```toml
+[llm]
+base_url = "http://192.168.1.50:11434/v1"   # routable LAN IP or Compose service name
+model = "qwen3:14b"
+key_env = "OLLAMA_API_KEY"                  # set OLLAMA_API_KEY=ollama in .env
+timeout = 90
+max_body_chars = 6000
+max_tokens = 2000
+temperature = 0.0
+
+# [investigator_llm]
+# model = "qwen3:32b"
+# timeout = 180
+# max_tokens = 0
+# max_steps = 6
+# wall_clock_s = 300.0
+```
+
+---
+
+## 5. Tuning Tips & Common Pitfalls
+
+1. **Keep `[llm]` fast and non-reasoning:** Hybrid models like `deepseek-v4.1-flash-1214` default to `high` thinking if `reasoning_effort` is omitted — set `reasoning_effort = "none"` or `"low"` explicitly in `[llm]`.
+2. **Use `max_tokens = 0` and `temperature = "omit"` in `[investigator_llm]`:** Hidden thinking tokens count toward `max_tokens` and can truncate JSON (`finish_reason = "length"`). Start `reasoning_effort` at `"medium"` or `"high"` (`"max"`/`"xhigh"` can time out or fail on some proxies).
+3. **Cross-family diversity & low hallucination matter most:** The Investigator runs a sequential one-JSON-object-per-turn loop and can clear soft warnings in the portal — pick low-hallucination models over pure coding-benchmark rank.
+4. **Prompt caching & local sizing:** Providers with prefix caching cut input cost significantly. For local models, **8B–14B (Q4_K_M+)** is the practical floor for `[llm]` (especially for `nl`/`de` accuracy), and **24B–32B+** for `[investigator_llm]`. Test new models in `mode = "dark"` for 24–48 hours first.
+5. **Why not classification-only models?** They cannot output structured explanations, claimed orgs, or parsed invoice fields, nor drive multi-step tool calls.
+
+---
+
+## 6. Optional Lanes: Tactic Memory & Batch Intent Labeling
+
+- **Semantic Tactic Memory (`BAAI/bge-m3`):** Set `DOKIMASIA_RELATION_LIVE_KEY` (or `DEEPINFRA_API_KEY`) in `.env` and `[features].tactic_memory = true` (1.5s fail-open timeout; skips routine mail).
+- **Batch Intent Labeling (`ops`):** Only unmatched headers use this optional lane when `DOKIMASIA_RELATION_LABEL_BASE` and `DOKIMASIA_RELATION_LABEL_KEY` are set in `.env` (4/hr, 48/day cap; see `.env.example` / `deploy/env/ops`).
+
+---
+
+## 7. Rough Monthly Cost Expectations
+
+Assuming ~2,000 input + ~180 output tokens/email, ~10% reaching Stage 2 (~4 steps), fast flash `[llm]`, and frontier reasoning `[investigator_llm]`:
+
+| Mail volume / mailbox | Emails / month | Fast Intake (`[llm]`) | Deep Investigation (~10%) | Typical total |
+|---|---:|---:|---:|---:|
+| Light personal (~30/day) | ~900 | ~$0.40 – $0.80 | ~$0.30 – $1.50 | **~$1 – $2 / mo** |
+| Active personal (~100/day) | ~3,000 | ~$1.20 – $2.50 | ~$1.00 – $5.00 | **~$2 – $8 / mo** |
+| Heavy / small-team (~300/day) | ~9,000 | ~$3.50 – $7.50 | ~$3.00 – $15.00 | **~$7 – $23 / mo** |
+| Local Ollama / vLLM | Any | $0 API | $0 API | **Hardware only** |
+
+---
+
+## Response Validation & Troubleshooting
+
+Dokimasia enforces a 2 MiB HTTP response limit, 262,144-char answer limit, and strict single-object JSON validation (`verdict`, finite `confidence` `0..1`, boolean flags). On malformed replies (`Model response invalid` in the portal), Dokimasia falls back to a zero-confidence review recommendation while preserving independent rule/payment evidence.
+
+- **Truncated JSON (`max_tokens`):** Set `max_tokens = 0` in `[investigator_llm]` or use a non-reasoning model in `[llm]`.
+- **HTTP `400` on `temperature`:** Set `temperature = "omit"`.
+- **Local Ollama fails (`OLLAMA_API_KEY not found` or `egress failure`):** Set `OLLAMA_API_KEY=ollama` in `.env`, use a routable LAN IP/service hostname (not `127.0.0.1`), run `python3 -m dokimasia.service_env`, and recreate `egress-proxy dokimasia ops`.
+- **Investigation timeouts:** Lower `reasoning_effort` to `"medium"` or raise `timeout` and `wall_clock_s`.
+
+
+
+---
+
+<!-- Source: https://github.com/rvleij/dokimasia/blob/main/docs/updating.md | HTML: https://dokimasia.dev/docs/updating/ -->
+
+# Updating and Recovering Dokimasia
+
+**Missed the `.19.1` bridge?** If your running version is older than `2026.12.19.1`, install `v2026.12.19.1` explicitly before upgrading to `v2026.12.20`+. Floating `latest` or `edge` tags can skip the bridge. Never downgrade across database migrations.
+
+---
+
+## Choose your update path
+
+Check the running version and whether `deployed.json` is present (`attested` vs. `standard` Compose):
+
+```bash
+docker compose exec -T ops python -c 'import dokimasia; from dokimasia.auto_update import detect_deployment_mode; print(dokimasia.__version__, detect_deployment_mode())'
+```
+*(For managed attested containers, use `docker exec dokimasia-ops` instead of `docker compose exec -T ops`.)*
+
+| Running installation | Next step |
+|---|---|
+| **On `v2026.12.20`+** | Use normal tag checkout + `service_env` + `docker compose pull && docker compose up -d` (or opt-in `auto_update`). |
+| **On `v2026.12.19.1` or `.19.2`** | Follow [Upgrading to `v2026.12.20`](#upgrading-to-v20261220-security-isolation-compose-schema-2-egress-proxy--mailbox-rls) once to move from Schema 1 to Schema 2. |
+| **On `v2026.12.18` or `.19`** | Install the `v2026.12.19.1` bridge first via [Standard Compose recovery](#standard-compose-recovery) (or [Attested bridge](https://github.com/rvleij/dokimasia/blob/main/docs/release-playbook.md#install-the-bridge)), then upgrade to `v2026.12.20`+. |
+| **On `v2026.12.17` or older** | Upgrade to `v2026.12.19.1` first after backing up volumes and reviewing breaking layout changes in the matching release notes. |
+
+---
+
+## Before you upgrade
+
+1. **Record state & clean checkout:** Use your original deployment account and check `docker compose version` (`>= 2.24.0`), `git status --short`, and `git rev-parse HEAD`. Keep any custom overrides and secrets backed up privately outside Git.
+2. **Preserve Compose flags:** Always pass the same project name, `-f` overrides, `--profile` flags, and `--env-file` across every command. Never alter mailbox write modes to force an upgrade.
+3. **Pause automatic apply & `ops`:** If `[auto_update]` is enabled, pause `apply` in your config and run `docker compose stop ops` before manual upgrades so scheduled jobs do not race.
+4. **Take a verified database backup:**
+   ```bash
+   (
+     set -eu
+     umask 077
+     mkdir -p backups
+     dump=$(mktemp backups/pre-upgrade.XXXXXXXX)
+     docker compose exec -T postgres sh -ec 'pg_dump -Fc -U "$POSTGRES_USER" -d "$POSTGRES_DB"' > "$dump"
+     docker compose exec -T postgres pg_restore --list < "$dump" > /dev/null
+     printf 'Backup archive checked %s\n' "$dump"
+   )
+   ```
+
+---
+
+## Upgrading to `v2026.12.20` (Security Isolation, Compose Schema 2, Egress Proxy & Mailbox RLS)
+
+`v2026.12.20` transitions hosts from Compose Schema 1 to **Compose Schema 2** (zero owner DB passwords in runtime containers, `egress-proxy` + `:5353` DNS, IMAP-free `ops`, PG17 `RESTRICTIVE` mailbox RLS, isolated `admin` controller, and default-on `deploy/seccomp-app.json`). See [Hardening & Isolation](https://dokimasia.dev/docs/hardening-isolation.md).
+
+### Prerequisites
+
+- **Docker Compose >= 2.24.0**
+- **Fresh install OR already on `v2026.12.19.1` / `v2026.12.19.2`**
+
+### Standard Compose Upgrade (One-Time Schema 1 -> Schema 2)
+
+1. Complete the [pre-upgrade backup](#before-you-upgrade).
+2. Switch to the release tag and run the verified host upgrade helper:
+   ```bash
+   git fetch origin tag v2026.12.20
+   git switch --detach refs/tags/v2026.12.20
+   python3 scripts/dokimasia-upgrade-host.py --plan
+   python3 scripts/dokimasia-upgrade-host.py --apply
+   ```
+   *(Non-Git installs can run the same helper from a digest-pinned image: `docker run --rm -v "$PWD:/host-install" -w /host-install --entrypoint python ghcr.io/rvleij/dokimasia@sha256:<digest> -m dokimasia.host_upgrade --plan`.)*
+
+What the helper does automatically (preserving `.env` and `compose.override.yaml` / `compose.isolated.yaml`):
+- Generates only missing runtime role passwords, portal session keys, and egress tokens (`0600`).
+- Quarantines legacy `/state-ops/backups` files into a separate private volume (`<ops-volume>_legacy_untrusted`, mode `0700`; use `--legacy-backup-dir <abs-path>` for bind mounts). Treat legacy dumps as untrusted.
+- Runs `python3 -m dokimasia.service_env` to build `.service-env/*` and `.egress-allowlist.json`.
+- Runs `migrate`, `migrate --verify`, and `migrate --verify-logins` with `--no-deps` (never unnecessarily recreating `postgres`), applying migrations `024`–`031`, then starts the Schema 2 stack.
+
+> **Shared historical messages (multi-mailbox hosts):** Migration `030` archives ambiguous recipient rows in `dokimasia.msg_recip_unattributed` outside worker access. If mailboxes share historical messages, run `scripts/baseline_harvest.py --backfill-recipients` per mailbox before rebuilding derived counts.
+
+### Attested Update Checks
+
+Legacy `.19` attested updaters cannot run the Schema 2 handoff directly — install the `.19.1`/`.19.2` bridge first. Legacy attested deploys without valid Schema 2 markers stop with exit `75`. Never set `DOKIMASIA_COMPOSE_SCHEMA` manually to bypass checks; if custom edits exist on managed Compose files, reconcile them explicitly.
+
+### Optional Post-Upgrade Hardening
+
+- **Per-mailbox container & RLS isolation (multi-mailbox hosts):**
+  ```bash
+  python3 -m dokimasia.compose_isolation generate --write-env
+  python3 scripts/dokimasia-upgrade-host.py --apply -f compose.yaml -f compose.isolated.yaml
+  ```
+  Include existing overrides/profiles. Revoke a removed mailbox login via `docker compose run --rm --no-deps migrate --revoke-mailbox <label>`.
+- **Corporate upstream proxy:** Set `DOKIMASIA_UPSTREAM_PROXY=http://user:pass@proxy.corp:3128` in `.env` (configured LAN endpoints bypass it automatically).
+- **Seccomp escape hatch:** Set `DOKIMASIA_APP_SECCOMP=unconfined` in `.env` only if an unusual kernel blocks `deploy/seccomp-app.json`.
+
+---
+
+## Standard Compose Recovery
+
+Use this manual sequence for pinned/offline installs or when installing the `v2026.12.19.1` bridge from `<= .19`:
+
+1. Complete [Before you upgrade](#before-you-upgrade).
+2. Fetch and switch to the exact target tag (`v2026.12.19.1` for the bridge, or the target release tag):
+   ```bash
+   git fetch origin tag <RELEASE_TAG>
+   git switch --detach "refs/tags/<RELEASE_TAG>"
+   ```
+3. Pin `DOKIMASIA_IMAGE_TAG=<VERSION>` (without `v`) in `.env` and align any `DOKIMASIA_*_IMAGE` overrides.
+4. Prepare and validate service environments (pass your exact `-f` and `--profile` options):
+   ```bash
+   python3 -m dokimasia.service_env
+   docker compose config --format json | python3 -m dokimasia.service_env --check
+   ```
+5. Pull, start, and verify:
+   ```bash
+   docker compose pull
+   docker compose up -d
+   docker compose run --rm --no-deps migrate --verify
+   docker compose run --rm --no-deps migrate --verify-logins
+   docker compose exec -T ops python -m dokimasia.ops --healthcheck
+   ```
+
+---
+
+## Service environment migration
+
+Whenever you add mailboxes, change TOML `*_env` names, or update provider/notification/A2A URLs, regenerate the non-secret `.service-env/*` and `.egress-allowlist.json` manifests (mode `0700`/`0600` for lists, `0644` for config manifests) and recreate affected containers:
+
+```bash
+python3 -m dokimasia.service_env
+docker compose config --format json | python3 -m dokimasia.service_env --check
+docker compose up -d egress-proxy dokimasia ops portal
+```
+
+Keep a dedicated `DOKIMASIA_PORTAL_ENV_FILE` (such as `.env.portal`) limited strictly to portal variables. Export `DOKIMASIA_CONFIG_DIR` or pass `--env-file` consistently if you use non-default paths.
+
+---
+
+## Automatic Updates (Opt-In)
+
+Configure `[auto_update]` in `config/instance.toml` (or `DOKIMASIA_AUTO_UPDATE*` env vars when `[auto_update]` is omitted):
+
+```toml
+[auto_update]
+enabled = true
+channel = "releases"                 # "releases" (:latest / vYYYY.M.N[.P]) or "edge" (:edge)
+mode = "notify_only"                 # "notify_only" (socketless) or "apply" (admin controller)
+check_interval_minutes = 60
+registry_prefix = "ghcr.io/rvleij"   # or "docker.io/rvleij"
+backup_before_migration = true
+backup_retain = 5
+backup_timeout_seconds = 1200        # 300..7200s; raise for large databases
+settle_seconds = 120
+```
+
+- **`mode = "notify_only"`:** Runs inside socketless `ops` via `egress-proxy` and notifies once per new release.
+- **`mode = "apply"`:** Layer `deploy/compose.auto-update.yaml` to activate the secret-free `admin` controller (only container with `/var/run/docker.sock`). Runs a detached executor from the prior trusted image, waits for matching extractor revisions, takes an isolated `dokimasia_backup` (`BYPASSRLS`) dump into `dokimasia_admin_backups` (`0700`) before new migrations (bounded by `backup_timeout_seconds`, or `DOKIMASIA_AUTO_UPDATE_BACKUP_TIMEOUT_SECONDS` when `[auto_update]` is omitted), runs `migrate --no-deps`, and records failed SHAs in `blocked_shas` to prevent retry loops.
+
+#### Least-privilege `secrets/` splits and pre-migration backups
+
+Hosts that split secrets out of a monolithic `.env` **must** include `DOKIMASIA_BACKUP_PGPASSWORD` in the `migrate` service environment (for example, via a dedicated `0600` `secrets/backup-pg.env` listed under `migrate.env_file`). Do not grant `DOKIMASIA_BACKUP_PGPASSWORD` to runtime services (`dokimasia`, `ops`, `portal`, `watchdog`, `status`, `egress-proxy`, or `admin`).
+
+Before pulling images for a migration update when `schema_migration >= 25`, `auto_update` verifies both that `DOKIMASIA_BACKUP_PGPASSWORD` is present on `migrate` and that PostgreSQL role `dokimasia_backup` exists with `rolcanlogin = true`. If `dokimasia_backup` is missing or `NOLOGIN`, add `DOKIMASIA_BACKUP_PGPASSWORD` to `migrate` and re-run `migrate` so the role is updated to `LOGIN` + `BYPASSRLS`.
+
+### Recover a stalled update
+
+Check status locally:
+```bash
+docker compose exec -T ops python -m dokimasia.auto_update --status
+```
+
+| Status | Action |
+|---|---|
+| `action_required` | Host Compose schema upgrade needed — run the target release's host upgrade helper rather than editing `DOKIMASIA_COMPOSE_SCHEMA`. |
+| `misconfigured` | Check channel, image pins, file permissions, `service_env --check`, and (for migrations on schema `>= 25`) `DOKIMASIA_BACKUP_PGPASSWORD` on `migrate` plus `dokimasia_backup` `LOGIN`. Repeated `misconfigured` outcomes back off automatically (30m up to 6h) instead of respawning updaters in a tight loop; after fixing the cause, run `--clear-blocked` to reset the backoff immediately. |
+| `waiting_settle` / `waiting_extractor` | Wait for multi-arch/extractor images to finish publishing. |
+| `blocked` / `failed` | Inspect logs, DB ledger, and backups. After fixing the cause, clear stored blocks with `docker compose exec admin python3 -m dokimasia.auto_update --clear-blocked`. |
+
+---
+
+## Post-Upgrade Verification Checklist
+
+```bash
+docker compose ps -a
+docker compose run --rm --no-deps migrate --verify
+docker compose run --rm --no-deps migrate --verify-logins
+curl --retry 30 --retry-connrefused --retry-all-errors --retry-delay 2 --max-time 5 -fsS http://127.0.0.1:8793/healthz
+docker compose exec ops python -m dokimasia.ops --healthcheck
+docker compose logs --since 5m dokimasia ops portal egress-proxy
+```
+
+Verify **Overview**, **Mail Stream**, **Investigations**, **Senders & Learning**, and **Statistics** in the portal. See [Case Diagnostics](https://dokimasia.dev/docs/case-diagnostics.md) and [Hardening & Isolation](https://dokimasia.dev/docs/hardening-isolation.md) for deep checks.
+
+---
+
+## Interrupted PostgreSQL bootstrap
+
+If a fresh installation hit permission errors during initial `initdb`, verify whether `dokimasia, public` and `vector` exist, and replay the two init hooks only if missing:
+
+```bash
+docker compose exec -T postgres sh -c 'psql -X -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SHOW search_path" -c "\dx vector"'
+for hook in deploy/initdb/01-dokimasia.sql deploy/initdb/02-dokimasia-schema.sql; do
+  docker compose exec -T postgres sh -c 'psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < "$hook" || exit 1
+done
+docker compose up -d
+```
+
+---
+
+## Upgrading PostgreSQL Major Versions
+
+1. Stop `dokimasia`, `ops`, and `portal`.
+2. Take a custom-format dump (`pg_dump -Fc`).
+3. Initialize a clean data volume on the new PostgreSQL version and run `pg_restore`.
+4. Run `docker compose up -d` (`migrate` syncs all least-privilege roles automatically).
+
+---
+
+## Rotating Secrets
+
+| Secret | Rotation steps |
+|---|---|
+| `OPENAI_API_KEY` / LLM key | Update `.env`, then `docker compose up -d dokimasia ops` |
+| `DOKIMASIA_IMAP_PW_*` | Issue new IMAP-only password, update `.env`, then `docker compose up -d dokimasia` |
+| `DOKIMASIA_CARD_SECRET` | Copy old key to `DOKIMASIA_CARD_SECRET_PREV`, set new key, then `docker compose up -d dokimasia ops portal` |
+| `DOKIMASIA_PORTAL_SESSION_SECRET` | Copy old key to `DOKIMASIA_PORTAL_SESSION_SECRET_PREV`, set new key, then `docker compose up -d portal` |
+| `DOKIMASIA_CARDS_PGPASSWORD` | Update `.env` / `.env.portal`, then `docker compose up -d` |
+| `DOKIMASIA_{WORKER,OPS,MONITOR,BACKUP}_PGPASSWORD` | Update `.env`, then `docker compose up -d` |
+| `DOKIMASIA_PORTAL_PW_*` | Generate hash via `python3 -m dokimasia.decision_access --hash-password`, update `.env`, then `docker compose up -d portal` |
+
+---
+
+## Rollback Procedure
+
+- **Same schema version (code-only patch):** Restore the previous Git tag, matching `DOKIMASIA_IMAGE_TAG`, overrides, and `service_env` together while keeping volumes and credentials intact.
+- **Across SQL migrations (e.g., `.20` migrations `024`–`031` -> `.19.x`):** Avoid image-only downgrades. Prefer a forward fix; if rollback is required, stop writers, restore your verified pre-upgrade dump into a **separate clean database** (verify via `scripts/dokimasia-restore-verify.py --sql-dir <matching-sql-dir>`), reconcile any intermediate mailbox actions, and keep `auto_update` paused. Never use `down -v`.
+
+---
+
+## Historical Releases (`v2026.12.16`–`v2026.12.19`)
+
+Key milestones already integrated if upgrading from older `v2026.12.x` releases (full details live in [`docs/releases/`](https://github.com/rvleij/dokimasia/blob/main/docs/releases/v2026.12.19.md) and [`CHANGELOG.md`](https://github.com/rvleij/dokimasia/blob/main/CHANGELOG.md)):
+- **`v2026.12.16` (`016`):** Unified `[actions].mode`, universal `hold_phase1`, manual *"This is spam"*, and default-on folder-move learning (retiring `enable_profile_guard`).
+- **`v2026.12.17` (`018`):** Dedicated `DOKIMASIA_PORTAL_SESSION_SECRET`, runtime DB roles, segmented networks, split `/state*` volumes, and `MANAGE_WRITES` ACL.
+- **`v2026.12.18` (`019`–`021`):** Long-tail conversation provenance, `iban_observed_clear` vs `iban_verified_clear`, opaque `iban_1` handles, and minimization toggles.
+- **`v2026.12.19` / `.19.1` / `.19.2` (`022`–`023`):** RFC 8601 quoted `Authentication-Results`, 4-part hotfix tags, Compose Schema 1 bridge, and worker `lock_decision_mail` grants.
+
+
+
+---
+
+<!-- Source: https://github.com/rvleij/dokimasia/blob/main/docs/hosting-tailscale.md | HTML: https://dokimasia.dev/docs/hosting-tailscale/ -->
+
+# Hosting the Dokimasia Portal with Tailscale Serve
+
+`tailscale` mode is the recommended setup for homelabs and single-household deployments: zero open public ports, automatic HTTPS certificates inside your tailnet, and fail-closed identity mapping via `Tailscale-User-Login`.
+
+Keep your existing host network or trusted proxy override during [upgrades](https://dokimasia.dev/docs/updating.md#service-environment-migration). Verify the peer address seen by the portal and sign in from a tailnet client. The new host address setting controls Docker port publication only. It does not configure Tailscale identity.
+
+## 1. Configure `instance.toml`
+
+Bind the portal to loopback (`127.0.0.1`) so only the local `tailscale serve` proxy can reach it:
+
+```toml
+[instance]
+public_url = "https://dokimasia.your-tailnet.ts.net"
+
+[portal]
+enabled = true
+bind = "127.0.0.1"
+port = 8793
+auth_mode = "tailscale"
+
+[portal.tailscale]
+# Default: strictly loopback. If Dokimasia runs inside Docker while tailscale serve
+# runs on the Docker host, list only the Docker bridge gateway IP here.
+trusted_proxy_ips = ["127.0.0.1", "::1"]
+login_header = "Tailscale-User-Login"
+
+[portal.principals.alice]
+login = "alice@example.com"
+mailboxes = ["alice", "kid"]
+
+[portal.principals.bob]
+login = "bob@example.com"
+mailboxes = ["bob"]
+```
+
+## 2. Expose via `tailscale serve`
+
+```bash
+tailscale serve --bg http://127.0.0.1:8793
+```
+
+`tailscale serve` terminates TLS on `https://<node>.<tailnet>.ts.net`, strips any client-supplied `Tailscale-User-*` headers, injects the verified `Tailscale-User-Login` identity, and forwards traffic only over loopback.
+
+If you run `portal` with `network_mode: host` in a Compose override (so `portal` sees `127.0.0.1` peer IPs directly), clear the base segmented `networks:` list with `networks: !reset []`:
+
+```yaml
+services:
+  portal:
+    network_mode: host
+    networks: !reset []
+    ports: !reset []
+    environment:
+      DOKIMASIA_CARDS_PGHOST: 127.0.0.1
+```
+
+## Security Guarantees
+
+- Requests from any peer IP outside `trusted_proxy_ips` are rejected with HTTP `401`.
+- Duplicate or malformed `Tailscale-User-Login` headers are rejected fail-closed.
+- `Tailscale-User-Login` is matched case-insensitively against `[portal.principals.<name>].login`; unrecognized tailnet users receive empty mailbox access (HTTP `404` on portal pages and `403` on scoped API routes).
+- Session and CSRF cookies automatically use `__Host-*` with `Secure; HttpOnly; SameSite=Strict`.
+
+
+
+---
+
+<!-- Source: https://github.com/rvleij/dokimasia/blob/main/docs/hosting-lan-session.md | HTML: https://dokimasia.dev/docs/hosting-lan-session/ -->
+
+# Hosting the Dokimasia Portal on a LAN or VPN (`basic_session`)
+
+`basic_session` provides built-in password authentication backed by `scrypt` password hashing and signed `HttpOnly` session cookies — no external identity provider (Authentik/Authelia) required.
+
+## Choose a host interface
+
+For a new deployment, supply the Docker host's actual LAN or VPN address. For example, on a private encrypted VPN you could run
+
+```bash
+python3 -m dokimasia.init_cli --portal-host-ip 192.168.1.50 --public-url http://192.168.1.50:8793
+```
+
+For an existing installation set `DOKIMASIA_PORTAL_HOST_IP=192.168.1.50` in `.env`, keep `DOKIMASIA_PORTAL_PORT` at the intended host port and set `[instance].public_url` accordingly. Set IPv6 host addresses in brackets in `.env`. The container listener uses `DOKIMASIA_PORTAL_BIND` and internal port 8793. Review any existing `ports` overrides to avoid duplicate publications. Restrict access to trusted clients and use HTTPS outside an encrypted tunnel. Keep `local_single_user` on loopback.
+
+After editing principal names, [prepare and check the service configuration](https://dokimasia.dev/docs/updating.md#service-environment-migration), then run `docker compose up -d`. From another device check the configured URL, sign in, open a permitted mailbox, check a signed link and log out.
+
+## 1. Generate `scrypt` Password Hashes
+
+Never place plaintext passwords or hashes inside `instance.toml`. Generate password hashes using Dokimasia's password-hashing helper and place them in your `chmod 600` secrets file:
+
+```bash
+python3 -m dokimasia.decision_access --hash-password
+```
+
+Add the output to your secrets file (for example `/etc/dokimasia/secrets.env`):
+
+```dotenv
+DOKIMASIA_CARD_SECRET=<64-hex-random-secret>
+DOKIMASIA_PW_ALICE=scrypt:16384:8:1:...
+DOKIMASIA_PW_BOB=scrypt:16384:8:1:...
+```
+
+## 2. Configure `instance.toml`
+
+```toml
+[instance]
+# Use https:// when behind a TLS proxy, or http://<lan-ip>:8793 for LAN/WireGuard.
+public_url = "http://192.168.1.50:8793"
+secrets_file = "/etc/dokimasia/secrets.env"
+
+[portal]
+enabled = true
+bind = "0.0.0.0"
+port = 8793
+auth_mode = "basic_session"
+
+[portal.basic_session]
+session_ttl_seconds = 43200     # 12 hours (300..604800)
+max_login_attempts = 10         # per IP per lockout window (1..100)
+lockout_window_seconds = 300    # 5 minutes (30..3600)
+
+[portal.principals.alice]
+login = "alice"
+password_hash_env = "DOKIMASIA_PW_ALICE"
+mailboxes = ["alice", "kid"]
+
+[portal.principals.bob]
+login = "bob"
+password_hash_env = "DOKIMASIA_PW_BOB"
+mailboxes = ["bob"]
+```
+
+## 3. Single-User Localhost Option (`local_single_user`)
+
+For strictly local access on `127.0.0.1` (no reverse proxy, no LAN exposure), you can select `auth_mode = "local_single_user"` with `bind = "127.0.0.1"` and exactly one `[portal.principals.<name>]` entry. The portal refuses non-loopback bindings, requires a loopback `Host` header (`localhost`, `127.0.0.1`, or `[::1]` to defend against DNS rebinding), and rejects requests carrying proxy forwarding headers (`X-Forwarded-For`, `Forwarded`, `X-Real-IP`).
+
+## Security Guarantees
+
+- `GET /login` sets a signed login-CSRF cookie (`SameSite=Strict`); `POST /login` validates Origin, CSRF token, and the `scrypt` password hash in constant time (running equivalent dummy work for unknown logins) while rate-limiting repeated failures per client IP (`429 Too Many Requests`). When placing `basic_session` behind a TLS reverse proxy, clients share that proxy's source-IP rate-limit bucket (since `X-Forwarded-For` is intentionally ignored), and the proxy **must preserve** Dokimasia's `Referrer-Policy: same-origin` header (overwriting it with `no-referrer` causes browsers to send `Origin: null` and fail form POSTs with `403`).
+- `POST /logout` requires same-origin verification and clears both session and CSRF cookies (`Max-Age=0`). Rotating a user's `scrypt` hash in `secrets.env` immediately invalidates their active session cookies.
+- When `public_url` uses `https://`, cookies automatically use the `__Host-` prefix with `Secure`.
+
+
+
+---
+
+<!-- Source: https://github.com/rvleij/dokimasia/blob/main/docs/hosting-reverse-proxy.md | HTML: https://dokimasia.dev/docs/hosting-reverse-proxy/ -->
+
+# Hosting the Dokimasia Portal Behind a Reverse Proxy (`forward_auth`)
+
+`forward_auth` integrates Dokimasia with reverse proxies that enforce authentication at the edge — such as Traefik + Authentik, Authelia, Caddy, or Cloudflare Access.
+
+For a new wizard installation, set `DOKIMASIA_PORTAL_SUBJECT_ADMIN` to your provider identity before preflight. Replace the example issuer and trusted proxy address. On upgrade keep the existing proxy route, trusted peer addresses, header mapping and public URL. Use loopback for a same-host proxy or an interface reachable only by the remote proxy. Preserve any Compose network overrides. [Prepare service names](https://dokimasia.dev/docs/updating.md#service-environment-migration) after changing principal variables. Verify login, mailbox permissions, Origin and logout through the proxy.
+
+## 1. Configure `instance.toml`
+
+Pin your proxy's exact IP/CIDR (`trusted_proxy_ips`) and/or a dedicated mTLS client certificate (`proxy_cert_sha256`), along with the identity header injected by your proxy (`uid_header`):
+
+```toml
+[instance]
+public_url = "https://dokimasia.example.com"
+secrets_file = "/etc/dokimasia/secrets.env"
+
+[portal]
+enabled = true
+bind = "0.0.0.0"
+port = 8793
+auth_mode = "forward_auth"
+
+[portal.forward_auth]
+issuer = "https://id.example.com"
+provider = "dokimasia-forward-auth"
+uid_header = "X-Authentik-Uid"          # e.g. Remote-User for Authelia / Caddy
+trusted_proxy_ips = ["192.0.2.10"]      # exact reverse proxy IP or CIDR
+# proxy_cert_sha256 = "<64-hex-leaf-cert-sha256>"  # optional mTLS pin (requires TLS listener requiring client certs)
+
+[portal.principals.alice]
+subject_env = "DOKIMASIA_SUBJECT_ALICE"
+mailboxes = ["alice", "kid"]
+
+[portal.principals.bob]
+subject_env = "DOKIMASIA_SUBJECT_BOB"
+mailboxes = ["bob"]
+```
+
+Store opaque subject identifiers inside your secrets file (never inline inside `instance.toml`):
+
+```dotenv
+DOKIMASIA_SUBJECT_ALICE=<opaque-idp-uid-for-alice>
+DOKIMASIA_SUBJECT_BOB=<opaque-idp-uid-for-bob>
+```
+
+## 2. Reverse Proxy Requirements
+
+1. **Strip untrusted client headers:** Your proxy must strip any incoming `uid_header` sent by clients and set it strictly from the verified login session.
+2. **Preserve `Origin`, `Referrer-Policy`, and cookies:** Forward `Origin` and `Cookie` headers unchanged; Dokimasia verifies exact `Origin` matching against `instance.public_url` alongside signed double-submit CSRF tokens (`__Host-dokimasia-csrf`) on login, logout, brand approval, and IBAN management routes. Do not overwrite Dokimasia's `Referrer-Policy: same-origin` header with `no-referrer` (keep `same-origin` or `strict-origin-when-cross-origin`): `Referrer-Policy: no-referrer` causes modern browsers to send `Origin: null` on HTML form `POST` submissions and breaks protected state-changing endpoints.
+3. **Avoid logging bearer action tokens** in reverse-proxy access logs if legacy `/c/` links remain active.
+4. **mTLS client-certificate pinning:** When `proxy_cert_sha256` is configured, the portal listener must terminate TLS with mandatory client-certificate verification; plain HTTP requests fail closed with `401`.
+5. **Remote reverse proxy networking (`portal_ingress`):** In `compose.yaml`, `portal` connects to PostgreSQL over an internal-only `db_portal_net` (isolated from `dokimasia` and `ops`) and publishes its port over a dedicated `portal_ingress` bridge so a remote Traefik/Caddy/Nginx host can reach `${DOKIMASIA_PORTAL_HOST_IP}:${DOKIMASIA_PORTAL_PORT:-8793}` cleanly. If you instead run `portal` with `network_mode: host` in a Compose override, include `networks: !reset []` on `portal` in that override.
+
+## Security Guarantees
+
+- Requests arriving from any IP outside `trusted_proxy_ips` (or lacking the pinned mTLS client certificate when `proxy_cert_sha256` is set) receive HTTP `401`.
+- When both `trusted_proxy_ips` and `proxy_cert_sha256` are configured, **both** checks must pass.
+- Missing or unmapped subjects receive zero mailbox access (fail closed).
+
+
+
+---
+
+<!-- Source: https://github.com/rvleij/dokimasia/blob/main/docs/home-assistant.md | HTML: https://dokimasia.dev/docs/home-assistant/ -->
+
+# Home Assistant Alerts (Android & iOS Companion App)
+
+Dokimasia's `webhook` backend (`payload_format = "dokimasia"`) integrates directly with **Home Assistant (2024.10+)** using an official Automation Blueprint, giving you native **Android and iOS Companion App** push alerts across multiple devices with severity channels, retry deduplication, and 1-tap deep links directly to `/decisions/<id>`.
+
+You do not need a separate mobile app, public ports on Home Assistant, or extra Dokimasia containers.
+
+---
+
+## 1. Import the Blueprint
+
+Click the badge below to import [`dokimasia-alert-blueprint.yaml`](https://github.com/rvleij/dokimasia/blob/main/docs/home-assistant/dokimasia-alert-blueprint.yaml) into Home Assistant:
+
+[![Import Dokimasia Email Security Alerts Blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fraw.githubusercontent.com%2Frvleij%2Fdokimasia%2Fmain%2Fdocs%2Fhome-assistant%2Fdokimasia-alert-blueprint.yaml)
+
+**Manual import (or air-gapped setup):**
+
+1. In Home Assistant, go to **Settings → Automations & scenes → Blueprints → Import Blueprint** and paste:
+   ```text
+   https://raw.githubusercontent.com/rvleij/dokimasia/main/docs/home-assistant/dokimasia-alert-blueprint.yaml
+   ```
+   *(Or copy [`docs/home-assistant/dokimasia-alert-blueprint.yaml`](https://github.com/rvleij/dokimasia/blob/main/docs/home-assistant/dokimasia-alert-blueprint.yaml) directly into `/config/blueprints/automation/dokimasia/dokimasia-alert-blueprint.yaml` and reload automations.)*
+
+---
+
+## 2. Generate a Unique Webhook ID (Per Recipient)
+
+Home Assistant webhooks rely on the webhook ID as a bearer secret. Generate a high-entropy ID:
+
+```bash
+openssl rand -hex 24
+```
+
+Then create an automation from the **Dokimasia Email Security Alerts** blueprint:
+
+1. Paste the generated hex secret into **Webhook ID**.
+2. Keep **Restrict webhook to local network** enabled (`local_only: true`) unless Dokimasia reaches Home Assistant across a non-local proxy or tunnel.
+3. Under **Companion App devices**, select one or more Android/iOS devices (phone, tablet) for this recipient.
+   - Optional: if a device's `notify.mobile_app_*` action name was renamed after pairing, or you prefer an HA Notify Group, enter comma-separated `notify.*` names under **Extra notify actions or groups** (e.g. `notify.primary_devices`).
+4. Leave **Minimum severity to notify** at `review` (or `suspicious`) if you want scheduled digests, weekly calibration reports, and operator watchdog silence notices (`info`) excluded from mobile push alerts. Note that Quiet Hours morning summaries arrive with `severity = "review"` — choose `review` to receive morning summaries on your phone, or `suspicious` to keep phones quiet for overnight summaries too.
+
+> **Multi-household privacy requirement:** Dokimasia enforces unique destinations per recipient (`enforce_distinct_destinations`). Never share the same webhook URL across two Dokimasia recipients — create **one automation with its own unique `webhook_id`** per person, picking only their devices.
+
+---
+
+## 3. Configure Dokimasia (`.env` + `config/instance.toml`)
+
+Keep the secret webhook URL inside `.env` (`chmod 600`), never inside `config/instance.toml`:
+
+```dotenv
+DOKIMASIA_HA_WEBHOOK_PRIMARY=http://192.168.1.50:8123/api/webhook/<your-48-hex-secret>
+```
+
+Choose either standalone Home Assistant delivery or side-by-side delivery alongside Matrix (`ntfy` / `telegram` work identically):
+
+### Home Assistant Only (`backend = "webhook"`)
+
+```toml
+[notifications]
+backend = "webhook"
+push_min_severity = "suspicious"
+
+[notifications.webhook]
+payload_format = "dokimasia"
+
+[notifications.webhook.recipients.primary]
+url_env = "DOKIMASIA_HA_WEBHOOK_PRIMARY"
+```
+
+### Alongside Matrix (or `ntfy` / `telegram`)
+
+Any recipient can fan out to multiple channels simultaneously using `backends = [...]` (note the plural key) while other household members stay on a single channel:
+
+```toml
+[notifications]
+backend = "matrix"
+push_min_severity = "suspicious"
+
+# Fan out "primary" alerts to BOTH Matrix and Home Assistant;
+# other recipients stay Matrix-only and do not need a webhook URL.
+[notifications.recipients.primary]
+backends = ["matrix", "webhook"]
+
+[notifications.webhook]
+payload_format = "dokimasia"
+
+[notifications.webhook.recipients.primary]
+url_env = "DOKIMASIA_HA_WEBHOOK_PRIMARY"
+```
+
+Notes when running Matrix + Home Assistant side-by-side:
+
+- **Keep digests in Matrix, live threats on phones:** Scheduled daily digests, weekly scorecards, and watchdog alerts omit `severity` in webhook payloads, which the blueprint maps to `info`. Leaving **Minimum severity to notify** at `review` (or `suspicious`) keeps routine digests in Matrix without buzzing phones. *(If you run `--profile operator` with `webhook` as the operator's only channel and want watchdog alerts in Home Assistant, either keep Matrix/ntfy alongside it or configure an operator automation with `min_severity: info`.)*
+- **Retry & deduplication safety:** Each fan-out channel receives its own deduplication key, hashed into a deterministic `idempotency_key` (`mg-<32hex>`), and the blueprint sets `tag: "{{ trigger.json.idempotency_key }}"` on Companion App alerts so retries update in place instead of duplicating. Every channel listed for a recipient must succeed before a notification batch completes, so keep Home Assistant reliably reachable on the same host or LAN.
+
+Regenerate the egress allowlist and recreate `egress-proxy` and `ops` so the new webhook URL and `.env` variable take effect:
+
+```bash
+python3 -m dokimasia.service_env
+docker compose up -d egress-proxy ops
+# Or, if you run the optional watchdog/status profile (`--profile operator`):
+docker compose --profile operator up -d egress-proxy ops watchdog
+```
+
+---
+
+## 4. Smoke Test Safely
+
+Send a synthetic `"dokimasia"` webhook payload from the host (or inside the `ops` network) before waiting for real mail:
+
+```bash
+curl -fsS -X POST \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "source": "dokimasia",
+    "recipient": "primary",
+    "severity": "urgent",
+    "url": "https://dokimasia.your-tailnet.ts.net/decisions/1",
+    "text": "Dokimasia test alert: verify Companion App channel and deep link.",
+    "idempotency_key": "smoke-test-1",
+    "timestamp": 1734200000
+  }' \
+  "http://192.168.1.50:8123/api/webhook/<your-48-hex-secret>"
+```
+
+Verify that:
+
+1. All selected Android/iOS devices receive the alert in the **Dokimasia Urgent** channel (high priority on Android, time-sensitive interruption on iOS).
+2. Tapping the notification (or **Open in Dokimasia**) opens your Dokimasia portal decision directly.
+
+---
+
+## Security, Quiet Hours & Privacy Notes
+
+- **Keep `local_only` enabled when possible:** Default `local_only: true` limits the webhook to local RFC1918/LAN requests so an internet-exposed Home Assistant instance cannot be triggered externally. If Dokimasia and HA connect across an encrypted tunnel or reverse proxy, use `https://` and a 48-hex (`192-bit`) `webhook_id`.
+- **Works with Quiet Hours:** When using [`docs/decision-quiet-hours.md`](https://dokimasia.dev/docs/decision-quiet-hours.md), non-urgent mail batches into a morning summary (`severity = "review"` — delivered on phones when `min_severity` is `review`, hidden from phones when set to `suspicious`), while urgent detections (phishing, IBAN swaps, `Sent` Watch alerts) bypass quiet hours immediately with `severity = "urgent"` (`priority: high` / `ttl: 0` on Android, `time-sensitive` on iOS).
+- **Persistent UI notifications stay off by default:** `enable_persistent_notification` shows sidebar notifications for `urgent` alerts only and defaults to `false`, since HA persistent notifications are visible to every user signed into the same Home Assistant instance.
+
+---
+
+## Troubleshooting
+
+- **`NotifyRoutingError: decision recipients share a destination`:** Two recipients resolve to the same webhook URL. Create a separate HA automation and unique `webhook_id` per recipient.
+- **Selected device receives no notification:** The blueprint derives `notify.mobile_app_<slug>` from the device's original integration name. If you renamed it later, check **Developer Tools → Actions** for the exact `notify.mobile_app_*` action name and enter it under **Extra notify actions or groups** (or target an HA Notify Group).
+- **Docker container cannot resolve `homeassistant.local`:** mDNS (`.local`) is generally unavailable inside Docker bridge networks. Use Home Assistant's LAN IP (`http://192.168.1.50:8123/api/webhook/...`) or an internal DNS hostname.
+- **Home Assistant returns `403` / drops the webhook:** `local_only: true` rejects requests routed through a reverse proxy or Tailscale IP (`100.64.0.0/10`). Route over direct LAN/Docker IP, or turn off **Restrict webhook to local network** only when protected by TLS and a strong `webhook_id`.
+- **Tapping a notification shows a portal login prompt:** Normal when `basic_session` or `forward_auth` sessions expire — sign in once to open `/` and select the open decision, or tap the notification again to jump directly to `/decisions/<id>`. Under [`docs/hosting-tailscale.md`](https://dokimasia.dev/docs/hosting-tailscale.md) with Tailscale active on your phone, `/decisions/<id>` opens seamlessly.
+
+
+
+---
+
+<!-- Source: https://github.com/rvleij/dokimasia/blob/main/docs/a2a-agents.md | HTML: https://dokimasia.dev/docs/a2a-agents/ -->
+
+# A2A Personal & Specialist Agents
+
+When Dokimasia's background **Investigator** reviews an ambiguous email (the ~5–15% slice triggering deeper review), it can query an opt-in **A2A (Agent-to-Agent) JSON-RPC 2.0** endpoint to ask **your own personal AI assistant** — or a trusted specialist agent — for real-world context about the case.
+
+For example, when an unfamiliar sender emails about an invoice, a parcel, a contractor quote, or a calendar update, your mailbox's personal agent can help answer questions like:
+
+- *"Did the user recently place an order, request a quote, or schedule an appointment with this organization?"*
+- *"Is this vendor or contact known in the user's personal notes, tasks, or calendar?"*
+- *"Does the claimed project or reference match anything active for this mailbox owner?"*
+
+---
+
+## Privacy & Safety Guarantees
+
+A2A integration is **disabled by default** and enforces strict boundaries:
+
+1. **Strictly per-mailbox isolation:** Agents are bound per mailbox (`[mailboxes.<label>.a2a.<agent>]` in `config/instance.toml` or `[a2a.<agent>]` in `config/mailboxes/<label>.toml`). In multi-mailbox family or team setups, one member's personal agent never receives context from another member's mailbox.
+2. **Two explicit privacy tiers:**
+   - **`entity_only` *(default)*:** Zero PII. Sends only a scrubbed question (invisible Unicode, raw URLs, email addresses, and IBAN-like strings removed) plus non-PII entities (`sender_domain`, `claimed_org`, `category`, `asks_for`, `signal_codes`, and compact passive RDAP/DNS/Certificate Transparency posture). Never sends `from_addr`, `subject`, `body_excerpt`, attachments, or IBANs.
+   - **`trusted_local_excerpt` *(explicit opt-in for self-hosted personal agents)*:** Adds a bounded `excerpt_context` (`from_addr` ≤ 120 chars, `subject` ≤ 160 chars, `body_excerpt` ≤ 1,200 chars with invisible text stripped) so a self-hosted personal assistant can match order numbers, appointments, or project names. Still never sends raw MIME, attachments, or credentials.
+3. **Advisory-only authority (never weakens security floors):** Every A2A response is marked `advisory_only: true`, stripped of invisible Unicode, and isolated inside randomized untrusted delimiters before the Investigator reads it. An external or personal agent provides helpful real-world context, but it can **never** weaken a hard deterministic rule (`final = max(model_verdict, rule_floor)`) or override required IBAN verification.
+4. **Hardened, fail-open transport & daily quotas:**
+   - HTTP `POST` without redirects, bounded timeouts (`0.5`–`30.0s`, default `10.0s`), and a 64 KB response size limit.
+   - Optional Bearer auth resolves exclusively from an environment variable (`token_env`); inline secret keys (`token`, `api_key`, `secret`, `password`, `bearer`) are rejected at startup.
+   - Atomic per-mailbox, per-agent daily call quotas are enforced in PostgreSQL (default `20`/day, configurable `0`–`500`).
+   - Network timeouts, errors, quota limits, or malformed answers fail open cleanly without delaying mail delivery or stopping investigation.
+
+---
+
+## Configuration
+
+### 1. Enable A2A in `config/instance.toml`
+
+Enable the feature flag and configure one or more agents under each mailbox that should use them:
+
+```toml
+[features]
+investigator_harness = true
+a2a_agents = true
+
+# Per-mailbox personal agent (self-hosted over LAN/Tailscale/Docker network)
+[mailboxes.primary.a2a.personal]
+endpoint = "http://personal-agent.internal:8080/a2a"
+token_env = "DOKIMASIA_A2A_PERSONAL_TOKEN"
+privacy_tier = "trusted_local_excerpt"   # explicit opt-in for your own local personal agent
+timeout_s = 10.0
+daily_budget = 20
+
+# Optional external specialist agent using the zero-PII default tier
+# [mailboxes.primary.a2a.threat_intel]
+# endpoint = "https://specialist.example/a2a"
+# token_env = "DOKIMASIA_A2A_SPECIALIST_TOKEN"
+# privacy_tier = "entity_only"           # default if omitted
+# timeout_s = 8.0
+# daily_budget = 15
+```
+
+Add any referenced Bearer token environment variable to `.env` (never inline in TOML):
+
+```bash
+DOKIMASIA_A2A_PERSONAL_TOKEN=replace-with-random-shared-bearer-token
+```
+
+Then regenerate the scoped service environment and egress allowlist, and recreate `egress-proxy` and `dokimasia`:
+
+```bash
+python3 -m dokimasia.service_env
+docker compose up -d egress-proxy dokimasia
+```
+
+> **Per-mailbox TOML alternative:** You can also define `[a2a.<agent_name>]` inside `config/mailboxes/<label>.toml`. When `config/instance.toml` is present, `[features].a2a_agents = true` must still be enabled for A2A calls to run.
+
+### Configuration Reference
+
+| Key | Required | Default | Rules |
+|---|---|---|---|
+| `endpoint` | Yes | — | `http://` or `https://` URL with hostname, no whitespace, no embedded credentials (`user:pass@`) |
+| `token_env` | No | `""` | Environment variable name holding the `Authorization: Bearer` token (never put raw secrets in TOML) |
+| `privacy_tier` | No | `"entity_only"` | `"entity_only"` (zero PII) or `"trusted_local_excerpt"` (bounded sender/subject/excerpt) |
+| `timeout_s` | No | `10.0` | `0.5` to `30.0` seconds |
+| `daily_budget` | No | `20` | Integer `0` to `500` calls per mailbox per day (`0` disables calls) |
+
+Agent names (`<agent_name>`) must match `[a-z0-9][a-z0-9_-]{0,31}`.
+
+---
+
+## Wire Protocol (JSON-RPC 2.0 `SendMessage`)
+
+Dokimasia sends an HTTP `POST` with `Content-Type: application/json`, `User-Agent: dokimasia-a2a/1.0`, and optional `Authorization: Bearer <token>` containing a standard A2A JSON-RPC 2.0 `SendMessage` request:
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": "a1b2c3d4...",
+  "method": "SendMessage",
+  "params": {
+    "message": {
+      "messageId": "e5f6a7b8...",
+      "role": "ROLE_USER",
+      "parts": [
+        {
+          "text": "Dokimasia advisory question (read-only; answer concisely with factual context only): Does the user expect an invoice or shipment from Example Logistics?",
+          "mediaType": "text/plain"
+        },
+        {
+          "data": {
+            "protocol": "dokimasia.a2a.v1",
+            "privacy_tier": "entity_only",
+            "advisory_only": true,
+            "question": "Does the user expect an invoice or shipment from Example Logistics?",
+            "entities": {
+              "sender_domain": "example-logistics.example",
+              "claimed_org": "Example Logistics",
+              "category": "invoice",
+              "asks_for": ["payment"],
+              "signal_codes": ["new_iban_unanchored"],
+              "passive_intel": {
+                "domain": "example-logistics.example",
+                "young_domain": false,
+                "rdap": { "status": "ok", "age_days": 1420, "young": false },
+                "dns": { "status": "ok", "has_mx": true, "has_spf": true, "has_dmarc": true, "dmarc_policy": "reject" }
+              }
+            }
+          },
+          "mediaType": "application/json"
+        }
+      ]
+    }
+  }
+}
+```
+
+When `privacy_tier = "trusted_local_excerpt"` is explicitly enabled for a self-hosted personal agent, the `data` object also includes:
+
+```json
+"excerpt_context": {
+  "from_addr": "billing@example-logistics.example",
+  "subject": "Invoice #4821 — Warehouse delivery",
+  "body_excerpt": "Bounded plain-text excerpt (max 1,200 chars, invisible Unicode stripped)..."
+}
+```
+
+### Accepted Response Shapes
+
+Your personal or specialist agent may return any standard A2A JSON-RPC 2.0 result shape (up to 64 KB):
+
+- **A2A Task with artifacts (`result.artifacts[*].parts`)** or **status message (`result.status.message.parts` / `result.message.parts`)** containing `text` or `data` parts (`answer`, `summary`, `text`, or `message`).
+- **Simple JSON-RPC result** (`result.answer`, `result.summary`, or `result.text`).
+- **Optional `risk_hint`:** `"low"`, `"medium"`, `"high"`, or `"unknown"` (anywhere on `result`, `artifact`, `status`, or a `data` part).
+
+Example minimal personal-agent response:
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": "a1b2c3d4...",
+  "result": {
+    "status": {
+      "state": "completed",
+      "message": {
+        "role": "ROLE_AGENT",
+        "parts": [
+          {
+            "type": "data",
+            "data": {
+              "answer": "Found a matching calendar entry and note from 2 days ago for a delivery from Example Logistics (order #4821).",
+              "risk_hint": "low"
+            }
+          }
+        ]
+      }
+    }
+  }
+}
+```
+
+Answers are capped at 2,000 characters, stripped of invisible characters, isolated inside untrusted delimiters, and logged in the investigation audit trail alongside per-mailbox usage stats in the portal.
+
+---
+
+## See Also
+
+- [**Architecture (`docs/architecture.md`)**](https://dokimasia.dev/docs/architecture.md) — Background Investigator tools and execution guardrails
+- [**Agent Harness Design (`docs/target-architecture-agent-harness.md`)**](https://github.com/rvleij/dokimasia/blob/main/docs/target-architecture-agent-harness.md) — Full design principles and privacy boundaries
+- [**Threat Model (`docs/threat-model.md`)**](https://dokimasia.dev/docs/threat-model.md) — A2A trust boundary, prompt-injection defense, and non-lowerable floors
+
+
+
+---
+
+<!-- Source: https://github.com/rvleij/dokimasia/blob/main/docs/architecture.md | HTML: https://dokimasia.dev/docs/architecture/ -->
+
+# Dokimasia Architecture
+
+Dokimasia is a self-hosted, conversation-aware email security system for standard IMAP mailboxes. It pairs deterministic context gathering (authentication, conversation history, domain age, links, attachments, and payment baselines) with a single two-stage AI pipeline—fast intake triage plus a deeper background Investigator—backed by **PostgreSQL 17 + pgvector** without storing raw email bodies.
+
+---
+
+## Product Vision & Design Principles
+
+Dokimasia is an **AI-driven, conversation-aware reviewer—never a SpamAssassin-style rules engine**:
+
+- **Deterministic layers are sensors, memory, and safety seatbelts.** Deterministic checks gather verified facts: authentication results, domain posture, links, attachments, mailbox profiles, baselines, payment anchors, and history from PostgreSQL and read-only IMAP.
+- **Trigger investigation when context matters.** Whenever signals, lookups, or history show contextual judgment is needed, Dokimasia routes the message to the unified Investigator with all gathered evidence.
+- **Keep non-lowerable boundaries small.** Only narrow, high-certainty threats and compound risk combinations stay locked; contextual and behavioral cues remain lowerable by a grounded Investigator.
+- **Solve generally—never with single-case patches.** Never fix bugs or false positives with sender/domain allowlists, provider hacks, or blanket hard floors. Improve sensors, context, grounding, or AI reasoning across all domains and mailbox types.
+
+---
+
+## 1. Core Guardrails
+
+1. **Single writer per mailbox:** Each mailbox has one isolated worker subprocess with its own IMAP connection. The web portal, scheduler, Investigator, and backfill never open write IMAP connections; requested changes queue in PostgreSQL and run only after verifying the message was not modified by the user.
+2. **IMAP-only, non-destructive operations:** Dokimasia has no SMTP client and never sends mail. Reads use `EXAMINE` + `BODY.PEEK[]` without setting `\Seen`. Human-set `\Flagged` markers are never overwritten; automated flag changes require Dokimasia ownership proof (IMAP keywords or PostgreSQL ledger proof on Gmail). Moves to `AI Quarantine` verify destination `Message-ID` before single-UID `UID EXPUNGE` (or guarded fallback), and automatic rules never route mail to `Junk`.
+3. **Safety seatbelt over AI judgment:** Hard threats (failed brand auth, threat-feed hits, active attachment payloads, prompt injection, punycode/high-confidence lookalikes, conflicting link text, changed IBANs) and three compound risk combinations stay locked for human review. Softer cues go to the background Investigator, which can quietly clear genuine mail using read-only tools.
+4. **Least-privilege database & runtime isolation:** Runtime containers never hold database owner passwords or Docker socket access (`admin` alone holds `/var/run/docker.sock` with zero app secrets). `ops` holds zero IMAP credentials, and `portal` connects strictly via the restricted `dokimasia_cards` role.
+5. **No untrusted link following or `Trash`/`Junk` content scanning:** Dokimasia never clicks links inside emails. External checks use passive DNS/RDAP/CT/VT lookups or opt-in search/canonical HTTPS queries on authenticated sender domains only. Automated content scanning skips `Trash` and `Junk`.
+
+---
+
+## 2. Runtime Topology (`v2026.12.20` / Compose Schema 2)
+
+Defined in [`compose.yaml`](https://github.com/rvleij/dokimasia/blob/main/compose.yaml) (with local-build [`compose.build.yaml`](https://github.com/rvleij/dokimasia/blob/main/compose.build.yaml), optional `--profile attachments`, `--profile operator`, and [`deploy/compose.auto-update.yaml`](https://github.com/rvleij/dokimasia/blob/main/deploy/compose.auto-update.yaml)). All 8 runtime services enforce [`deploy/seccomp-app.json`](https://github.com/rvleij/dokimasia/blob/main/deploy/seccomp-app.json) on `linux/amd64` and `linux/arm64` (`attachment-extractor` uses [`deploy/seccomp-extractor.json`](https://github.com/rvleij/dokimasia/blob/main/deploy/seccomp-extractor.json)). See [`docs/hardening-isolation.md`](https://dokimasia.dev/docs/hardening-isolation.md) for the full isolation matrix.
+
+```mermaid
+flowchart TB
+  IMAP["IMAP Server (Mailcow / Fastmail / Gmail / IMAP)"]
+  LLM["OpenAI-Compatible LLM API ([llm] + [investigator_llm])"]
+  WebA2A["Passive DNS/RDAP/CT + Opt-In Web/A2A/VT"]
+  Notify["Alerts (ntfy / webhook / telegram / matrix)"]
+  User["User Browser (Tailscale / Reverse Proxy / LAN)"]
+
+  subgraph Stack["Docker Compose: dokimasia (internal planes + egress_net)"]
+    PG[("postgres\npgvector/pg17")]
+    Migrate["migrate (one-shot)\nowner roles + SQL 001..031"]
+    Runner["dokimasia\n1 worker per mailbox\n(Triage + Investigator + Sent Watch + Baselines/Backfill)"]
+    Ops["ops\nsocketless, zero-IMAP scheduler\n(digests, alerts, feeds, calibration)"]
+    Egress["egress-proxy\nper-role allowlists + GET broker + :5353 DNS"]
+    Portal["portal\ndokimasia_cards role (views + RPCs)"]
+    Extractor["Optional (--profile attachments):\nattachment-extractor (networkless + OCR)"]
+    Operator["Optional (--profile operator):\nadmin (docker.sock, zero secrets) + watchdog + status"]
+  end
+
+  Migrate --> PG
+  Runner <--> PG
+  Ops <--> PG
+  Portal <--> PG
+  Runner -. opt-in .-> Extractor
+  Runner --> Egress
+  Ops --> Egress
+  Egress --> IMAP
+  Egress --> LLM
+  Egress --> WebA2A
+  Egress --> Notify
+  User --> Portal
+  Operator -. read-only / snapshots .-> PG
+```
+
+| Service | Role | Database Login | Key Security Boundary |
+|---|---|---|---|
+| `postgres` | PostgreSQL 17 + pgvector | Owner | Internal `db_worker_net` & `db_portal_net` only |
+| `migrate` *(one-shot)* | Role sync & migrations (`001`–`031`) | Owner | Runs `--no-deps`, zero IMAP/LLM/portal secrets |
+| `egress-proxy` | Per-role proxy, `GET`-only public broker, `:5353` DNS | None | Only container on `worker_egress`; blocks private/metadata pivoting |
+| `dokimasia` *(or `dokimasia-<label>`)* | Per-mailbox triage, Investigator, `Sent` Watch, baselines & 180d backfill | `dokimasia_worker` *(or `dokimasia_mb_<slug>` with PG17 RLS)* | Read-only FS, `egress_net`, own mailbox IMAP + LLM keys only |
+| `ops` | Alerts, digests, tactic/intel/calibration jobs | `dokimasia_ops` | **Zero IMAP passwords**, **zero Docker socket**, `egress_net` |
+| `portal` | Web UI & decision routes | `dokimasia_cards` (views + RPCs only) | Loopback `127.0.0.1:8793` by default, zero IMAP access |
+| `attachment-extractor` *(`attachments`)* | Offline PDF/QR/OCR/SVG/ICS/Office sandbox | None | `network_mode: none`, `bubblewrap`, probe/fairness isolation |
+| `watchdog` / `status` *(`operator`)* | Health alerts & read-only status UI | `dokimasia_monitor` / None | **Zero Docker socket**; reads `admin` snapshots |
+| `admin` *(`operator` or `compose.auto-update`)* | Isolated Compose/update controller | None | Holds `/var/run/docker.sock`, **zero application secrets** |
+
+---
+
+## 3. Mail Processing Pipeline
+
+For complete flowcharts covering Stage 1 floors, attachment buckets, `hold_phase1`, outbox routing, Stage 2 evidence contracts, IBAN states, and portal anchoring, see [`docs/decision-flow.md`](https://dokimasia.dev/docs/decision-flow.md).
+
+### Intake limits and inspection coverage
+
+The mailbox reader fetches up to 64 MiB (+1 sentinel byte) in a single read-only fetch; larger messages route directly to manual-review error handling. MIME parsing allows up to 512 parts and 32 nesting levels (10s CPU budget), decoded text shares a 16M-character cap, context searches share a 64 MiB / 64-fetch budget, HTML nesting caps at 256, and link extraction examines at most 8,192 candidates per pass.
+
+- **Intake refused:** Limit-exceeding messages record a manual-review error with the mailbox UID so subsequent mail keeps moving.
+- **Partial result:** Bounded attachment or model checks display explicit coverage notices alongside evidence.
+- **Worker health:** Tracks isolated errors since startup; disabled attachment extraction does not count as incomplete inspection.
+
+### Stage 1: Fast Triage & Context Gathering
+
+On startup, Dokimasia anchors at the inbox tip so new mail is screened in under ~2 seconds, then quietly triages up to 30 days / 500 newest messages with push alerts suppressed (older mail offers on-demand catch-up in the portal).
+
+1. **Authenticated self-mail skip:** `[skip_review].addresses` bypasses review only when your receiving server stamped `smtp.auth=`.
+2. **Four signal tiers:**
+   - **Hard safety invariants (non-lowerable):** Failed brand auth, own-address spoofing, threat-feed hits, active attachment payloads, prompt injection/bidi overrides (body, HTML, OCR, or PDF), punycode/visual/lure/unauthenticated lookalikes, conflicting link text, changed/revoked IBANs.
+   - **Soft warnings (require Stage 2 to clear):** Display-name/domain `brand_mismatch` (evaluated independently of lookalike rules, including on shared consumer mailbox providers whose domain-typosquat noise is suppressed when authenticated), non-visual `DMARC=pass` distance-1/2 or non-lure `<brand>-<word>` cousin domains (`lookalike_domain_soft`, re-hardened if risky asks appear), `DMARC=pass` bulk single-tracker or same-SLD TLD `opaque_click_wrapper`, unauthenticated `lead_link_content_split`, `foreign_brand_dkim_fail`, `url_userinfo`, `url_ip_host`, `mixed_script_display`, first-time payment IBANs, unverified sensitive asks, Stage-1 model-only suspicions.
+   - **Observations triggering quiet investigation (`hold_phase1`):** Subtle style/infra shifts, thread participant/topic pivots, buried flood alerts, ambiguous first-time invoices.
+   - **Advisory context:** Ordinary hidden formatting, non-lookalike OCR/PDF links from established contacts, `registered_no_age` / `unsupported_tld` vs `not_found`, advisory BIMI TXT posture, local-part role context.
+3. **Behavioral baselines & `[mailbox_profile]`:** Tracks per-mailbox contact maturity (180-day `Sent` reciprocity), 90-day decaying sender/org norms, thread state, email-bombing floods, and optional presets (`strict_personal`, `balanced`, `business_ap`, `inbound_support`). Baselines stay read-only until a message finishes cleanly or is human-approved.
+4. **Optional offline attachment/OCR sandbox:** Inspects PDFs, QR codes, images via offline Tesseract OCR (`eng`/`nld`/`deu`), SVGs, `.ics`, and Office XML without storing raw PDF/OCR text or bytes. Visible native PDF text excerpts are shared transiently with `[llm]`/`[investigator_llm]` by default (`[llm].share_pdf_text = true`, opt-out supported; Office raw text is never shared).
+5. **Fast AI triage (`[llm]`):** Runs one schema-validated call (localized in `en`, `nl`, or `de`). Clear threats receive immediate protection; uncertain cases hold quietly for Stage 2.
+
+### Stage 2: Unified Background Investigator
+
+Dokimasia runs **one unified background Investigator** (`[investigator_llm]`, inheriting `[llm]` when omitted; legacy inline second-opinion and external Tier-3 hooks are retired). About 5–15% of traffic matches the Doubt Gate and runs in a bounded loop (default 8 steps / 300s) with **10 read-only tools**:
+
+- **Mailbox context (4):** thread history, sender history, colleague/org history, and bounded full-body search across `INBOX`, `Archive`, and `Sent` (delimiters randomized per run; `Trash`/`Junk` skipped).
+- **Baselines, payments & tactic memory (2):** contact/org/mailbox norms + opaque IBAN handles (`iban_1`) and `search_tactic_memory` (remote embeddings run only before private reads; offline local matching thereafter).
+- **Passive domain posture (1):** cached RDAP (`registered_no_age` / `unsupported_tld` vs `not_found`, short 20-minute retry TTL on transient 5xx outages), DNS/CNAME/BIMI TXT (never fetches `l=`/`a=`), CT logs (20-minute retry TTL on transient `crt.sh` 5xx while preserving cached DNS posture), optional VirusTotal. Outages never relax domain-age clearance gates.
+- **Opt-in web verification (2):** PII-stripped search queries (`query_web_entity`) and IP-pinned official-site HTTPS IBAN verification (`verify_sender_website_iban`, `dmarc=pass` only; never follows email links).
+- **Opt-in A2A agents (1):** advisory JSON-RPC 2.0 queries per mailbox ([`docs/a2a-agents.md`](https://dokimasia.dev/docs/a2a-agents.md)).
+
+**Universal Safety Seatbelt & Delayed Clear:**
+- Hard invariants, Stage-1 phishing verdicts, `pivot_detected=true`, young domains, threat-intel hits, confirmed spam, incomplete inspections (with verified transient full-URL reconstruction allowed strictly for `payment_link_text_clipped`), changed/revoked IBANs, and three compound risk vetoes (webmail reply redirect + sensitive ask, off-channel move + sensitive ask, unauthenticated payment demand) can **never** be lowered.
+- Quiet clearing requires `safe` at `>= 0.85` confidence plus affirmative read-only tool grounding. Upgrades (`>= 0.75` confidence) apply owned inbox flags or unread `AI Quarantine` moves when independently supported (capping uncorroborated model-only `DMARC=pass` Stage-1 `suspicious` at red inbox flag, and allowing explicit `dsn_encapsulated_phishing` quarantine lift only when live read-only `Sent` reconciliation confirms `searched_no_match`). Before any delayed clear removes an earlier warning, Dokimasia re-verifies mailbox, UID/identity, and flag ownership so newer human decisions or stronger warnings are never overwritten.
+
+### Smart IBAN Lifecycle
+
+Four states: `unknown`, `observed`, `verified`, `revoked`:
+- **Passive/footer IBANs** (no payment request, complete inspection) stay quiet. Repeated copies of one IBAN on the same invoice stay clean; multiple distinct IBANs are marked `multi_iban_ambiguous` (`uncertain=true`) and never auto-observed.
+- **First-time logical invoices** clear quietly as `observed` under strict `dkim=pass` + `dmarc=pass` (or local submission), non-young domain, zero risk signals, and positive corroboration (`strict_personal` requires prior outbound correspondence or website proof). Repeat matches stay `observed` (never self-promote) and show one-click *Verify* / *Revoke* controls in the portal.
+- **Manual portal anchoring** (`review_valid_anchor`) accepts `dmarc=pass` or aligned `dkim=pass` with `dmarc != fail`.
+- **Changed or `revoked` IBANs** always stay locked for human review.
+
+### Outbound `Sent` Watch
+
+Scans `Sent` read-only (seeding 7 days / 200 messages on startup) to fire urgent alerts if you reply to a flagged thread (live or retroactively) or show an outbound sending burst, without polluting contact profiles.
+
+---
+
+## 4. Portal, Recovery & Notifications
+
+- **Web Portal (`dokimasia_cards`):** Verdict-first UI across **Overview** (with flood banner, catch-up controls, and signed recovery review for paused mailboxes), **Mail Stream**, **Investigations** (reasoning traces, quiet clears, `Sent` Watch, IBAN verify/revoke), **Senders & Learning**, **Statistics**, and optional **Status**.
+- **Auth modes:** `tailscale`, `basic_session`, `forward_auth`, `local_single_user`, or `disabled` (fail-closed, Origin + signed CSRF).
+- **Notifications & Localization:** `ntfy`, `webhook`, `telegram`, `matrix`, or `none` with per-mailbox privacy routing (`dokimasia/lane_source.py`), quiet hours ([`docs/decision-quiet-hours.md`](https://dokimasia.dev/docs/decision-quiet-hours.md)), aggregate-only PII filtering, and full `en`/`nl`/`de` localization.
+
+
+
+---
+
+<!-- Source: https://github.com/rvleij/dokimasia/blob/main/docs/decision-flow.md | HTML: https://dokimasia.dev/docs/decision-flow/ -->
+
+# Dokimasia Mail Processing Decision Flow
+
+This document maps the exact end-to-end decision flow implemented across Stage 1 intake, the Doubt Gate, universal `hold_phase1` alert holding, the unified durable IMAP action outbox (`profile_action_outbox`), Stage 2 Investigator contract verification, the IBAN trust lifecycle, and Portal human decisions.
+
+For runtime container topology see [`docs/architecture.md`](https://dokimasia.dev/docs/architecture.md). For agent harness guardrails see [`docs/target-architecture-agent-harness.md`](https://github.com/rvleij/dokimasia/blob/main/docs/target-architecture-agent-harness.md). For reading recorded timelines see [`docs/case-diagnostics.md`](https://dokimasia.dev/docs/case-diagnostics.md). For portal button effects see [`docs/flag-answers.md`](https://dokimasia.dev/docs/flag-answers.md).
+
+---
+
+## 1. End-to-End Mail Processing Pipeline
+
+```mermaid
+flowchart TD
+    IMAP["IMAP INBOX (read-only EXAMINE + BODY.PEEK)"] --> Fetch["Stage 1 Intake: Fetch, Parse, Dedupe, Self-Mail Bypass"]
+    Fetch -->|"Duplicate or authenticated skip_review"| DoneSkip["Log duplicate or bypass (no model call)"]
+    Fetch -->|"Process"| Stage1["Stage 1 Analysis (rules, attachment sandbox, baselines, fast LLM, live review_feedback, contact evidence)"]
+    Stage1 --> Gate{"evaluate_doubt_gate"}
+
+    Gate -->|"No gate matched and level == 0"| CleanDone["Level 0 Clean (optional Checked marker, commit learning)"]
+    Gate -->|"Gate matched and hold_alert == True"| HoldPath["hold_phase1 (all mailboxes): Suppress Stage-1 flag & push; queue Stage 2 job (hold_alert=true)"]
+    Gate -->|"Gate matched and hold_alert == False (high risk / changed IBAN / flood / learned spam)"| ImmPath["profile_actions.intake: Create Decision Card + alert + durable profile_action_outbox; queue Stage 2"]
+
+    ImmPath --> Outbox1["Unified Durable Outbox: Tier A (CONDSTORE+UIDPLUS) or Tier B (Gmail/generic) flag or unread AI Quarantine move"]
+    HoldPath --> Stage2["Stage 2 Background Investigator (read-only tool belt + verify_evidence_contract)"]
+    ImmPath --> Stage2
+
+    Stage2 --> Outbox2["Queue investigator_outbox row"]
+    Outbox2 --> Drain{"Single-writer Drain Order: profile_actions -> investigator_worker -> profile_actions"}
+    Drain -->|"soft_clear or iban_verified_clear"| ClearPath["Supersede pending Stage-1 outbox or remove Dokimasia-owned flag; optional Checked; expire open Decision Card unless warning_unchanged"]
+    Drain -->|"upgrade (conf >= 0.75)"| UpPath["Upgrade owned flag or unread AI Quarantine move + unified Decision Card & alert"]
+    Drain -->|"keep_human or fallback_alert"| HumanPath["Emit/keep warning + open Decision Card"]
+
+    HumanPath --> Portal["Portal Human Decision (review_valid / review_valid_anchor / review_spam + Undo / review_self)"]
+    Portal --> CardIntent["Durable Outbox & Card Intent worker: unflag_restore or spam_to_junk (dynamic Spam/Junk) + closed-loop learning"]
+```
+
+### Key runtime switches affecting flow
+
+| Switch | Where checked | Effect |
+| --- | --- | --- |
+| `[actions].mode` | Mailbox TOML (`dark` / `card_only` / `flag_only` / `move`) | Steady-state write mode for every mailbox. Every non-dark PostgreSQL mailbox routes flags, unread quarantine moves, and manual spam moves through the unified durable outbox (`profile_action_outbox`). |
+| Write pause overlay (`card_only`) | `profile_action_policy` / Portal Pause-Resume | Safety circuit-breaker (tripped automatically on `uncertain` IMAP receipts or INBOX `UIDVALIDITY` resets, or toggled manually by the mailbox owner/operator in the Portal). Pauses automatic IMAP writes while keeping read-only intake, cards, and alerts active. |
+| `hold_phase1` | `main._process_uid` | Active for **all** mailboxes whenever Investigator is enqueueable, `inv_gate["hold_alert"]` is true, and there is no changed IBAN, buried flood alert, or learned spam. Suppresses Stage-1 flags and push notifications until Stage 2 finishes, eliminating cleared-mail false-flag races. |
+| `[actions].allow_manual_spam_move` | Mailbox TOML (default `true`) | Enables the Portal *"This is spam"* move to the resolved `[folders].spam` folder (`\Junk` / `Junk` / `Spam` / `[Gmail]/Spam`) with *Undo* (`restore_inbox`). |
+| `[actions].monitor_folder_moves` | Mailbox TOML (default `true`) | Default-on background folder-move monitor (`profile_behavior`) for all non-dark mailboxes. Watches `Junk`/`Spam` and `Archive` moves via read-only `BODY.PEEK[HEADER.FIELDS (MESSAGE-ID)]` to update relation baselines (`contact.in_junk`, authenticated non-hard `contact.in_n`) and tactic/calibration learning. |
+| `mark_checked` | `cfg.actions.mark_checked` | Stamps `Dokimasia-Checked` on final clean mail (skipped in `dark` / `card_only` or when writes are paused). Even when `false`, Stage-2 clears remove Dokimasia-owned `level >= 1` warnings and expire the open Decision Card. |
+
+---
+
+## 2. Stage 1 Intake, Attachment Coverage, Floors & Doubt Gate
+
+```mermaid
+flowchart TD
+    Start["Raw message <= 64 MiB"] --> Parse["Bounded MIME parse + edge Authentication-Results (spf, dkim, dmarc, dkim_aligned, dkim_fails, selector shape, local_submission)"]
+    Parse --> Dedupe{"Duplicate delivery or authenticated bypass?"}
+    Dedupe -->|"Yes"| ExitSkip["Skip classification"]
+    Dedupe -->|"No"| Gather["Correspondent + Thread + Relation Baseline + Body IBANs + Offline Attachment/OCR Sandbox"]
+
+    Gather --> AttCov["Attachment Coverage Classifier (attachment_channel)"]
+    AttCov -->|"ok or unsupported in benign bucket (signature, image, audio_video, text, other)"| AttClean["Non-blocking for payment/lowering checks"]
+    AttCov -->|"unsupported in blocking bucket (archive, office, message, risky) or missing mime_bucket or error/timeout/limit/encrypted/disabled"| AttGap["Blocking coverage gap (payment_attachment_unreadable / incomplete)"]
+
+    AttClean --> Rules["Deterministic rule_signals (incl. lowerable foreign_brand_dkim_fail, url_userinfo, url_ip_host, mixed_script_display + homoglyph folding, img-alt link_summary, dual-use local_part_role) + Volume + Public Intel + Drift + Flood"]
+    AttGap --> Rules
+    Rules --> FastLLM["Stage 1 Fast AI Triage ([llm]) -> verdict, confidence, asks_for, bill, payment_kind"]
+    FastLLM --> PostModel["Optional post_model recheck (provider collision, thread pivot, novel sensitive ask)"]
+    PostModel --> Feedback["Review feedback match + benign shape relaxation"]
+
+    Feedback --> Routine{"routine_established_payment?"}
+    Routine -->|"Yes: bill, safe >= 0.85, auth OK (strict DKIM+DMARC or local; aligned DKIM + dmarc != fail only if verified anchor match), no blocking attachment gap, no hard/changed/uncertain/external link"| RoutineTag["Set routine_payment=True, suppress payment ask floor"]
+    Routine -->|"No"| Contact["assess_contact + contact_decision: max(model_verdict, rule_floor)"]
+    RoutineTag --> Contact
+
+    Contact --> Escalate{"Changed IBAN, fresh hard evidence, or volume anomaly?"}
+    Escalate -->|"Yes"| EscUp["Escalate level / immediate alert"]
+    Escalate -->|"No"| LocalLow{"inline_review eligible (not held)?"}
+    EscUp --> LocalLow
+    LocalLow -->|"local_lowering proof"| Lowered["Lower safe soft floor -> level 0, recheck gate"]
+    LocalLow -->|"No proof"| DoubtGate["evaluate_doubt_gate"]
+    Lowered --> DoubtGate
+
+    DoubtGate --> GateList["Checks: high_risk (level>=2 or hard) | phase1_review | low_confidence_safe | ask_non_mature (suppresses payment if routine_payment at level 0) | first_sensitive_ask / sparse_mature_ask | thread pivots | style/infra/composite drift | mailbox_ask_surprise (suppresses payment-only if routine_payment at level 0) | buried_alert | saas_novelty | payment_anchor_changed | unanchored_or_changed_iban | identity_impersonation"]
+```
+
+### Attachment coverage buckets (`dokimasia/attachment_channel.py`)
+
+| Status / `mime_bucket` | Examples | Blocks payment / lowering checks? | Reported in diagnostics `Errors and coverage gaps`? |
+| --- | --- | --- | --- |
+| `status == "ok"` | PDF, DOCX, XLSX, PPTX, PNG, JPEG, SVG, ICS parsed cleanly | No | No |
+| `unsupported` + benign bucket (`signature`, `image`, `audio_video`, `text`, `other`) | `.p7s`, `.gif`, `.wav`, `.csv`, `.xml` | **No** | **No** (still counted in operation rows and `statistics()['unsupported']`) |
+| `unsupported` + blocking bucket (`archive`, `office`, `message`, `risky`) | `.zip`, `.doc`, `.eml`, `.html`, `.js`, `.exe`, `.iso`, `.lnk` | **Yes** | **Yes** |
+| `unsupported` + missing/unknown `mime_bucket` | Legacy payloads without bucket | **Yes (fail-closed)** | **Yes** |
+| Non-`ok` operational status | `encrypted`, `timeout`, `ocr_timeout`, `limit`, `invalid`, `disabled`, `sandbox_failed`, `budget_exceeded` | **Yes** | **Yes** |
+
+---
+
+## 3. Stage 2 Investigator Contract & IBAN Lifecycle
+
+```mermaid
+flowchart TD
+    Job["Claimed investigator_job (refetch raw message via read-only IMAP)"] --> Prompt["Build prompt: expose verify_sender_website_iban and payment.unverified_ibans ONLY when auth.dmarc == pass"]
+    Prompt --> Loop["Bounded multi-step LLM loop (up to max_steps / wall_clock_s, 10 read-only tools)"]
+    Loop --> Val{"Valid verdict + confidence?"}
+
+    Val -->|"Error / malformed / timeout"| ErrKeep["keep_human (or fallback_alert if hold_alert=true)"]
+    Val -->|"Higher risk and conf >= 0.75"| Upgrade["upgrade (level 1/2/3; quarantine move only if independently supported, incl. url_userinfo deceptive_link)"]
+    Val -->|"verdict != safe or conf < 0.85"| LowKeep["keep_human (low_confidence)"]
+    Val -->|"safe and conf >= 0.85"| HardGuards{"Hard Lowering Guards?"}
+
+    HardGuards -->|"pivot_detected, inspection_incomplete (unless payment_link_text_clipped reconstructed), elevated_phase1_level (non-model-only), hard_signal_floor, rdap_young, ct_young_with_ask, public_intel_match, learned_spam_floor, payment_anchor_changed"| GuardKeep["keep_human (non-overridable)"]
+    HardGuards -->|"Clear"| Compound["Compute shared_compound_vetoes (dmarc_failed, dkim_failed_unaligned, reply_redirect_sensitive_ask, off_channel_sensitive_ask, external_payment_link, brand_mismatch_risk)"]
+
+    Compound --> Identity{"impersonation or lookalike signal?"}
+    Identity -->|"Yes and blockers present"| ImpKeep["keep_human (impersonation_guard_blocked)"]
+    Identity -->|"No (or clean)"| IbanBranch{"iban_needs_verification?"}
+
+    IbanBranch -->|"Yes (early-return branch)"| WebProof{"Valid website IBAN proof (dmarc=pass, HTTPS own domain) and no blockers?"}
+    WebProof -->|"Yes"| WebClear["iban_verified_clear (level 0) + website receipt"]
+    WebProof -->|"No"| CtxCheck{"iban_context_ok? (iban_context_logical, strict DKIM+DMARC pass or local, no veto/changed/revoked/truncated/blocking att, sole valid unquoted IBAN, positive corroboration, tool_grounded)"}
+    CtxCheck -->|"Yes"| CtxClear["iban_verified_clear (level 0) + save observed anchor + observed receipt"]
+    CtxCheck -->|"No"| IbanKeep["keep_human (unverified_or_changed_iban) — stops here; later routes marked *_unnecessary"]
+
+    IbanBranch -->|"No (passive IBAN, no IBAN, or matches verified anchor)"| SentC1{"Contract 1: sent_solicitation_proof?"}
+    SentC1 -->|"Yes"| SoftClear["soft_clear (level 0)"]
+    SentC1 -->|"No"| OrgC2{"Contract 2: org_baseline_corroboration (DMARC pass, non-shared, in_n >= 3)?"}
+    OrgC2 -->|"Yes"| SoftClear
+    OrgC2 -->|"No"| AgedC2b{"Contract 2b: aged_domain (soft lookalike; non-shared/non-multi-tenant; RDAP not_found blocks CT-only, registered_no_age/unsupported_tld allows CT fallback; outages never bypass)?"}
+    AgedC2b -->|"Yes"| SoftClear
+    AgedC2b -->|"No"| ImpBlock{"impersonation / lookalike still active?"}
+    ImpBlock -->|"Yes"| UnprovenKeep["keep_human (unproven domain/sender)"]
+    ImpBlock -->|"No"| WrapCheck{"opaque_click_wrapper corroborated (established sender/org, CNAME ESP + aged, same-SLD TLD + aged, or bulk single-tracker + aged)?"}
+    WrapCheck -->|"No"| NoDetKeep["keep_human"]
+    WrapCheck -->|"Yes"| C3{"Contract 3: ai_lowering_allowed (payment_auth_satisfied accepts aligned DKIM + dmarc != fail ONLY on verified anchor match)?"}
+    C3 -->|"Yes"| SoftClear
+    C3 -->|"No"| C4{"Contract 4: grounded_ai_clear (no Tier-1/compound veto and tool_grounded)?"}
+    C4 -->|"Yes"| SoftClear
+    C4 -->|"No"| FinalKeep["keep_human (no_deterministic_lowering_contract)"]
+```
+
+### IBAN trust state lifecycle
+
+| State | How entered | Auto-clears matching repeat invoice? | What happens if a *different* IBAN appears? |
+| --- | --- | --- | --- |
+| `unknown` | Never seen for `(mailbox, from_addr)` | Only via Stage-2 website proof (`dmarc=pass`) or `iban_context_ok` (strict `dkim=pass + dmarc=pass` or local + corroboration) | Treated as first-time unverified IBAN |
+| `observed` | Stage-2 `iban_context_ok` on first-time valid unquoted IBAN | Yes (continuity only — never auto-promotes to `verified`); human can click **Verify as anchor** or **Revoke** | Hard `payment_anchor_changed` (cannot overwrite) |
+| `verified` | Human clicks `review_valid_anchor` or **Verify as anchor** (or CLI bootstrap) | Yes in Stage 1 (`routine_established_payment`) and Stage 2 — accepts `dmarc=pass` **or** (`dkim=pass` + `dkim_aligned=True` + `dmarc != fail`) **or** local submission | Hard `payment_anchor_changed` (non-lowerable, no anchor option) |
+| `revoked` | Human clicks **Revoke** on observed/verified receipt | **Never** — always blocked | **Never** — any second IBAN from that sender also stays blocked for human review |
+
+---
+
+## 4. Portal Decision Eligibility, Manual IBAN Anchoring & Closed-Loop Learning
+
+```mermaid
+flowchart TD
+    OpenCard["Open Decision Card (kind=mail, status=open, advice_for IS NULL)"] --> AnchorView{"portal_payment_anchor_candidate (SQL 013)"}
+    AnchorView -->|"Single valid body/attachment IBAN, hard=false, changed=false, uncertain=false, not already verified, AND auth passes manual matrix"| OfferAnchor["Offer review_valid_anchor + review_valid + review_spam + review_self"]
+    AnchorView -->|"Fails any predicate"| NoAnchor["Offer review_valid + review_spam + review_self only"]
+
+    OfferAnchor --> UserPick{"Human choice (POST with CSRF + review_basis)"}
+    NoAnchor --> UserPick
+
+    UserPick -->|"review_valid_anchor"| VerifyRPC["portal_verify_payment_anchor (SECURITY DEFINER + advisory lock): re-verify predicates, upsert trust_state='verified'"]
+    VerifyRPC --> RestoreQueue["Queue unflag_restore Card Intent"]
+    UserPick -->|"review_valid"| RestoreQueue
+    RestoreQueue --> CardWorker["Card Intent worker: remove owned flag + closed-loop learning (style_snapshot if dmarc=pass; deferred thread_turn if dmarc != fail)"]
+
+    UserPick -->|"review_valid (isolated shape?)"| ShapeLearn{"isolated == true (shape-only, no attachments, no payment, no asks, dmarc=pass, no veto)?"}
+    ShapeLearn -->|"Yes"| Learned["outcome='learned' (remembers exact isolated pattern)"]
+    ShapeLearn -->|"No"| NotElig["outcome='not_eligible' (approval still restores mail; no shape pattern saved)"]
+
+    UserPick -->|"review_spam"| SpamJunk["Queue spam_to_junk (if manual Junk enabled) + block sender only after verified move"]
+    UserPick -->|"review_self"| SelfClose["Close decision only; no IMAP or learning changes"]
+```
+
+### Authentication matrix across automatic vs. manual payment flows
+
+| Auth state | Website IBAN verify (`web_verify`) | Auto-observe 1st IBAN (`iban_context_ok`) | Manual portal anchor (`review_valid_anchor`) | Repeat invoice matching `verified` anchor |
+| --- | --- | --- | --- | --- |
+| `dmarc=pass` (and `dkim=pass`) | Allowed | Allowed | Allowed | Allowed |
+| `dmarc=pass` (`dkim != pass`) | Allowed | Blocked (`dkim=pass` required) | Allowed | Blocked (`dkim=pass` required) |
+| `dmarc=none`, `dkim=pass`, `dkim_aligned=True` | **Blocked** (tool hidden from prompt) | **Blocked** | **Allowed** | **Allowed** |
+| `dmarc=none`, `dkim=pass`, `dkim_aligned=False` (ESP/3rd-party) | **Blocked** | **Blocked** | **Blocked** | **Blocked** |
+| `dmarc=none`, `dkim=pass`, `dkim_aligned` missing (pre-upgrade row) | **Blocked** | **Blocked** | **Blocked** | **Blocked** |
+| `dmarc=fail` (any DKIM) | **Blocked** | **Blocked**\* | **Blocked** | **Blocked**\* |
+| `local_submission=True` or `local_mta_injected=True` | Blocked (non-public/not dmarc=pass) | Allowed | Allowed (unless `dmarc=fail`) | Allowed |
+
+*\*Precedence note: Python (`dokimasia/bills.py` and `dokimasia/investigator.py`) evaluates `local_submission` / `local_mta_injected` before checking `dmarc == "fail"` for columns 2 (`iban_context_ok`) and 4 (repeat verified anchor), whereas SQL `013-aligned-dkim-manual-anchor.sql` enforces `dmarc <> 'fail'` first for column 3 (`review_valid_anchor` stays blocked on `dmarc=fail` even for local submission).*
+
+
+
+---
+
+<!-- Source: https://github.com/rvleij/dokimasia/blob/main/docs/threat-model.md | HTML: https://dokimasia.dev/docs/threat-model/ -->
+
+# Dokimasia Threat Model
+
+This document summarizes the threats Dokimasia mitigates, its trust boundaries, and residual risks when self-hosting.
+
+---
+
+## 1. Assets Protected
+
+- **User attention & financial safety:** Phishing, credential theft, Business Email Compromise (BEC), invoice/IBAN swaps, and multi-turn social engineering.
+- **Mailbox integrity & privacy:** Preserving `\Seen` unread state, human-set flags, and preventing silent deletion or unauthorized replies.
+- **Secrets & credentials:** IMAP app passwords, PostgreSQL role credentials, LLM keys, signing secrets, and portal login hashes.
+- **Multi-user boundaries:** Keeping mailboxes, baselines, alerts, and portal views isolated per user.
+
+---
+
+## 2. Threats & Mitigations
+
+| Threat | How Dokimasia Mitigates It |
+|---|---|
+| **Excessive work / resource exhaustion** | [Intake limits](https://dokimasia.dev/docs/architecture.md#intake-limits-and-inspection-coverage) bound message size (64 MiB), MIME depth/parts, decoded text, and link extraction, with separate sandbox budgets for documents and OCR. Incomplete inspections surface explicit coverage notices. |
+| **Malformed LLM replies** | Responses are size-bounded and strictly schema-validated; deterministic safety rules govern mailbox actions and lowering requirements independently of model output. |
+| **Prompt injection in untrusted mail** | Stage 1 has zero tools, strict JSON schema checks, and non-overridable safety floors. Stage 2 wraps bodies, links, attachments, search snippets, and tool replies in randomized per-run delimiters. The Investigator can escalate at `>= 0.75` confidence, can never weaken hard invariants or compound vetoes, and can clear soft warnings only with `>= 0.85` confidence and affirmative tool grounding. |
+| **IBAN hijacking & baseline poisoning** | Passive footer/newsletter IBANs stay quiet. First-time invoices clear automatically as `observed` only under passing DKIM + DMARC (or local submission), non-young domain age, zero risk signals, and positive corroboration (`strict_personal` requires prior outbound correspondence). Manual portal anchoring (`013`) accepts aligned DKIM with `dmarc != fail`. Any different IBAN or `revoked` sender stays locked for human review. |
+| **Spoofed auth headers or shared domains** | Only `Authentication-Results` stamped by your configured `authserv_id` are trusted. `[skip_review].addresses` requires `smtp.auth=`. Shared consumer/ISP domains (`gmail.com`, `t-online.de`, etc.) and multi-tenant platforms (`onmicrosoft.com`, `appspotmail.com`) never earn private own-domain trust or inherit parent RDAP/CT age. |
+| **Malicious attachments & OCR lures** | With `--profile attachments`, PDF, QR, offline Tesseract OCR (`eng`/`nld`/`deu`), SVG, ICS, and Office XML inspection runs in a `network_mode: none`, non-root, read-only container with `bubblewrap` and `seccomp-extractor.json`. Active payloads and OCR lookalikes trigger hard warnings; raw OCR text is never stored in PostgreSQL. |
+| **Post-compromise vendor hijack & thread takeover** | Baselines watch for partial `Cc`/recipient drops, dormant-thread revivals, channel switches, first-time sensitive asks on mature contacts, and combined subtle drift cues (investigated quietly before alerting). |
+| **Baseline poisoning by spoofed/suspicious mail** | Pre-verdict lookups stay read-only. Sender, org (DMARC-passing non-shared domains), and thread baselines update only after clean safe delivery or explicit human confirmation. |
+| **Email-bombing floods & callback phishing** | Adaptive 15-minute flood detection tracks distinct non-reply, non-mature sender domains (requiring bulk/signup corroboration unless extreme; bypassed during catch-up), consolidates alerts on a 6-hour cooldown, and immediately elevates buried MFA/security/bank alerts. Callback lures are flagged across body + OCR without storing raw phone numbers. |
+| **SSRF & tracking beacons in web lookup** | Opt-in web search strips emails, URLs, IBANs, and phones before querying and never visits email links. Official-site IBAN checks (`dmarc=pass` only) use query-less HTTPS on the sender's own domain, pin validated public IPs per hop, and block private/loopback/metadata IPs. Advisory BIMI checks query `default._bimi.<domain>` TXT only. |
+| **Post-reply exposure & outbound ATO** | Read-only `Sent` Watch alerts immediately if you reply to a flagged thread (live or retroactively) and flags unusual outbound domain bursts without polluting contacts. |
+| **Community pack regex/supply-chain abuse** | Declarative packs undergo strict schema, path, public-suffix, and safe substring checks; custom tactic packs cap at `review` severity. |
+| **External A2A data leaks** | Disabled by default per mailbox; defaults to `entity_only` (zero PII) unless `trusted_local_excerpt` is explicitly enabled. Responses are delimiter-wrapped and advisory only. |
+| **Portal forgery & unauthorized actions** | Portal runs under restricted `dokimasia_cards` (views + RPCs only, zero IMAP access). State-changing routes require `POST`, strict `Origin`, signed CSRF tokens, and per-mailbox access checks. |
+| **Reverse-proxy header spoofing & brute force** | `tailscale` and `forward_auth` fail closed unless the peer IP matches `trusted_proxy_ips` (and optional mTLS cert). `local_single_user` enforces loopback + Host checks and rejects proxy headers. `basic_session` uses constant-time `scrypt` checks and per-IP rate limiting. |
+| **Accidental deletion or flag loss** | `BODY.PEEK[]` never sets `\Seen`. Human `\Flagged` is never overwritten; automated changes require Dokimasia ownership proof (IMAP keywords or DB ledger proof on Gmail). Quarantine moves verify `Message-ID` before `UID EXPUNGE` (or guarded fallback) and never auto-move to `Junk`. Folder-move monitoring (`Junk`/`Archive`) peeks headers only and marks automated/bursty archive moves as observation-only without trust credit. |
+| **PII leaks in alerts or config** | Push notices, quiet-hours summaries, digests, and calibration reports pass aggregate-only PII filters (`dokimasia/lane_source.py`). Config loaders reject inline secrets fail-closed. |
+| **Container compromise, egress pivoting & cross-mailbox DB read** | Runtime containers run non-root (`10001`), read-only, `cap_drop: [ALL]`, `deploy/seccomp-app.json`, zero DB owner creds, zero Docker socket (except opt-in secret-free `admin`), and IMAP-free `ops`. Outbound traffic goes through per-role `egress-proxy` + bounded `:5353` DNS (zero DoH). PG17 `RESTRICTIVE` RLS (`028`, `030`) + optional per-mailbox containers isolate Mailbox A from Mailbox B. See [Hardening & Isolation](https://dokimasia.dev/docs/hardening-isolation.md). |
+| **Forged or partial mailbox recovery** | Resuming paused mailboxes requires `MANAGE_WRITES`, `Origin`, CSRF, and an expiring HMAC review bound to every unacknowledged action ID and state, rechecked under the mailbox lock (`profile_action_receipt_resolution`). |
+
+---
+
+## 3. Trust Boundaries
+
+1. **Untrusted input:** All email headers (except your configured `authserv_id` `Authentication-Results`), bodies, HTML, attachments, OCR text, web snippets, and A2A replies.
+2. **External LLM & optional enrichment APIs:** Sends bounded metadata, links, body text (`max_body_chars`), and bounded OCR snippets when enabled, replacing unverified IBANs with opaque handles (`iban_1`) and honoring `share_role_description` / `share_measured_norms`. See [Privacy & Outbound Data Matrix](https://dokimasia.dev/docs/privacy-and-outbound-data.md). Run local Ollama/vLLM with web search and A2A disabled for zero third-party transfer.
+3. **Database & host:** PostgreSQL stores compact baselines, receipts, and investigation notes (**zero raw email bodies, raw phone numbers, or raw OCR text**). Protect host access, `.env` (`0600`), and `dokimasia_admin_backups` (`0700`).
+4. **IMAP credentials:** Zero SMTP code exists. Use **IMAP-only** app passwords where supported (Mailcow, Fastmail); on Gmail App Passwords, `.env` permissions and Dokimasia's IMAP-only codebase enforce read/flag/quarantine-only behavior.
+5. **Optional `admin` Docker controller (`--profile operator` / `deploy/compose.auto-update.yaml`):** Sole container mounting `/var/run/docker.sock` (host-root equivalent), holding zero app secrets. Default `compose.yaml` and `mode = "notify_only"` never mount the Docker socket.
+
+---
+
+## 4. Non-Goals
+
+- Not a replacement for MTA-level SPF/DKIM/DMARC enforcement, antivirus, or Rspamd/provider spam filtering.
+- Does not decrypt PGP or S/MIME mail.
+- Does not defend against a compromised IMAP server or compromised host root account.
+
+
+
+---
+
+<!-- Source: https://github.com/rvleij/dokimasia/blob/main/docs/privacy-and-outbound-data.md | HTML: https://dokimasia.dev/docs/privacy-and-outbound-data/ -->
+
+# Dokimasia Privacy & Outbound Data Matrix
+
+This page lists every outbound destination Dokimasia can contact (all routed through `egress-proxy` when running in Docker Compose), what data is sent, what is excluded, and how to minimize or eliminate external transfers per mailbox.
+
+See also: [Threat Model](https://dokimasia.dev/docs/threat-model.md) and [Hardening & Isolation](https://dokimasia.dev/docs/hardening-isolation.md).
+
+---
+
+## 1. Per-Destination Outbound Field Matrix
+
+| Destination | Enabled By | Outbound Fields Sent | Excluded / Guarded |
+|---|---|---|---|
+| **Stage-1 Classifier (`[llm]`)** | Required *(supports local Ollama / vLLM)* | `From`, `Reply-To`, `Return-Path`, `Subject`, auth/Rspamd summary, rule hits, bounded body (`max_body_chars`), bounded links & attachment filenames, bounded transient OCR excerpt & visible native PDF text excerpt (up to 2,000 chars when `DOKIMASIA_ATTACHMENT_EXTRACTION=1`; opt out of PDF text via `[llm].share_pdf_text = false` or `DOKIMASIA_SHARE_PDF_TEXT=0`), compact relationship counters, optional `role_description` (unless `share_role_description = false`). | Never sends other mailboxes' data, credentials, raw attachment binaries, Office (`docx`/`xlsx`/`pptx`) raw document text, or persisted phone numbers. Extracted PDF/OCR excerpts are strictly transient in memory and never persisted to PostgreSQL, logs, alerts, or diagnostics. |
+| **Stage-2 Investigator (`[investigator_llm]`)** | Default on *(inherits `[llm]`)* | Phase-1 dossier (`from_addr`, domains, `reply_to`, `subject`, auth, Stage-1 hits, `doubt_reasons`, `relationship_origin`, `distinct_threads_n`, `origin_pretext_flags`, payment counts + opaque `unverified_iban_refs: ["iban_1"]`), nonce-wrapped content, transiently re-extracted visible PDF/OCR text excerpts (when enabled and not opted out), optional `role_description` & 90-day `measured_norms` (if enabled), and bounded read-only tool outputs. | **Raw IBANs stay on-host** (`iban_1` handles only). Office raw text is never sent. Cross-mailbox data is never queried. Monotonic taint latch blocks `query_web_entity` and `ask_external_agent` after any private mailbox/baseline/personal-tactic read. |
+| **Official-Site IBAN Check (`web_verify`)** | Opt-in (`allow_canonical_domain_fetch = true`, `dmarc=pass` only) | Query-less HTTPS `GET` via `egress-proxy` `GET`-only broker to the sender domain's public pages (`/`, `/contact`, `/about`, `/impressum`, `/factuur`, etc.). | **Raw IBAN is never sent in URLs, queries, or headers** — Dokimasia extracts published IBANs locally and compares on-host. Never follows email links; pins public IPs per hop. |
+| **Opt-in Web Search (`[web_search]`)** | Disabled by default | PII-stripped organization/domain query string (`query_web_entity`). | Strips invisible chars, emails, URLs, IBANs, and phones. Blocked (`blocked_post_private_read`) after any private read. |
+| **Opt-in A2A Agents (`[a2a]`)** | Disabled by default | `entity_only` JSON by default (`domain`, `claimed_org`, `category`, `asks_for`, `signal_codes`, question). | Default mode omits sender, subject, excerpts, and IBANs; excerpt sharing requires explicit `privacy_tier = "trusted_local_excerpt"`. Blocked after any private read. |
+| **Tactic Embeddings (`tactic_memory`)** | Optional (`features.tactic_memory` + embedding key) | PII-stripped tactic summary (`sanitize_tactic_text`, max 400 chars: emails -> `[adres]`, URLs -> `[link]`, IBANs -> `[iban]`, phones -> `[telefoon]`). | In Stage 2, remote embedding lookup runs only before private reads; afterwards Stage 2 uses offline PostgreSQL + community packs only. |
+| **Passive Domain Intel (`RDAP`, `CT`, `DNS`, `BIMI`, `VT`)** | Built-in (`RDAP`/`CT`/`DNS`), opt-in (`VT`) | Registrable domain name only (via `egress-proxy` broker / `:5353` local DNS). | Never sends subjects, bodies, sender local-parts, recipients, or IBANs. BIMI queries `default._bimi.<domain>` `TXT` only (never fetches `l=`/`a=` URLs). |
+| **Alerts, Digests & Scorecards** | Operator-configured (`[notifications]`, `ops`) | Aggregate / privacy-filtered cards and counts (`dokimasia/lane_source.py`). | Blocks email addresses, IBANs, amounts, raw bodies, and foreign URLs. |
+
+---
+
+## 2. Per-Mailbox Outbound Minimization
+
+Suppress mailbox-level context in cloud LLM prompts per mailbox inside `config/mailboxes/<name>.toml` while keeping local presets (`strict_personal`, `balanced`, `business_ap`, `inbound_support`) active:
+
+```toml
+[mailbox_profile]
+policy_preset = "strict_personal"
+role_description = "Private household mailbox"
+share_role_description = false   # Omit role_description from Stage-1 and Stage-2 prompts
+share_measured_norms = false     # Omit 90-day measured_norms from Stage-2 prompts & baselines tool
+```
+
+For **zero third-party data transfer**, point `[llm]` and `[investigator_llm]` at local Ollama or vLLM, keep `[web_search]` and `[a2a]` disabled, and omit remote embedding keys.
+
+---
+
+## 3. IBAN Clearance Evidence Naming
+
+Dokimasia separates verified from contextual IBAN clearances across traces, outbox actions, portal pills, and diagnostics:
+
+- **`iban_verified_clear`** (`iban_trust_level = "verified"`): Exact IBAN matched an IBAN published on the DMARC-authenticated sender domain's official HTTPS website (`iban_website_proof_verified`).
+- **`iban_observed_clear`** (`iban_trust_level = "observed"`): Contextual first-time or continuity clearance (`iban_context_logical_clear`) creating an immutable `observed` baseline pending one-click portal *Verify* or *Revoke*.
+
+
+
+---
+
+<!-- Source: https://github.com/rvleij/dokimasia/blob/main/docs/hardening-isolation.md | HTML: https://dokimasia.dev/docs/hardening-isolation/ -->
+
+# Container, Database, Egress & Host Isolation (`v2026.12.20` / Compose Schema 2)
+
+Starting with **v2026.12.20** (Compose Schema 2), PostgreSQL roles, network boundaries, syscall filters, and a separate Docker controller strictly limit what each container can read or run.
+
+---
+
+## 1. Service & Authority Matrix
+
+| Service | Network Access | PostgreSQL Login | Secrets Held | Docker Socket | Seccomp |
+|---|---|---|---|---|---|
+| **`dokimasia`** *(or `dokimasia-<label>`)* | `db_worker_net` + `egress_net` | `dokimasia_worker` *(or `dokimasia_mb_<slug>` with PG17 RLS)* | Own mailbox IMAP + LLM keys only | **None** | `deploy/seccomp-app.json` |
+| **`ops`** | `db_worker_net` + `egress_net` | `dokimasia_ops` | **Zero IMAP**, LLM/embeddings + notify only | **None** | `deploy/seccomp-app.json` |
+| **`portal`** | `db_portal_net` + `status_net` + `portal_ingress` | `dokimasia_cards` (views + RPCs only) | Portal session & card signing keys only | **None** | `deploy/seccomp-app.json` |
+| **`watchdog`** *(`operator`)* | `db_worker_net` + `egress_net` | `dokimasia_monitor` (read-only) | Notify credentials only | **None** | `deploy/seccomp-app.json` |
+| **`status`** *(`operator`)* | `status_net` | **None** *(reads read-only state/admin-pub volumes)* | **None** | **None** | `deploy/seccomp-app.json` |
+| **`egress-proxy`** | `egress_net` + `worker_egress` | **None** | Per-role proxy auth tokens only | **None** | `deploy/seccomp-app.json` |
+| **`attachment-extractor`** *(`attachments`)* | `network_mode: none` | **None** | **None** | **None** | `deploy/seccomp-extractor.json` |
+| **`migrate`** *(one-shot)* | `db_worker_net` | Owner (`dokimasia`) during migration only | **Zero IMAP / LLM / portal secrets** | **None** | `deploy/seccomp-app.json` |
+| **`admin`** *(`operator` or `compose.auto-update.yaml`)* | `egress_net` | **None** | **Zero IMAP / LLM / DB / portal / notify secrets** | `/var/run/docker.sock` *(host-root equivalent)* | `deploy/seccomp-app.json` |
+
+> **Residual authority note:** When `--profile operator` or `deploy/compose.auto-update.yaml` is enabled, `admin` (and its detached update executor) mounts `/var/run/docker.sock`, which is host-root equivalent despite holding zero app secrets. Default `compose.yaml` (and socketless `mode = "notify_only"`) never mounts `/var/run/docker.sock`.
+
+---
+
+## 2. Zero Owner Credentials & Least-Privilege PostgreSQL Roles
+
+- **No owner passwords in runtime containers:** `PGPASSWORD`, `POSTGRES_PASSWORD`, and owner `DOKIMASIA_DSN` values go only to `postgres` and the one-shot `migrate` job (`deploy/env/*` + `dokimasia/service_env.py`). `service_env.validate_rendered()` and `migrate --verify-logins` fail closed if any runtime service references an owner role.
+- **Scoped runtime roles (`025`–`031`):**
+  - `dokimasia_worker` / `dokimasia_mb_<slug>` (isolated per-mailbox mode): scoped mail, baseline, decision, non-proof `profile_manual_portal` reads (`029`), and opt-in live-relation access (`029`, `031`). `028-mailbox-rls-isolation.sql` and `030-mailbox-recipients-and-campaigns.sql` enforce PostgreSQL 17 **`RESTRICTIVE` Row-Level Security** bound to `session_user` via `STABLE` lookup so Mailbox A cannot read or mutate Mailbox B's mail, recipients, contacts, decisions, relation corpus, or notice batches.
+  - `dokimasia_ops`: scheduled digest, feed, calibration, and cleanup jobs with **zero IMAP credentials** and zero direct mailbox writes.
+  - `dokimasia_monitor`: read-only health views for `watchdog`.
+  - `dokimasia_cards`: portal security-barrier views and guarded decision/recovery RPCs.
+  - `dokimasia_backup`: isolated `BYPASSRLS` read-only role used solely by `dokimasia.backup_job` into a private `0700` volume (`dokimasia_admin_backups`), verified via `scripts/dokimasia-restore-verify.py`.
+
+---
+
+## 3. IMAP-Free `ops` & Per-Mailbox Container Isolation
+
+- **IMAP-free `ops`:** Hourly `baseline`, 15-minute `profile-backfill`, and (when `operator_integrity = true`) periodic read-only `EXAMINE` moved-message review verification (`review_verify:<mailbox>` in RLS-scoped `dokimasia.meta`) run inside each mailbox worker (`dokimasia/worker_jobs.py`), keeping one writer per mailbox and removing all IMAP secrets and mailbox configs from `ops`. Docker-side integrity and deploy-watch observations for `operator_integrity = true` run inside the secret-free `admin` controller and publish read-only snapshots (`/admin-pub/admin-integrity.json`, `/admin-pub/admin-deploy-watch.json`) consumed by socketless `ops`, `status`, and `portal`.
+- **Opt-in per-mailbox containers:** Multi-mailbox hosts can run one isolated container, state volume, and `dokimasia_mb_<slug>` login per mailbox:
+  ```bash
+  python3 -m dokimasia.compose_isolation generate --write-env
+  python3 scripts/dokimasia-upgrade-host.py --apply -f compose.yaml -f compose.isolated.yaml
+  ```
+  Include any existing `-f` overrides and `--profile` flags. The helper checks each isolated login and confirms the old shared worker stopped before starting isolated workers. Revoke a removed mailbox's DB login with:
+  ```bash
+  docker compose run --rm --no-deps migrate --revoke-mailbox <label>
+  ```
+
+---
+
+## 4. Two-Path Egress Proxy & Bounded Local DNS
+
+Runtime services sit on internal `egress_net` with no direct internet or LAN route. Permitted outbound traffic flows through `egress-proxy` (non-root, read-only, `cap_drop: [ALL]`, no host ports):
+
+1. **Path A — Per-role static allowlist proxy (`:3128` worker, `:3129` ops, `:3130` watchdog, `:3131` admin):**
+   - Authenticated per role via `DOKIMASIA_EGRESS_TOKEN_<ROLE>`.
+   - Allowlist generated into `config/.egress-allowlist.json` from `config/instance.toml` and `config/mailboxes/*.toml` (IMAP for `worker` only; configured LLM/embedding/web-search/VT/crt.sh/IANA/alerts/feeds/OCI registries).
+   - Configured LAN endpoints (e.g., local Ollama or LAN IMAP) are permitted via `allow_private = true`; loopback (`127.0.0.0/8`, `::1`), cloud metadata (`169.254.169.254`), and unallowlisted hosts are blocked (`403`).
+   - Supports optional corporate proxy chaining via `DOKIMASIA_UPSTREAM_PROXY` (configured LAN targets bypass it automatically).
+2. **Path B — Worker-only `GET`-only broker (`POST /fetch/public-get`):**
+   - Serves dynamic public lookups (`sender_website` IBAN checks and RFC 9224 IANA RDAP lookups + bounded same-domain redirects/referrals) without allowing wildcard HTTPS `CONNECT`.
+   - Enforces HTTPS port 443, zero query strings, public unicast IP pinning on every hop against DNS rebinding, and per-mailbox rate limits.
+3. **Bounded UDP + TCP local DNS forwarder (`:5353`, zero DoH):**
+   - Uses your host/LAN `/etc/resolv.conf` resolvers without DNS-over-HTTPS.
+   - Permits `A`, `AAAA`, `TXT`, `MX`, `NS`, `CNAME`, `SOA`, `CAA` only, refuses `ANY`/`AXFR`/`IXFR`/`NULL`/`PTR`, verifies transaction IDs, falls back to TCP on `TC=1`, and rate-limits per client.
+
+### Verifying provider connectivity after config changes
+
+1. Configure provider hostnames and ports (use a routable LAN IP or Compose service name for local models — `127.0.0.1` inside a container points to itself).
+2. Regenerate the policy and recreate `egress-proxy` plus affected services (the proxy loads `config/.egress-allowlist.json` at startup):
+   ```bash
+   python3 -m dokimasia.service_env
+   docker compose up -d egress-proxy dokimasia ops
+   ```
+3. Check `docker compose logs --since 30m egress-proxy` for `egress failure` notices (rate-limited, never exposes URLs or credentials), and verify actual triage, investigation, DNS, and RDAP results with synthetic test messages.
+
+---
+
+## 5. Multi-Arch Seccomp & Extractor Fairness
+
+- **Default-on `deploy/seccomp-app.json`:** Enforced across all 8 runtime services and per-mailbox workers on `linux/amd64` and `linux/arm64` (blocks `ptrace`, `mount`, `bpf`, `io_uring_*`, `setns`/`unshare`, `CLONE_NEW*`, `memfd_*`, exotic sockets, etc.; returns `ENOSYS` on `clone3`). Set `DOKIMASIA_APP_SECCOMP=unconfined` in `.env` only if an unusual kernel requires it.
+- **Extractor probe & fairness isolation (`dokimasia/attachment_server.py`):** Health probes use dedicated `probe_slots` independent of `work_slots` (3), keeping healthchecks `< 200ms` under 100% PDF/OCR load, while header-first per-mailbox admission caps (`max_per_mailbox = 2`, round-robin turns) stop one busy mailbox from starving others.
+
+---
+
+## 6. Complete Signed Mailbox Recovery
+
+- Resuming a mailbox paused on uncertain IMAP receipts displays **every** unacknowledged action (ID, operation, timestamp, reason, checklist) under `MANAGE_WRITES`, strict `Origin`, and CSRF protection.
+- Confirmation uses a compact, expiring HMAC token bound to principal, mailbox, policy generation, and exact action IDs/states, rechecked atomically under the mailbox lock.
+- Original `profile_action_receipt` rows remain immutable; resolutions record in `profile_action_receipt_resolution` (`024`) with no automatic retry or undo. Large action sets use the zero-argv CLI:
+  ```bash
+  python3 -m dokimasia.profile_actions recovery-review --mailbox <addr> --out-manifest /tmp/recovery.json
+  python3 -m dokimasia.profile_actions resume --mailbox <addr> --review-manifest /tmp/recovery.json --confirm-stdin
+  ```
+
+
+
+---
+
+<!-- Source: https://github.com/rvleij/dokimasia/blob/main/docs/attachment-extraction.md | HTML: https://dokimasia.dev/docs/attachment-extraction/ -->
+
+# Attachment Extraction Sandbox — Explicit Activation
+
+Attachment inspection is inert by default. Only setting `DOKIMASIA_ATTACHMENT_EXTRACTION=1` opts in to external attachment extraction. When unset or set to any other value (`0`, `true`, `yes`), attachment scanning stays disabled (`status=disabled`) without decoding payloads, contacting the extractor container, or falling back to in-process parsing. Email-body payment checks remain active either way.
+
+## Activation
+
+In the standard Docker Compose stack ([`compose.yaml`](https://github.com/rvleij/dokimasia/blob/main/compose.yaml)), the offline extractor runs under the optional `attachments` profile (`--profile attachments`) communicating over a volatile `tmpfs` channel (`attachment-channel`):
+
+```bash
+# Set [features].attachment_extractor = true in config/instance.toml, then:
+DOKIMASIA_ATTACHMENT_EXTRACTION=1 docker compose --profile attachments up -d
+```
+
+Running `docker compose up -d` alone does **not** enable attachment extraction. Never reset operator alert states, watermarks, or historical rows to enable or disable extraction.
+
+*(For attested operator deployments enabling the attachment overlay in [`deploy/release-overlays.json`](https://github.com/rvleij/dokimasia/blob/main/deploy/release-overlays.json), see [`docs/deployment-integrity-operations.md`](https://github.com/rvleij/dokimasia/blob/main/docs/deployment-integrity-operations.md) and [`docs/updating.md`](https://dokimasia.dev/docs/updating.md).)*
+
+## Security Boundary & Supported Formats
+
+Mailbox workers keep standard non-root, capability-dropped isolation. Only the dedicated `attachment-extractor` container uses the custom minimal seccomp profile ([`deploy/seccomp-extractor.json`](https://github.com/rvleij/dokimasia/blob/main/deploy/seccomp-extractor.json)) needed to run inner `bubblewrap` sandboxes. Both the container and the inner sandbox are strictly offline (`network_mode: none`), read-only, non-root (`10001:10001`), capability-dropped (`cap_drop: [ALL]`), and strictly bounded on CPU, memory (`512m`), process count (`pids_limit: 32`), open files (`nofile: 64`), output size, and IPC message framing — with zero host credentials, Docker socket, IMAP passwords, or database access.
+
+No in-process parsing fallback exists. If the extractor fails, times out (reporting `timeout` / `ocr_timeout`), or hits the 35-second per-message extraction budget (`budget_exceeded`), Dokimasia records an explicit incomplete-coverage gap rather than treating the attachment as clean.
+
+Supported inspection inside the offline sandbox:
+- **PDF (`pymupdf-lite 2.3` / bundled `MuPDF 1.28.7`):** active-content structural checks, text extraction, QR code decoding, URI link annotations, and offline Tesseract OCR (`eng+nld+deu` by default, optionally tuned via `DOKIMASIA_OCR_LANGS`) on scanned/image-only PDF pages (up to 2 pages, capped at 8,000 characters, 12 seconds per OCR page, and 15 seconds total OCR per document).
+- **Images (`PNG`/`JPEG`):** QR code decoding and offline Tesseract OCR (`eng+nld+deu` by default or `DOKIMASIA_OCR_LANGS`, smoothly downscaled to 2,000 px longest edge, capped at 8,000 characters and a 12-second OCR timeout inside an 18-second sandbox / 25-second channel deadline with zero temporary disk writes).
+- **Office Open XML (`docx`/`xlsx`/`pptx`):** text extraction plus relationship inspection separating remote external templates (non-lowerable active content warning) from external hyperlinks, bounded at 10,000 XML nodes.
+- **Vector & calendar files (`.svg`, `.ics`):** static detection of `<script>`, inline event handlers, `<foreignObject>`, and external links in SVGs (up to 10,000 XML nodes), plus external URL extraction from `.ics` calendar invites.
+
+Legacy binary Office formats (`.doc`/`.xls`/`.ppt`), dynamic VM execution, and encrypted payloads are not parsed. Unsupported attachments are split in `dokimasia/attachment_channel.py` into **benign unsupported buckets** (`signature`, `image`, `audio_video`, `text`, `other` — e.g., `.p7s`, `.gif`, `.wav`, `.csv`, `.xml`, which do not block payment/lowering checks or appear as diagnostics coverage gaps) and **blocking unsupported buckets** (`archive`, `office`, `message`, `risky` — plus missing/unknown `mime_bucket`, fail-closed); see [`docs/decision-flow.md`](https://dokimasia.dev/docs/decision-flow.md#attachment-coverage-buckets-dokimasiaattachment_channelpy). IBANs extracted from attachments or OCR pass the same checksum and verified-sender-anchor rules as body IBANs, never creating automatic trust anchors passively.
+
+### Extraction limits
+
+The [attachment reader](https://github.com/rvleij/dokimasia/blob/main/dokimasia/attachment_text.py) applies these limits automatically when extraction is enabled. Existing installations keep their activation settings.
+
+| Scope | Limit |
+|---|---|
+| Input per extraction pass | 4 MiB per file and 8 MiB total across documents, MIME images and embedded HTML images |
+| Item counts | Up to eight documents and eight images, including up to four HTML data images within the image count |
+| Inline image discovery | 10 MiB of decoded HTML across body parts, with image deduplication |
+| Time | 35 seconds shared across the pass. Each socket request has at most 25 seconds or the remaining time. The sandbox allows 18 seconds |
+| Office Open XML | Up to 1,000 archive entries, 16 MiB declared expanded size in total, 2 MiB per entry and 10,000 inspected XML nodes per file |
+| Extractor response | 650,000 bytes per result, with status, text, host lists and active content findings validated at the worker and socket boundaries |
+
+When time or space runs out, Dokimasia keeps findings already collected. Check **Inspection coverage** in the message details for limits or incomplete attachment inspection. Review affected documents through your usual independent verification process. If many ordinary documents show gaps, check extractor health and verify that the worker and extractor are on the same release. A disabled label records the configured choice.
+
+### AppArmor & Unprivileged User Namespaces (Ubuntu 24.04+)
+
+On Linux hosts with `kernel.apparmor_restrict_unprivileged_userns=1` (default on Ubuntu 24.04+), Docker's default `apparmor=docker-default` policy blocks `bubblewrap` (`bwrap --unshare-all`) from creating its inner unprivileged namespace, causing extractor healthchecks to fail or return sandbox errors. Verify host behavior directly rather than assuming nested `bwrap` works under defaults; see [`docs/getting-started.md`](https://dokimasia.dev/docs/getting-started.md) for the scoped `compose.attachments-apparmor.yaml` override (keeping `no-new-privileges:true`, custom seccomp, `cap_drop: [ALL]`, `read_only: true`, and `network_mode: none` enforced).
+
+### Integrity Attestation (Optional `--profile operator`)
+
+In attested operator setups, the extractor image carries a dedicated source digest across all registered extractor components and becomes mandatory whenever any mailbox worker sets `DOKIMASIA_ATTACHMENT_EXTRACTION=1`. Integrity checks fail closed (red) if the extractor is missing, drifted, restarted unexpectedly, or weakened.
+
+When using `compose.attachments-apparmor.yaml` (`apparmor=unconfined`) or a dedicated custom AppArmor profile on Ubuntu 24.04+ / LXC hosts, explicitly opt in via `[features].extractor_apparmor = "unconfined"` (or your custom profile name) in `config/instance.toml` (or `DOKIMASIA_EXTRACTOR_APPARMOR` when omitted from `instance.toml`). `dokimasia.integrity` still verifies `no-new-privileges:true`, exact `deploy/seccomp-extractor.json`, `cap_drop: [ALL]`, `read_only: true`, volatile `tmpfs` channel, and `network_mode: none`.
+
+## Data Retention & Rollback
+
+Zero raw attachment bytes, extracted attachment text, raw OCR text, or raw attachment-only IBANs are saved in PostgreSQL. Any bounded OCR text snippet returned for immediate initial triage stays strictly in memory and is never persisted to database tables or logs. Only compact metadata (source, hash, inspection status, and payment/link-host signals) is retained alongside the incident record.
+
+To disable attachment extraction cleanly:
+1. Set `attachment_extractor = false` in `config/instance.toml` (and stop passing `DOKIMASIA_ATTACHMENT_EXTRACTION=1` / `--profile attachments`), then recreate the mail workers (`docker compose up -d`).
+2. Stop `attachment-extractor` only after mail workers stop referencing it (`docker compose --profile attachments stop attachment-extractor`).
+3. In attested rollouts, rollback cleanly returns to the previous image and attachment policy without modifying live database watermarks or restoring backups.
+
+## Test Verification
+
+Run `python3 -m unittest tests.test_extraction_budgets` for portable checks of limits and result validation. Run the following integration tests on Linux with the deployed extractor socket and client restrictions. Confirm that the relevant checks ran, since missing prerequisites can cause skips.
+
+```bash
+python3 -m unittest \
+  tests/test_attachment_channel.py \
+  tests/test_attachment_payment.py \
+  tests/test_attachment_deep_sandbox.py \
+  tests/test_attachment_ocr.py \
+  tests/test_extractor_integrity.py
+```
+
+
+
+---
+
+<!-- Source: https://github.com/rvleij/dokimasia/blob/main/docs/campaign-metadata.md | HTML: https://dokimasia.dev/docs/campaign-metadata/ -->
+
+# Metadata Campaign Correlation, Arrival Anomalies & Flood Detection
+
+## Privacy & Authority Boundaries
+
+Cross-mailbox metadata correlation is strictly an observation hint — **never** a sender reputation score, verdict, or routing permission. Every mailbox's sender reputation and campaign decisions stay completely isolated per mailbox. Matching a shared metadata shape never elevates risk on its own, since newsletters and ordinary transactional alerts commonly share structure across mailboxes.
+
+Correlation keys use only the offline Public Suffix List registrable sender domain paired with eight coarse structural booleans (such as whether an attachment container, mailing-list header, or reply header is present). No subject, body, link, filename, attachment content, content hash, or sender local-part enters shared tables.
+
+The bundled Mozilla Public Suffix List (sourced verbatim from `/usr/share/publicsuffix/public_suffix_list.dat` with its MPL-2.0 notice at `dokimasia/public_suffix_list.dat`, SHA-256 `f3604fee29f4a2234547ca068da1e4c6a1c480418f1c418d4b4040633be501b4`) handles ICANN and private sections, longest-match rules, wildcards, and exceptions completely offline with zero runtime network traffic. Unknown suffixes keep the exact host instead of guessing two labels; bare public suffixes and invalid hosts are ignored. Internationalized DNS names are normalized carefully without merging unrelated tenants via lossy Unicode mappings.
+
+## Correlation Windows & Retention
+
+- **Rolling 24-hour campaign grouping:** Each newly seen message joins an existing random campaign reference when a matching observation was seen in the previous 24 hours (`arrival - 24h < observed_at <= arrival`), rather than rigid calendar-day buckets. Repeated observations of the same mailbox and `Message-ID` never extend or inflate counts.
+- **Lazy 30-day expiration:** During shared campaign writes, observations older than 30 days and unreferenced campaigns anchored over 30 days ago expire automatically. Existing mailbox audit logs and `Message-ID` histories are never deleted by campaign cleanup.
+- **Transactional updates:** Campaign observations and decision evidence commit atomically alongside the classified message record (never on dry runs, skipped mail, duplicates, or failed model calls).
+
+## Per-Correspondent Arrival Anomalies
+
+Only successfully classified messages with a valid `Message-ID` contribute to arrival statistics (duplicates, errors, and skipped messages are excluded). On live incoming mail, arrival time comes from first observation rather than the sender's `Date` header; during historical `INBOX` catch-up slices, arrival time uses the message's `Date` header clamped to `<= now` so older mail never inflates current-hour bursts.
+
+For each exact mailbox and correspondent, current rolling hour, day, and week counts are compared against a historical baseline ending 24 hours earlier (looking back up to 28 days, using only complete observed baseline windows rather than fabricated zeros):
+
+- **Hour anomaly:** At least 20 messages in the past hour **and** at least 10× the prior hourly rate (requires at least 7 measured days and 7 baseline messages).
+- **Day anomaly:** Strictly above `max(20, 5 × median, median + 6 × max(1, MAD))` across complete observed 24-hour windows (7–28 days).
+- **Week anomaly:** Strictly above `max(50, 5 × median, median + 6 × max(1, MAD))` across four complete 7-day windows.
+
+Arrival-volume anomalies can raise a warning floor only to `review` — never to `suspicious` or `phishing` — and can never lower an existing security floor. Unseen UTC send hours (requiring at least 20 prior classified messages across 7+ days) are surfaced as context for review without raising risk on their own.
+
+## Mailbox-Wide Email-Bombing Flood Detection
+
+Dokimasia also detects **subscription-bombing / email-bombing floods** designed to bury genuine bank, MFA, or account-takeover alerts under sudden waves of confirmation signups — without false-triggering on legitimate company or family message threads:
+
+- **Distinct domains & exclusions:** Scans classified arrivals in the mailbox over a rolling **15-minute window** (up to 500 recent messages, including the current arrival), **excluding** established two-way contacts, reply turns (`In-Reply-To` or `Re:`/`Aw:`/`Antw:`/`Sv:` subjects), and historical `INBOX` catch-up slices (catch-up bypasses live flood detection completely so backlog triage never triggers false flood alerts). Grouping by **registrable sender domain** collapses bursts from a single company or consumer provider cleanly.
+- **Corroborated adaptive trigger (primary):**
+  - Adaptive threshold: `max(adaptive_floor, 5.0 × baseline_p95_15m)`, where each mailbox's normal 15-minute pace comes from its 90-day learned baseline, and `adaptive_floor` is **12** for low-volume or personal mailboxes and **25** for high-cold support or billing mailboxes (or baseline `p95 > 2.0`).
+  - **Corroboration requirement:** At least **50%** (and at least **8** distinct domains) of the surge must carry bulk, mailing-list, automated signup (`noreply`/`newsletter`/`welcome`/`confirm`), or multilingual signup/confirmation cues — never raw volume alone.
+- **Extreme multi-domain safety net:** Even without subscription cues, an extraordinary surge exceeding `max(40, 8.0 × baseline_p95_15m)` distinct non-reply, non-mature domains triggers flood mode.
+- **Alert consolidation & cooldown:** When a flood activates, Dokimasia holds flood status active for 30 minutes (extending while the surge continues), emits **one consolidated high-priority flood alert** per 6-hour cooldown, and shows an urgent flood banner on the portal **Overview** page.
+- **Protecting buried real alerts:**
+  - Any arriving security, MFA, password-reset, or bank alert while flood mode is active is flagged as a likely **buried flood alert** and pushed immediately without waiting for background investigation.
+  - Routine low-severity cold-sender notifications are temporarily suppressed during an active flood to prevent notification fatigue, while hard security signals, IBAN warnings, and IMAP flagging remain unaffected.
+
+## Cross-Mailbox Privacy Boundary
+
+Evidence records shared with a worker carry only the anonymous campaign reference, sender domain, coarse shape booleans, and whether another local mailbox observed the same metadata — never another mailbox's address, `Message-ID`, subject, body, or human conclusion.
+
+## Offline & PostgreSQL Verification
+
+Run the isolated offline test suite (zero network or database credentials required) or the disposable PostgreSQL suite:
+
+```bash
+env -i PATH="$PATH" PYTHONDONTWRITEBYTECODE=1 python3 -B tests/run_campaign_offline.py
+python3 scripts/test_disposable_pg.py tests/test_campaign_pg.py
+```
+
+Never point PostgreSQL tests at a production database.
+
+
+
+---
+
+<!-- Source: https://github.com/rvleij/dokimasia/blob/main/docs/case-diagnostics.md | HTML: https://dokimasia.dev/docs/case-diagnostics/ -->
+
+# Message Analysis Timeline and Case Diagnostics
+
+Open any message in **Mail Stream** or its decision page and expand **Message Analysis Timeline** to inspect phase timings, triggered checks, and mailbox worker receipts. Operators can also look up local message references (`M-1842`) or decision numbers (`170` / `#170`) under **Status → Case Diagnostics** (scoped strictly to mailboxes you can read).
+
+Use **Copy Markdown** in the detail view to export a redacted English summary (relative timings, software versions, outcomes, and reason codes — no raw bodies, subjects, headers, OCR snippets, hostnames, or local IDs). Check before sharing that event sequences or timings do not identify a sensitive incident.
+
+## Reading Timings
+
+- Each **run** is one processing attempt (initial intake, investigator retry, explicit review request, or deferred worker action).
+- Offsets start at the first shown run; parent phases include retries and nested attachment work.
+- Attachment duration includes socket round-trip time; server metrics separate lock wait from sandbox execution.
+- Reports keep up to 64 runs, 1,024 events (256 per run), and 64 human decisions. Looking up a report never fetches or reprocesses mail.
+
+## Configuration
+
+Enabled by default in `config/instance.toml`:
+
+```toml
+[telemetry]
+enabled = true
+retention_days = 30          # 1..365 days
+```
+
+`ops` prunes expired telemetry hourly, and portal queries apply the retention cutoff immediately. Workers record via small batches with a 30s backoff on write errors without altering mail policy.
+
+## Understanding a Decision
+
+See [`docs/decision-flow.md`](https://dokimasia.dev/docs/decision-flow.md) for the exact pipeline flowchart. Expand a run to trace checks in evaluation order:
+
+| Result | Interpretation |
+|---|---|
+| `no_match` | Condition evaluated false. |
+| `suppressed` | A guard or earlier finding discounted the signal. |
+| `skipped` | Bypassed (for example after an earlier decision). |
+| `insufficient_evidence` | Missing input (such as OCR returning no text). |
+| `error` | Check or dependency failed. |
+
+**An absent check has no known result.** Only checks marked `triggered` that change the warning level (0 = safe, 1 = review, 2 = suspicious, 3 = phishing) raised a floor. Always check the final worker **receipt** to confirm what actually happened in the mailbox.
+
+### Recorded Coverage Areas
+
+- **Identity & sender:** SPF/DKIM/DMARC (including `foreign_brand_dkim_fail`), missing auth, display-name collisions, mixed-script/zero-width obfuscation, lookalikes, and authenticated `smtp.auth=` skip checks.
+- **History & conversation:** Correspondence/baseline availability, thread pivots, maturity, style/infra drift, policy preset suppressions, and prior feedback.
+- **Reputation & extraction:** Rspamd (when enabled), public feeds, deceptive links (`url_userinfo`, `url_ip_host`), attachment/OCR coverage (benign unsupported buckets like `.p7s` or `.txt` are omitted from `Errors and coverage gaps` while counted in operations), passive footer IBANs, and anchor comparisons.
+- **Classification & delivery:** Validated model verdict/confidence, rule floors, hard invariants, compound vetoes, Investigator clearing basis (**Grounded AI clear**, **Logical first-time IBAN clear**, **Passive IBAN suppressed**, **Policy preset suppressed**), human choices, and receipts.
+
+### Sharing an Issue Report
+
+Markdown format 2 maps scores to bands (`low` `< 0.50`, `medium` `0.50..0.85`, `high` `>= 0.85`) and strips private switches, numeric thresholds, spam scores, and local identifiers.
+
+Example synthetic traces:
+
+```text
+# False alarm on a routine invoice (account matched baseline; model raised review)
+payment_anchor   no_match     comparison_matched
+classification   ok           model_verdict       before=0 after=1 floor=safe
+assessment       ok           model_verdict       verdict=review action=flag_only
+
+# Missed account change in a scan (OCR returned no text -> account missing, not matched)
+ocr_coverage     no_match               ocr_no_text
+payment_anchor   insufficient_evidence  account_missing
+assessment       ok                     no_warning   verdict=safe floor=safe
+```
+
+To benchmark telemetry latency locally on disposable PostgreSQL:
+
+```bash
+python3 scripts/test_disposable_pg.py -v -j1 tests.test_decision_parity tests.benchmark_decision_history
+```
+
+
+
+---
+
+<!-- Source: https://github.com/rvleij/dokimasia/blob/main/docs/flag-answers.md | HTML: https://dokimasia.dev/docs/flag-answers/ -->
+
+# Portal Decision Choices & Review Effects
+
+Only a confirmed human `POST` submission in the web portal records a decision. Automated checks and the background Investigator never move mail to `Junk`, block senders, or train external spam filters.
+
+## Active Portal Choices
+
+| Decision | Effect |
+|---|---|
+| **This is spam** (`review_spam`) | Records your spam verdict. If manual `Junk` moves are enabled, queues an audited move to `[folders].spam` (checking `decision.source_folder` and quarantine if already quarantined) and blocks that sender for your mailbox only after the move succeeds. |
+| **Legitimate email** (`review_valid`) | Marks the email safe for your mailbox and learns its safe pattern when no hard warning or manual label blocks learning. When the worker restores the inbox flag, it reinforces sender/org baselines (known link hosts, attachments, asks, client family when DMARC passes) and saves deferred thread turns when DMARC did not fail and participants did not shift. |
+| **Legitimate & verify bank account** (`review_valid_anchor`) | Offered when DMARC does not fail and auth passes via DMARC, aligned DKIM, or local submission (with no changed-IBAN, uncertainty, or hard warning): marks the email safe and pins its single new IBAN as a verified payment anchor. |
+| **I'll handle it myself** (`review_self`) | Records your choice without touching IMAP flags, folders, sender trust, or spam filters. |
+| **Restore from Junk** (`spam_restore`) | Queues a verified move back from `[folders].spam` to `INBOX` and withdraws the sender block created by that decision (keeping any independent block). Does not undo prior external spam-filter training. |
+
+## Historical Legacy Records (`/t3/<token>` & Old Choices)
+
+Older records remain read-only in portal audit history without being re-executed (`flag_spam`, `flag_real`, `flag_unneeded`). Legacy `/t3/<token>` follow-up links remain valid for 72 hours using single-use HMAC tokens (`POST` choices: `verdict_spam`, `trust`, `discuss` — none grant IBAN anchor authority or move mail to `Junk`); the older external Tier-3 runner is retired.
+
+## Transactional Guarantees
+
+- Each choice, trust update, audit entry, and queued mailbox action commits in one atomic PostgreSQL transaction.
+- Queuing a choice saves your instruction; the portal shows live receipts after the mailbox worker finishes the IMAP action.
+- Closed-loop learning runs inside the mailbox worker, keeping the portal on the restricted `dokimasia_cards` role.
+- Recorded human decisions are immutable.
+
+
+
+---
+
+<!-- Source: https://github.com/rvleij/dokimasia/blob/main/docs/decision-quiet-hours.md | HTML: https://dokimasia.dev/docs/decision-quiet-hours/ -->
+
+# Quiet Hours for Dokimasia Decision Notifications
+
+Dokimasia supports configurable quiet hours for non-urgent push notifications via PostgreSQL (`dokimasia.decision_notice_hours`, disabled by default).
+
+## Behavior
+
+- **Window & shared time zone:** Configured by `starts` (inclusive, default `00:00:00`), `ends` (exclusive, default `08:00:00`), and `timezone` (any valid IANA time zone such as `UTC` or `Europe/Amsterdam`, validated by the database). Calculations do not depend on the database session time zone. Flag-investigation daily budgets (`dokimasia.flag_investigation.reserve()`) and daily/monthly flag reports also use `dokimasia.decision_notice_hours.timezone` as the single shared calendar day boundary (falling back to `[instance].timezone` / `UTC`).
+- **Immediate portal visibility:** All cases still appear in the web portal right away; quiet hours only hold non-urgent push notifications until morning.
+- **Response deadlines:** For deferred items only, response windows start counting when quiet hours end — **72 hours** for follow-up cases and **14 days** for standard mail decisions.
+- **Overnight summary batch:** As soon as quiet hours end, the scheduler sends a single consolidated morning summary (`Dokimasia — Action: overnight summary (N cases)` in English, localized for `nl` and `de`) listing queued cases through each recipient's configured channel (`ntfy`, `webhook`, `telegram`, or `matrix`; `none` stays portal-only).
+- **Idempotency & retries:** During a delivery outage, the pending batch keeps its original body, destination, and deduplication key, retrying with exponential backoff starting at **60 seconds** (up to 3600 seconds) — including when a Matrix server returns HTTP 200 without an event ID.
+- **Urgent bypass:** High-severity threats bypass quiet hours immediately:
+  - Confirmed hard security evidence, **or**
+  - An unambiguous bank-account/IBAN change against a verified or observed payment anchor.
+  - Routine warning prose or AI confidence alone never triggers the urgent bypass.
+- **Uninterrupted background protection:** IMAP inbox flagging, quarantine moves, and health monitoring continue running normally throughout quiet hours.
+
+## Activation & Rollback
+
+1. **Ensure database setup has run:** The quiet-hours configuration row and time-window logic are installed automatically by `python -m dokimasia.migrate`. When `[instance].timezone` is set to a non-UTC timezone and the quiet-hours row is still untouched (`enabled = false AND timezone = 'UTC'`), `migrate` seeds `decision_notice_hours.timezone` automatically from `instance.toml` without overwriting custom SQL settings. Quiet hours start disabled (`enabled = false`) and do not affect existing alerts.
+2. **Enable and configure your schedule:** Update the configuration row in PostgreSQL as the database owner, for example:
+   ```sql
+   UPDATE dokimasia.decision_notice_hours
+   SET enabled = true,
+       starts = '00:00:00',
+       ends = '08:00:00',
+       timezone = 'Europe/Amsterdam'
+   WHERE singleton;
+   ```
+   Adjust `starts`, `ends`, or `timezone` outside active quiet hours after the morning batch has sent; already-queued notifications keep their scheduled morning delivery time.
+3. **Disable cleanly:** Set `enabled = false` while leaving services running. New notifications resume immediate delivery, while any already-queued overnight summary still delivers on schedule. Never restore an older database snapshot over live decision or delivery records.
+
+
+
+---
+
+<!-- Source: https://github.com/rvleij/dokimasia/blob/main/docs/fp-domain-sources.md | HTML: https://dokimasia.dev/docs/fp-domain-sources/ -->
+
+# Evidence for narrow domain comparisons
+
+Reviewed on 20 December 2026. All checks below were offline at message
+classification time. No links from mail were followed. The review used public
+documentation, source data and published register snapshots at the pinned
+revisions below. The network policy prevented direct access to vendor websites.
+
+## Click tracking
+
+The additional entries in [fp_domains.py](https://github.com/rvleij/dokimasia/blob/main/dokimasia/fp_domains.py) require
+corroboration of the exact domain. A provider's name, neighbouring number,
+CNAME, prior mail or common hosting alone cannot establish this. Only the
+listed routes qualify. An entry has no effect on shared-sender handling, QR
+ownership, passive DNS or the existing `TRACKER_DOMAINS` set.
+
+| Service | Domains and scope | Evidence |
+| --- | --- | --- |
+| Brevo, transactional links | `sendibt2.com` and `sendibt3.com`, path `/tr/cl/` with a token | [Apache SpamAssassin's route definitions](https://github.com/apache/spamassassin/blob/da6e308399f166d03dd0266b9bc290952694b7d9/rules/25_url_redirectors.cf#L156-L157) and [SpamScanner's registry-checked Brevo family](https://github.com/spamscanner/spamscanner/blob/6e029f3c205fe557643c17ccbaacc62afda34edc/src/providers.js#L59-L62) |
+| Brevo, marketing or transactional links | `sendibm1.com`, `sendibm2.com`, `sendibm3.com`, path `/mk/cl/` or `/tr/cl/` with a token | [Trocker's click routes](https://github.com/trockerapp/trocker/blob/677a7f46add9309820924677e8cbbeda591821ea/chrome/tracker-data.js#L355-L368), [Rspamd's redirectors](https://github.com/rspamd/rspamd/blob/ca671d218ec6713f9bac105c67732e8d3d35997a/conf/maps.d/redirectors.inc#L793-L796) and the Brevo family above |
+| Mailchimp | Additional `list-manage1.com` and `list-manage2.com`, only `/track/click` with a query | [Rspamd](https://github.com/rspamd/rspamd/blob/ca671d218ec6713f9bac105c67732e8d3d35997a/conf/maps.d/redirectors.inc#L501-L503) and [SpamScanner](https://github.com/spamscanner/spamscanner/blob/6e029f3c205fe557643c17ccbaacc62afda34edc/src/providers.js#L16-L23) list both. [Trocker](https://github.com/trockerapp/trocker/blob/677a7f46add9309820924677e8cbbeda591821ea/chrome/tracker-data.js#L263-L275) documents the family route, including the first numbered host, the existing `list-manage.com` and Mandrill's `mandrillapp.com`. |
+| Twilio SendGrid | Existing `sendgrid.net` (`/ls/click`, `/wf/click`, `/uni/ls/click`). No new provider domain required. | [SendGrid's own SDK guide](https://github.com/sendgrid/sendgrid-python/blob/76788e70a76b11ce2990821f190e52f887ab9ed6/USAGE.md) identifies `100.ct.sendgrid.net` as default link branding. [SpamAssassin](https://github.com/apache/spamassassin/blob/da6e308399f166d03dd0266b9bc290952694b7d9/rules/25_url_redirectors.cf#L130) covers `/ls/click`, and [Trocker](https://github.com/trockerapp/trocker/blob/677a7f46add9309820924677e8cbbeda591821ea/chrome/tracker-data.js#L468) covers `/ls/click`, `/wf/click`, and `/uni/ls/click`. |
+| ActiveCampaign | `acemlna.com`–`acemlnd.com`, `emlnk.com`, `emlnk1.com`–`emlnk9.com`, only `/lt.php` with a query | [Apache SpamAssassin](https://github.com/apache/spamassassin/blob/da6e308399f166d03dd0266b9bc290952694b7d9/rules/25_url_redirectors.cf#L112-L127), [SpamScanner](https://github.com/spamscanner/spamscanner/blob/6e029f3c205fe557643c17ccbaacc62afda34edc/src/providers.js#L71-L77), and [Rspamd](https://github.com/rspamd/rspamd/blob/ca671d218ec6713f9bac105c67732e8d3d35997a/conf/maps.d/redirectors.inc#L81) (`acemlnb.com`, [L276](https://github.com/rspamd/rspamd/blob/ca671d218ec6713f9bac105c67732e8d3d35997a/conf/maps.d/redirectors.inc#L276) `emlnk9.com`). |
+| Omnisend | `soundestlink.com`, path `/ce/c/` with a token | [Apache SpamAssassin](https://github.com/apache/spamassassin/blob/da6e308399f166d03dd0266b9bc290952694b7d9/rules/25_url_redirectors.cf#L158) and [SpamScanner](https://github.com/spamscanner/spamscanner/blob/6e029f3c205fe557643c17ccbaacc62afda34edc/src/providers.js#L136-L137). (`omnisendlink.com` and `omniaut1.com` are omitted until corroborated across two sources.) |
+| Mailjet | `mjt.lu`, path `/lnk/` with a token | [Apache SpamAssassin](https://github.com/apache/spamassassin/blob/da6e308399f166d03dd0266b9bc290952694b7d9/rules/25_url_redirectors.cf#L153), [SpamScanner](https://github.com/spamscanner/spamscanner/blob/6e029f3c205fe557643c17ccbaacc62afda34edc/src/providers.js#L49-L50), and [Rspamd](https://github.com/rspamd/rspamd/blob/ca671d218ec6713f9bac105c67732e8d3d35997a/conf/maps.d/redirectors.inc#L574). |
+| GetResponse | Exact host `app.getresponse.com` only, `/email_marketing_click.html` or `/r` with a query | [Apache SpamAssassin](https://github.com/apache/spamassassin/blob/da6e308399f166d03dd0266b9bc290952694b7d9/rules/25_url_redirectors.cf#L135-L136) and [Rspamd](https://github.com/rspamd/rspamd/blob/ca671d218ec6713f9bac105c67732e8d3d35997a/conf/maps.d/redirectors.inc#L333). Restricted to the exact host `app.getresponse.com` so other `getresponse.com` pages never qualify. |
+
+For compatibility the existing Mailchimp, Mandrill and SendGrid entries also
+accept the exact `/click` and `/track` routes. The pre-existing
+`mailchimpapp.net` association could not be independently confirmed and is
+restricted to explicit mailbox approvals. Other pages on these domains
+do not qualify by provider identity. The review found no basis for accepting
+all of `mailchimp.com`, `sendgrid.com`, `brevo.com` or `getresponse.com`.
+
+[SpamScanner's provider catalogue](https://github.com/spamscanner/spamscanner/blob/6e029f3c205fe557643c17ccbaacc62afda34edc/src/providers.js#L16-L135)
+also records established SES, Salesforce, Constant Contact, Klaviyo, Campaign
+Monitor, iContact and SparkPost routes. Their existing handling is unchanged.
+The source lists additional numbered families. No wildcard or range is inferred.
+
+### Decision boundary
+
+Compare exposed destinations first. A conflicting target retains a warning.
+For an opaque link on a reviewed route, require a single From, trusted DMARC,
+a visible address belonging to the sender's own tenant, complete inspection and
+no conflicting brand, shortener or threat evidence. The new provider entries
+require explicit aligned `header.from`. Existing routes and exact human-approved
+mailbox host pairs accept an edge DMARC pass without that property and check
+alignment whenever supplied. Host approval applies only to the named host.
+No network call resolves a token. The result describes the wrapper and does
+not certify its destination.
+
+## Brand collisions
+
+The [German brand pack](https://github.com/rvleij/dokimasia/blob/main/dokimasia/brands/de.json) defines the protected
+domains. A reviewed comparison applies to the exact From host only. It also
+requires explicit aligned DMARC and an unambiguous single From. A contrary
+brand in the display name or subject prevents an exception. All remaining
+brands are checked, and personal supplier, OCR, QR and link comparisons retain
+the original fuzzy match.
+
+* **DekaBank and EDEKA.** The ESMA interim MiCA register identifies DekaBank
+  Deutsche Girozentrale, supervised by BaFin, with LEI
+  `0W2PZJM8XOY22M4GG883` and website `www.deka.de/deka-gruppe`.
+  The [register CSV mirror](https://github.com/ColdAI-org/clprouter/blob/8acbc21787280dc6f850de4d2bbf0378e4011028/registry-data/sources/esma/CASPS.csv#L87),
+  [Digital Euro Association record](https://github.com/DigiEuro/micardashboard/blob/87070789a2385e58db429fe9860f1b56d79e2a92/entities/dekabank-deutsche-girozentrale.html#L129-L149)
+  and [15 December register export](https://github.com/sebastianfoerste/micar-register-observatory/blob/655afbd9ef3270477beb9daf895c71b8dddb4c28/data/exports/casps.csv#L90)
+  agree. These are separate publications of the same official register.
+  The reviewed sender is `deka.de` and only the `edeka.de` and `edeka.com`
+  comparisons are skipped. This grants no EDEKA ownership.
+* **GEEKOM and Telekom.** [GEEKOM's published guide](https://github.com/GEEKOMOfficial/geekom-a9-mega-local-llm-benchmarks/blob/51edad66b7050b432d4c883fd0f96446224fb64a/README.md)
+  identifies `geekompc.com`. It does not establish control of `geekom.de`.
+  That sender remains subject to both Telekom comparisons. An authenticated
+  candidate receives the `unverified` diagnostic until authoritative evidence
+  for that exact sender becomes available.
+
+The diagnostic lists contain fixed decision codes only. See
+[paired regression cases](https://github.com/rvleij/dokimasia/blob/main/tests/test_fp_domains.py) for acceptance,
+rejection, incomplete inspection and independent warnings.
+
+## Shared mailbox provider comparisons
+
+[Posteo's own project](https://github.com/posteo/scrambler-plugin/blob/cf23c9998fafb087937ddf1f9b711471fff1f8ef/README.md#L61)
+identifies Posteo e.K. at `posteo.de`.
+[Thunderbird's provider registry](https://github.com/thunderbird/autoconfig/blob/713ec7c20488a519281240a293d22b17cbf3ef84/ispdb/posteo.de.xml#L3-L57)
+lists `posteo.de` and `posteo.net` under that provider. Both are already
+in Dokimasia's shared consumer mailbox list. [PostNL's shipping integration](https://github.com/postnl/postnl-magento2/blob/cbce05d0933747ea1b861c467701dc452955ef14/Service/Shipment/EpsCountries.php#L9)
+identifies its developer documentation under `postnl.nl`, the domain in the
+[Dutch brand pack](https://github.com/rvleij/dokimasia/blob/main/dokimasia/brands/nl.json).
+
+These sources support exactly two directional comparisons. The From host must be
+`posteo.de` or `posteo.net`, and the protected domain must be `postnl.nl`.
+The same pairs apply in the curated brand and personal vendor checks. Each
+check continues looking for other matches. Provider authentication establishes
+no trust in a particular customer and grants no ownership of any other domain.
+
+The first pass reports both matches when present. A post-model comparison
+requires an otherwise isolated collision, a complete high-confidence safe
+assessment, a single authenticated From with explicit aligned DMARC and
+a short, inspectable message. Brand claims in the display name, subject or
+body, reply redirection, links, attachments, sensitive requests and threat
+evidence retain the warning. A dotted software version alone does not count
+as a link. QR, OCR and independent warnings keep their original checks.
+The trace records `reviewed_pair` for each suppressed comparison.
+
+See [provider comparison tests](https://github.com/rvleij/dokimasia/blob/main/tests/test_provider_collision.py) for
+both paths, including unauthenticated messages, ambiguous content and
+requests that change during an established exchange.
+
+
+
+---
+
+<!-- Source: https://github.com/rvleij/dokimasia/blob/main/docs/commercial-comparison.md | HTML: https://dokimasia.dev/docs/commercial-comparison/ -->
+
+# Dokimasia vs. Commercial Email Security Solutions
+
+**Benchmark:** Commercial Integrated Cloud Email Security (ICES) platforms (**Abnormal AI**, **Darktrace/Email**, **Cisco/Armorblox**, **Sublime Security**) and Secure Email Gateways (**Proofpoint**, **Mimecast**, **Microsoft Defender for Office 365**).
+
+See [`docs/target-architecture-agent-harness.md`](https://github.com/rvleij/dokimasia/blob/main/docs/target-architecture-agent-harness.md) for harness design and [`docs/threat-model.md`](https://dokimasia.dev/docs/threat-model.md) for trust boundaries.
+
+---
+
+## 1. Capability Matrix
+
+- **Parity:** Equivalent core capability for personal, family, and small-team mailboxes.
+- **Differentiator:** Structural advantage held by Dokimasia over typical SaaS ICES platforms.
+- **Partial / Narrower:** Covered statically or at single-instance scope rather than enterprise multi-tenant scale.
+- **Commercial-Only:** Requires cross-customer SaaS telemetry or enterprise IdP/SOAR integrations.
+
+| Capability | Commercial ICES / SEG | Dokimasia | Status |
+|---|---|---|---|
+| **Identity & Social Graph** | Org-wide communication graph via M365/Google APIs | Per-mailbox contact graphs and threads from live mail + 180-day read-only backfill; lookalike/cross-TLD calibration; shared consumer-domain isolation; revocable trusted link hosts & sister domains | **Parity** |
+| **Stylometry & Sender Norms** | Per-sender *"Pattern of Life"* and behavioral baselines | Decaying 60-day per-sender and org baselines, anti-poisoning post-verdict updates, signature/phone/infra/language drift, 6-cue combined drift, and 5 relationship maturity tiers | **Parity** |
+| **Mailbox-Role Baselines & VEC** | Role-aware baselines and compromised-vendor detection | Auto-learned 90-day mailbox archetypes + `[mailbox_profile]` presets (`strict_personal`, `balanced`, `business_ap`, `inbound_support`); catches dormant revivals, `Cc` drops, first-time sensitive asks, and mature-contact lures | **Parity** |
+| **Conversation & `Sent` Context** | Multi-turn thread awareness via cloud indexing | Bounded read-only `EXAMINE`/`BODY.PEEK[]` across `INBOX`, `Archive`, and `Sent` (skips `Trash`/`Junk`; zero raw bodies in PostgreSQL) | **Parity** |
+| **Agentic Triage & Investigation** | Autonomous multi-step AI analyst | Two-stage pipeline (`[llm]` `< 2s` intake + `[investigator_llm]` on ~5–15% uncertain slice) with **10 read-only tools** across IMAP, baselines, tactic memory, and passive DNS/BIMI/RDAP/CT | **Parity** |
+| **Prompt-Injection & Lowering Guardrails** | Proprietary LLM guardrails | Programmatic floor (`final = max(model_verdict, rule_floor)`), randomized per-run delimiters, and deterministic verification of every downgrade (compound vetoes + affirmative tool grounding) | **Differentiator** |
+| **Invoice / BEC / IBAN Fraud** | Cross-tenant vendor payment verification | 4-state IBAN lifecycle (`unknown`/`observed`/`verified`/`revoked`), footer suppression, body/PDF/Office/OCR extraction, non-lowerable changed/revoked IBANs, opt-in IP-pinned official-site HTTPS lookup, 1-click portal *Verify*/*Revoke* | **Parity** |
+| **Self-Learning & Feedback** | Vendor ML retraining & tenant feedback | Per-mailbox + public `pgvector` tactic memory, 15-intent taxonomy + 3 regional packs, closed-loop approval reinforcement, shadow folder-move observation, 5-gate brand discovery, weekly scorecards | **Parity** |
+| **Campaigns, Bursts & Email-Bombing** | Multi-tenant clustering, floods & callback lures | Offline PSL cross-mailbox metadata correlation (zero raw content shared), rolling burst checks, adaptive email-bombing flood detector elevating buried MFA/bank alerts, linkless callback (TOAD) detection | **Parity** |
+| **Attachments, Quishing & OCR** | Cloud VM detonation + computer-vision logo detection | Offline `network_mode: none` + `bubblewrap` + seccomp sandbox: PDF active content/text/QR/URI, PNG/JPEG QR, offline Tesseract OCR (`eng`/`nld`/`deu`), `.svg`, `.ics`, Office XML. *No dynamic VM detonation, legacy `.doc`/`.xls`, or logo vision.* | **Partial / Narrower** |
+| **Abused SaaS & Link Inspection** | Live URL crawling & click-time URL rewriting | 47-domain abused SaaS novelty pack, cached RDAP/DNS/BIMI/CT/CNAME, pull-only threat feeds, optional VT. *Deliberately never fetches untrusted email URLs or rewrites links.* | **Partial / Narrower** |
+| **Post-Delivery Clawback & Outbound ATO** | Auto-pull + inbox-rule tampering + IdP revocation | Conditional-store cleanup + read-only `Sent` Watch (live & retroactive reply alerts + outbound bursts). *No Sieve inspection or IdP session revocation.* | **Partial / Narrower** |
+| **Programmable Rules & Hunting** | Full MQL query language & retained-body data lake | Declarative JSON/TOML packs (47 SaaS domains, 12 tactic rules, 62 intent rules, brand packs) with ReDoS/schema validation and 28-case replay benchmark. *No retained-body data lake.* | **Partial / Narrower** |
+| **External Agent Extensibility (A2A)** | Proprietary SOAR playbooks | Open **A2A JSON-RPC 2.0** client per mailbox with `entity_only` (zero-PII default) / `trusted_local_excerpt`, daily budgets, and advisory-only authority | **Differentiator** |
+| **Portal, Alerts & Quiet Hours** | Vendor SaaS console & enterprise SIEM webhooks | Verdict-first portal (`en`/`nl`/`de`), `ntfy`/`webhook`/`telegram`/`matrix`, quiet hours + morning summaries, aggregate-only PII filters, 5 fail-closed auth modes | **Differentiator** |
+| **Container, Egress & DB Isolation (`v2026.12.20`+)** | Multi-tenant SaaS cloud isolation | Non-root read-only containers, default-on `seccomp`, zero DB owner creds in runtime, PG17 `RESTRICTIVE` RLS + optional per-mailbox containers, IMAP-free `ops`, socketless runtime behind `egress-proxy` + `:5353` DNS (zero DoH) | **Differentiator** |
+| **Cross-Tenant Threat Telemetry** | Real-time telemetry across millions of tenants | Single-instance / family / small-team correlation + public feeds + community packs + optional VT/web | **Commercial-Only** |
+| **Mail Platform & Client Support** | Mostly M365 & Google Workspace APIs | Any standard **IMAP** server with `Dokimasia-*` keywords, Apple Mail colors (`$MailFlagBit*`), Thunderbird tags, and Gmail `Dokimasia/<State>` labels (`X-GM-EXT-1`) | **Differentiator** |
+| **Mailbox Safety & Privacy** | Can hard-quarantine, inject HTML banners, or ingest bodies | Zero SMTP, never sets `\Seen`, never overwrites human `\Flagged`, proves `Message-ID` before guarded `EXPUNGE`, never auto-routes to `Junk`, zero raw bodies/OCR in PostgreSQL, supports 100% local Ollama/vLLM, AGPL-3.0 | **Differentiator** |
+
+---
+
+## 2. Summary Positioning
+
+- **Best fit for Dokimasia:** Personal, family, and small-team IMAP mailboxes (Mailcow/Dovecot, Fastmail, Gmail, generic IMAP) wanting strong BEC, vendor-hijack, impersonation, quishing, offline OCR, and email-bombing protection with full data sovereignty, container/egress isolation, and zero per-seat SaaS fees.
+- **When commercial enterprise ICES/SEG wins:** Large M365/Workspace organizations needing cross-tenant zero-day telemetry, live cloud VM detonation, click-time URL rewriting, visual logo detection, and automated IdP/DLP/SOAR remediation.

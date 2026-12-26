@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hosting the Dokimasia Portal Behind a Reverse Proxy (forward_auth) — Dokimasia Docs</title>
+<meta name="description" content="forward_auth integrates Dokimasia with reverse proxies that enforce authentication at the edge — such as Traefik + Authentik, Authelia, Caddy, or…">
+<meta name="robots" content="index, follow">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f4ef">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b111d">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/styles.css">
+<link rel="canonical" href="https://dokimasia.dev/docs/hosting-reverse-proxy/">
+<link rel="alternate" type="text/markdown" href="/docs/hosting-reverse-proxy.md" title="Markdown version of Hosting the Dokimasia Portal Behind a Reverse Proxy (forward_auth)">
+<link rel="alternate" type="text/markdown" href="/llms.txt" title="LLM-friendly documentation index">
+<meta property="og:title" content="Hosting the Dokimasia Portal Behind a Reverse Proxy (forward_auth) — Dokimasia Docs">
+<meta property="og:description" content="forward_auth integrates Dokimasia with reverse proxies that enforce authentication at the edge — such as Traefik + Authentik, Authelia, Caddy, or…">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="Dokimasia">
+<meta property="og:url" content="https://dokimasia.dev/docs/hosting-reverse-proxy/">
+<meta property="og:image" content="https://dokimasia.dev/assets/images/portal-overview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Hosting the Dokimasia Portal Behind a Reverse Proxy (forward_auth) — Dokimasia Docs">
+<meta name="twitter:description" content="forward_auth integrates Dokimasia with reverse proxies that enforce authentication at the edge — such as Traefik + Authentik, Authelia, Caddy, or…">
+<meta name="twitter:image" content="https://dokimasia.dev/assets/images/portal-overview.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Hosting the Dokimasia Portal Behind a Reverse Proxy (forward_auth)",
+  "description": "forward_auth integrates Dokimasia with reverse proxies that enforce authentication at the edge \u2014 such as Traefik + Authentik, Authelia, Caddy, or\u2026",
+  "url": "https://dokimasia.dev/docs/hosting-reverse-proxy/",
+  "dateModified": "2026-12-26",
+  "inLanguage": "en",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "Dokimasia",
+    "url": "https://dokimasia.dev/"
+  },
+  "author": {
+    "@type": "Organization",
+    "name": "Dokimasia",
+    "url": "https://dokimasia.dev/"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Dokimasia",
+      "item": "https://dokimasia.dev/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Documentation",
+      "item": "https://dokimasia.dev/docs/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Reverse proxy hosting",
+      "item": "https://dokimasia.dev/docs/hosting-reverse-proxy/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a id="doc-hosting-reverse-proxy-brand-home-link" class="wordmark" href="/" aria-label="Dokimasia home">
+      <span class="wordmark-mark" aria-hidden="true">δ</span>
+      <span>Dokimasia</span>
+    </a>
+
+    <nav class="primary-nav" aria-label="Primary">
+      <a id="doc-hosting-reverse-proxy-nav-protection" href="/#protection">Protection</a>
+      <a id="doc-hosting-reverse-proxy-nav-portal" href="/#portal">Portal</a>
+      <a id="doc-hosting-reverse-proxy-nav-safety" href="/#safety">Safety</a>
+      <a id="doc-hosting-reverse-proxy-nav-compare" href="/compare/">Compare</a>
+      <a id="doc-hosting-reverse-proxy-nav-docs" href="/docs/" aria-current="page">Docs</a>
+      <a id="doc-hosting-reverse-proxy-nav-start" href="/#start">Get started</a>
+      <a id="doc-hosting-reverse-proxy-nav-faq" href="/#faq">FAQ</a>
+    </nav>
+
+    <div class="header-actions">
+      <a id="doc-hosting-reverse-proxy-header-github-link" class="btn btn-secondary btn-sm nav-cta" href="https://github.com/rvleij/dokimasia">GitHub</a>
+      <button id="doc-hosting-reverse-proxy-mobile-menu-open" type="button" class="menu-trigger" popovertarget="mobile-nav" aria-label="Open menu">Menu</button>
+    </div>
+  </div>
+</header>
+
+<nav id="mobile-nav" class="mobile-nav" popover aria-label="Mobile navigation">
+  <div class="mobile-nav-head">
+    <span class="mobile-nav-brand">
+      <span class="wordmark-mark" aria-hidden="true">δ</span>
+      <span class="mobile-nav-title">Dokimasia</span>
+    </span>
+    <button id="doc-hosting-reverse-proxy-mobile-menu-close" type="button" class="mobile-nav-close" popovertarget="mobile-nav" popovertargetaction="hide">Close</button>
+  </div>
+  <ul class="mobile-nav-list">
+    <li><a id="doc-hosting-reverse-proxy-mobile-protection" href="/#protection">Protection</a></li>
+    <li><a id="doc-hosting-reverse-proxy-mobile-portal" href="/#portal">Portal</a></li>
+    <li><a id="doc-hosting-reverse-proxy-mobile-safety" href="/#safety">Safety</a></li>
+    <li><a id="doc-hosting-reverse-proxy-mobile-compare" href="/compare/">Compare vs. Cloud Email Security</a></li>
+    <li><a id="doc-hosting-reverse-proxy-mobile-docs" href="/docs/" aria-current="page">Documentation</a></li>
+    <li><a id="doc-hosting-reverse-proxy-mobile-start" href="/#start">Get started</a></li>
+    <li><a id="doc-hosting-reverse-proxy-mobile-faq" href="/#faq">FAQ</a></li>
+    <li class="mobile-nav-divider"><a id="doc-hosting-reverse-proxy-mobile-llms" href="/llms.txt">llms.txt (AI agent index)</a></li>
+    <li><a id="doc-hosting-reverse-proxy-mobile-github" href="https://github.com/rvleij/dokimasia">View on GitHub</a></li>
+  </ul>
+</nav>
+
+<main id="main-content" class="docs-main">
+  <div class="container docs-layout">
+    <nav class="docs-sidebar" aria-label="Documentation navigation">
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Getting started</p>
+<ul>
+<li><a href="/docs/getting-started/">Getting started &amp; installation</a></li>
+<li><a href="/docs/imap-providers/">IMAP provider setup</a></li>
+<li><a href="/docs/llm-providers/">LLM models &amp; providers</a></li>
+<li><a href="/docs/updating/">Updating &amp; recovery</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Hosting &amp; integrations</p>
+<ul>
+<li><a href="/docs/hosting-tailscale/">Tailscale Serve hosting</a></li>
+<li><a href="/docs/hosting-lan-session/">LAN &amp; VPN hosting</a></li>
+<li><a href="/docs/hosting-reverse-proxy/" aria-current="page">Reverse proxy hosting</a></li>
+<li><a href="/docs/home-assistant/">Home Assistant alerts</a></li>
+<li><a href="/docs/a2a-agents/">A2A specialist agents</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Security, privacy &amp; detection</p>
+<ul>
+<li><a href="/docs/architecture/">Architecture</a></li>
+<li><a href="/docs/decision-flow/">Decision flow</a></li>
+<li><a href="/docs/threat-model/">Threat model</a></li>
+<li><a href="/docs/privacy-and-outbound-data/">Privacy &amp; outbound data</a></li>
+<li><a href="/docs/hardening-isolation/">Hardening &amp; isolation</a></li>
+<li><a href="/docs/attachment-extraction/">Attachment sandbox</a></li>
+<li><a href="/docs/campaign-metadata/">Campaign &amp; flood detection</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Operations &amp; portal</p>
+<ul>
+<li><a href="/docs/case-diagnostics/">Case diagnostics</a></li>
+<li><a href="/docs/flag-answers/">Portal decision choices</a></li>
+<li><a href="/docs/decision-quiet-hours/">Notification quiet hours</a></li>
+<li><a href="/docs/fp-domain-sources/">Domain comparison evidence</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Evaluation</p>
+<ul>
+<li><a href="/docs/commercial-comparison/">Commercial comparison</a></li>
+</ul>
+</div>
+<div class="docs-nav-group docs-nav-agent">
+<p class="docs-nav-heading">For AI agents</p>
+<ul>
+<li><a href="/llms.txt">llms.txt (index)</a></li>
+<li><a href="/llms-full.txt">llms-full.txt (bundle)</a></li>
+</ul>
+</div>
+</nav>
+
+    <article class="docs-article">
+      <nav class="docs-breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span aria-hidden="true">/</span>
+        <a href="/docs/">Docs</a>
+        <span aria-hidden="true">/</span>
+        <span>Hosting &amp; integrations</span>
+      </nav>
+
+      <header class="docs-article-head">
+        <p class="eyebrow">Hosting &amp; integrations</p>
+        <h1>Hosting the Dokimasia Portal Behind a Reverse Proxy (forward_auth)</h1>
+        <div class="docs-meta">
+          <span>Synced from <code>rvleij/dokimasia@v2026.12.21.1 (9180ddf)</code> (2026-12-26)</span>
+          <span aria-hidden="true">·</span>
+          <a href="/docs/hosting-reverse-proxy.md">View Markdown</a>
+          <span aria-hidden="true">·</span>
+          <a href="https://github.com/rvleij/dokimasia/blob/main/docs/hosting-reverse-proxy.md">Edit on GitHub</a>
+        </div>
+      </header>
+
+      <details class="docs-toc" open>
+<summary>On this page</summary>
+<ul>
+<li><a href="#1-configure-instancetoml">1. Configure instance.toml</a></li>
+<li><a href="#2-reverse-proxy-requirements">2. Reverse Proxy Requirements</a></li>
+<li><a href="#security-guarantees">Security Guarantees</a></li>
+</ul>
+</details>
+
+      <div class="docs-prose">
+<p><code>forward_auth</code> integrates Dokimasia with reverse proxies that enforce authentication at the edge — such as Traefik + Authentik, Authelia, Caddy, or Cloudflare Access.</p>
+
+<p>For a new wizard installation, set <code>DOKIMASIA_PORTAL_SUBJECT_ADMIN</code> to your provider identity before preflight. Replace the example issuer and trusted proxy address. On upgrade keep the existing proxy route, trusted peer addresses, header mapping and public URL. Use loopback for a same-host proxy or an interface reachable only by the remote proxy. Preserve any Compose network overrides. <a href="/docs/updating/#service-environment-migration">Prepare service names</a> after changing principal variables. Verify login, mailbox permissions, Origin and logout through the proxy.</p>
+
+<h2 id="1-configure-instancetoml">1. Configure <code>instance.toml</code></h2>
+
+<p>Pin your proxy's exact IP/CIDR (<code>trusted_proxy_ips</code>) and/or a dedicated mTLS client certificate (<code>proxy_cert_sha256</code>), along with the identity header injected by your proxy (<code>uid_header</code>):</p>
+
+<pre data-lang="toml"><code class="language-toml">[instance]
+public_url = "https://dokimasia.example.com"
+secrets_file = "/etc/dokimasia/secrets.env"
+
+[portal]
+enabled = true
+bind = "0.0.0.0"
+port = 8793
+auth_mode = "forward_auth"
+
+[portal.forward_auth]
+issuer = "https://id.example.com"
+provider = "dokimasia-forward-auth"
+uid_header = "X-Authentik-Uid"          # e.g. Remote-User for Authelia / Caddy
+trusted_proxy_ips = ["192.0.2.10"]      # exact reverse proxy IP or CIDR
+# proxy_cert_sha256 = "&lt;64-hex-leaf-cert-sha256&gt;"  # optional mTLS pin (requires TLS listener requiring client certs)
+
+[portal.principals.alice]
+subject_env = "DOKIMASIA_SUBJECT_ALICE"
+mailboxes = ["alice", "kid"]
+
+[portal.principals.bob]
+subject_env = "DOKIMASIA_SUBJECT_BOB"
+mailboxes = ["bob"]</code></pre>
+
+<p>Store opaque subject identifiers inside your secrets file (never inline inside <code>instance.toml</code>):</p>
+
+<pre data-lang="dotenv"><code class="language-dotenv">DOKIMASIA_SUBJECT_ALICE=&lt;opaque-idp-uid-for-alice&gt;
+DOKIMASIA_SUBJECT_BOB=&lt;opaque-idp-uid-for-bob&gt;</code></pre>
+
+<h2 id="2-reverse-proxy-requirements">2. Reverse Proxy Requirements</h2>
+
+<ol>
+<li><strong>Strip untrusted client headers:</strong> Your proxy must strip any incoming <code>uid_header</code> sent by clients and set it strictly from the verified login session.</li>
+<li><strong>Preserve <code>Origin</code>, <code>Referrer-Policy</code>, and cookies:</strong> Forward <code>Origin</code> and <code>Cookie</code> headers unchanged; Dokimasia verifies exact <code>Origin</code> matching against <code>instance.public_url</code> alongside signed double-submit CSRF tokens (<code>__Host-dokimasia-csrf</code>) on login, logout, brand approval, and IBAN management routes. Do not overwrite Dokimasia's <code>Referrer-Policy: same-origin</code> header with <code>no-referrer</code> (keep <code>same-origin</code> or <code>strict-origin-when-cross-origin</code>): <code>Referrer-Policy: no-referrer</code> causes modern browsers to send <code>Origin: null</code> on HTML form <code>POST</code> submissions and breaks protected state-changing endpoints.</li>
+<li><strong>Avoid logging bearer action tokens</strong> in reverse-proxy access logs if legacy <code>/c/</code> links remain active.</li>
+<li><strong>mTLS client-certificate pinning:</strong> When <code>proxy_cert_sha256</code> is configured, the portal listener must terminate TLS with mandatory client-certificate verification; plain HTTP requests fail closed with <code>401</code>.</li>
+<li><strong>Remote reverse proxy networking (<code>portal_ingress</code>):</strong> In <code>compose.yaml</code>, <code>portal</code> connects to PostgreSQL over an internal-only <code>db_portal_net</code> (isolated from <code>dokimasia</code> and <code>ops</code>) and publishes its port over a dedicated <code>portal_ingress</code> bridge so a remote Traefik/Caddy/Nginx host can reach <code>${DOKIMASIA_PORTAL_HOST_IP}:${DOKIMASIA_PORTAL_PORT:-8793}</code> cleanly. If you instead run <code>portal</code> with <code>network_mode: host</code> in a Compose override, include <code>networks: !reset []</code> on <code>portal</code> in that override.</li>
+</ol>
+
+<h2 id="security-guarantees">Security Guarantees</h2>
+
+<ul>
+<li>Requests arriving from any IP outside <code>trusted_proxy_ips</code> (or lacking the pinned mTLS client certificate when <code>proxy_cert_sha256</code> is set) receive HTTP <code>401</code>.</li>
+<li>When both <code>trusted_proxy_ips</code> and <code>proxy_cert_sha256</code> are configured, <strong>both</strong> checks must pass.</li>
+<li>Missing or unmapped subjects receive zero mailbox access (fail closed).</li>
+</ul>
+      </div>
+
+      <nav class="docs-pager" aria-label="Adjacent documentation">
+        <a class="docs-pager-link docs-pager-prev" href="/docs/hosting-lan-session/"><span>Previous</span><strong>LAN &amp; VPN hosting</strong></a>
+        <a class="docs-pager-link docs-pager-next" href="/docs/home-assistant/"><span>Next</span><strong>Home Assistant alerts</strong></a>
+      </nav>
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-inner">
+      <p>
+        <strong>Dokimasia</strong> · Open-source, self-hosted email security under
+        <a id="doc-hosting-reverse-proxy-footer-license-link" href="https://www.gnu.org/licenses/agpl-3.0.html">AGPL-3.0-or-later</a>
+      </p>
+      <div class="footer-links">
+        <a id="doc-hosting-reverse-proxy-footer-home-link" href="/">Overview</a>
+        <a id="doc-hosting-reverse-proxy-footer-compare-link" href="/compare/">Compare</a>
+        <a id="doc-hosting-reverse-proxy-footer-docs-link" href="/docs/">Documentation</a>
+        <a id="doc-hosting-reverse-proxy-footer-llms-link" href="/llms.txt">llms.txt</a>
+        <a id="doc-hosting-reverse-proxy-footer-github-link" href="https://github.com/rvleij/dokimasia">GitHub</a>
+        <a id="doc-hosting-reverse-proxy-footer-security-link" href="https://github.com/rvleij/dokimasia/blob/main/SECURITY.md">Security Policy</a>
+      </div>
+    </div>
+    <p class="disclaimer">
+      Independent open-source project. Not affiliated with, endorsed by, or connected to any commercial email security vendor.
+    </p>
+  </div>
+</footer>
+
+<script type="module" src="/assets/site.js"></script>
+<script defer src="https://stats.vleij.com/script.js" data-website-id="01a25abe-e3d8-7505-bdcc-b44b8d94d15c"></script>
+</body>
+</html>

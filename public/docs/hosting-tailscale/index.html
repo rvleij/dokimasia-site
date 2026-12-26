@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hosting the Dokimasia Portal with Tailscale Serve — Dokimasia Docs</title>
+<meta name="description" content="tailscale mode is the recommended setup for homelabs and single-household deployments: zero open public ports, automatic HTTPS certificates inside your…">
+<meta name="robots" content="index, follow">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f4ef">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b111d">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/styles.css">
+<link rel="canonical" href="https://dokimasia.dev/docs/hosting-tailscale/">
+<link rel="alternate" type="text/markdown" href="/docs/hosting-tailscale.md" title="Markdown version of Hosting the Dokimasia Portal with Tailscale Serve">
+<link rel="alternate" type="text/markdown" href="/llms.txt" title="LLM-friendly documentation index">
+<meta property="og:title" content="Hosting the Dokimasia Portal with Tailscale Serve — Dokimasia Docs">
+<meta property="og:description" content="tailscale mode is the recommended setup for homelabs and single-household deployments: zero open public ports, automatic HTTPS certificates inside your…">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="Dokimasia">
+<meta property="og:url" content="https://dokimasia.dev/docs/hosting-tailscale/">
+<meta property="og:image" content="https://dokimasia.dev/assets/images/portal-overview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Hosting the Dokimasia Portal with Tailscale Serve — Dokimasia Docs">
+<meta name="twitter:description" content="tailscale mode is the recommended setup for homelabs and single-household deployments: zero open public ports, automatic HTTPS certificates inside your…">
+<meta name="twitter:image" content="https://dokimasia.dev/assets/images/portal-overview.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Hosting the Dokimasia Portal with Tailscale Serve",
+  "description": "tailscale mode is the recommended setup for homelabs and single-household deployments: zero open public ports, automatic HTTPS certificates inside your\u2026",
+  "url": "https://dokimasia.dev/docs/hosting-tailscale/",
+  "dateModified": "2026-12-26",
+  "inLanguage": "en",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "Dokimasia",
+    "url": "https://dokimasia.dev/"
+  },
+  "author": {
+    "@type": "Organization",
+    "name": "Dokimasia",
+    "url": "https://dokimasia.dev/"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Dokimasia",
+      "item": "https://dokimasia.dev/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Documentation",
+      "item": "https://dokimasia.dev/docs/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Tailscale Serve hosting",
+      "item": "https://dokimasia.dev/docs/hosting-tailscale/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a id="doc-hosting-tailscale-brand-home-link" class="wordmark" href="/" aria-label="Dokimasia home">
+      <span class="wordmark-mark" aria-hidden="true">δ</span>
+      <span>Dokimasia</span>
+    </a>
+
+    <nav class="primary-nav" aria-label="Primary">
+      <a id="doc-hosting-tailscale-nav-protection" href="/#protection">Protection</a>
+      <a id="doc-hosting-tailscale-nav-portal" href="/#portal">Portal</a>
+      <a id="doc-hosting-tailscale-nav-safety" href="/#safety">Safety</a>
+      <a id="doc-hosting-tailscale-nav-compare" href="/compare/">Compare</a>
+      <a id="doc-hosting-tailscale-nav-docs" href="/docs/" aria-current="page">Docs</a>
+      <a id="doc-hosting-tailscale-nav-start" href="/#start">Get started</a>
+      <a id="doc-hosting-tailscale-nav-faq" href="/#faq">FAQ</a>
+    </nav>
+
+    <div class="header-actions">
+      <a id="doc-hosting-tailscale-header-github-link" class="btn btn-secondary btn-sm nav-cta" href="https://github.com/rvleij/dokimasia">GitHub</a>
+      <button id="doc-hosting-tailscale-mobile-menu-open" type="button" class="menu-trigger" popovertarget="mobile-nav" aria-label="Open menu">Menu</button>
+    </div>
+  </div>
+</header>
+
+<nav id="mobile-nav" class="mobile-nav" popover aria-label="Mobile navigation">
+  <div class="mobile-nav-head">
+    <span class="mobile-nav-brand">
+      <span class="wordmark-mark" aria-hidden="true">δ</span>
+      <span class="mobile-nav-title">Dokimasia</span>
+    </span>
+    <button id="doc-hosting-tailscale-mobile-menu-close" type="button" class="mobile-nav-close" popovertarget="mobile-nav" popovertargetaction="hide">Close</button>
+  </div>
+  <ul class="mobile-nav-list">
+    <li><a id="doc-hosting-tailscale-mobile-protection" href="/#protection">Protection</a></li>
+    <li><a id="doc-hosting-tailscale-mobile-portal" href="/#portal">Portal</a></li>
+    <li><a id="doc-hosting-tailscale-mobile-safety" href="/#safety">Safety</a></li>
+    <li><a id="doc-hosting-tailscale-mobile-compare" href="/compare/">Compare vs. Cloud Email Security</a></li>
+    <li><a id="doc-hosting-tailscale-mobile-docs" href="/docs/" aria-current="page">Documentation</a></li>
+    <li><a id="doc-hosting-tailscale-mobile-start" href="/#start">Get started</a></li>
+    <li><a id="doc-hosting-tailscale-mobile-faq" href="/#faq">FAQ</a></li>
+    <li class="mobile-nav-divider"><a id="doc-hosting-tailscale-mobile-llms" href="/llms.txt">llms.txt (AI agent index)</a></li>
+    <li><a id="doc-hosting-tailscale-mobile-github" href="https://github.com/rvleij/dokimasia">View on GitHub</a></li>
+  </ul>
+</nav>
+
+<main id="main-content" class="docs-main">
+  <div class="container docs-layout">
+    <nav class="docs-sidebar" aria-label="Documentation navigation">
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Getting started</p>
+<ul>
+<li><a href="/docs/getting-started/">Getting started &amp; installation</a></li>
+<li><a href="/docs/imap-providers/">IMAP provider setup</a></li>
+<li><a href="/docs/llm-providers/">LLM models &amp; providers</a></li>
+<li><a href="/docs/updating/">Updating &amp; recovery</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Hosting &amp; integrations</p>
+<ul>
+<li><a href="/docs/hosting-tailscale/" aria-current="page">Tailscale Serve hosting</a></li>
+<li><a href="/docs/hosting-lan-session/">LAN &amp; VPN hosting</a></li>
+<li><a href="/docs/hosting-reverse-proxy/">Reverse proxy hosting</a></li>
+<li><a href="/docs/home-assistant/">Home Assistant alerts</a></li>
+<li><a href="/docs/a2a-agents/">A2A specialist agents</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Security, privacy &amp; detection</p>
+<ul>
+<li><a href="/docs/architecture/">Architecture</a></li>
+<li><a href="/docs/decision-flow/">Decision flow</a></li>
+<li><a href="/docs/threat-model/">Threat model</a></li>
+<li><a href="/docs/privacy-and-outbound-data/">Privacy &amp; outbound data</a></li>
+<li><a href="/docs/hardening-isolation/">Hardening &amp; isolation</a></li>
+<li><a href="/docs/attachment-extraction/">Attachment sandbox</a></li>
+<li><a href="/docs/campaign-metadata/">Campaign &amp; flood detection</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Operations &amp; portal</p>
+<ul>
+<li><a href="/docs/case-diagnostics/">Case diagnostics</a></li>
+<li><a href="/docs/flag-answers/">Portal decision choices</a></li>
+<li><a href="/docs/decision-quiet-hours/">Notification quiet hours</a></li>
+<li><a href="/docs/fp-domain-sources/">Domain comparison evidence</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Evaluation</p>
+<ul>
+<li><a href="/docs/commercial-comparison/">Commercial comparison</a></li>
+</ul>
+</div>
+<div class="docs-nav-group docs-nav-agent">
+<p class="docs-nav-heading">For AI agents</p>
+<ul>
+<li><a href="/llms.txt">llms.txt (index)</a></li>
+<li><a href="/llms-full.txt">llms-full.txt (bundle)</a></li>
+</ul>
+</div>
+</nav>
+
+    <article class="docs-article">
+      <nav class="docs-breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span aria-hidden="true">/</span>
+        <a href="/docs/">Docs</a>
+        <span aria-hidden="true">/</span>
+        <span>Hosting &amp; integrations</span>
+      </nav>
+
+      <header class="docs-article-head">
+        <p class="eyebrow">Hosting &amp; integrations</p>
+        <h1>Hosting the Dokimasia Portal with Tailscale Serve</h1>
+        <div class="docs-meta">
+          <span>Synced from <code>rvleij/dokimasia@v2026.12.21.1 (9180ddf)</code> (2026-12-26)</span>
+          <span aria-hidden="true">·</span>
+          <a href="/docs/hosting-tailscale.md">View Markdown</a>
+          <span aria-hidden="true">·</span>
+          <a href="https://github.com/rvleij/dokimasia/blob/main/docs/hosting-tailscale.md">Edit on GitHub</a>
+        </div>
+      </header>
+
+      <details class="docs-toc" open>
+<summary>On this page</summary>
+<ul>
+<li><a href="#1-configure-instancetoml">1. Configure instance.toml</a></li>
+<li><a href="#2-expose-via-tailscale-serve">2. Expose via tailscale serve</a></li>
+<li><a href="#security-guarantees">Security Guarantees</a></li>
+</ul>
+</details>
+
+      <div class="docs-prose">
+<p><code>tailscale</code> mode is the recommended setup for homelabs and single-household deployments: zero open public ports, automatic HTTPS certificates inside your tailnet, and fail-closed identity mapping via <code>Tailscale-User-Login</code>.</p>
+
+<p>Keep your existing host network or trusted proxy override during <a href="/docs/updating/#service-environment-migration">upgrades</a>. Verify the peer address seen by the portal and sign in from a tailnet client. The new host address setting controls Docker port publication only. It does not configure Tailscale identity.</p>
+
+<h2 id="1-configure-instancetoml">1. Configure <code>instance.toml</code></h2>
+
+<p>Bind the portal to loopback (<code>127.0.0.1</code>) so only the local <code>tailscale serve</code> proxy can reach it:</p>
+
+<pre data-lang="toml"><code class="language-toml">[instance]
+public_url = "https://dokimasia.your-tailnet.ts.net"
+
+[portal]
+enabled = true
+bind = "127.0.0.1"
+port = 8793
+auth_mode = "tailscale"
+
+[portal.tailscale]
+# Default: strictly loopback. If Dokimasia runs inside Docker while tailscale serve
+# runs on the Docker host, list only the Docker bridge gateway IP here.
+trusted_proxy_ips = ["127.0.0.1", "::1"]
+login_header = "Tailscale-User-Login"
+
+[portal.principals.alice]
+login = "alice@example.com"
+mailboxes = ["alice", "kid"]
+
+[portal.principals.bob]
+login = "bob@example.com"
+mailboxes = ["bob"]</code></pre>
+
+<h2 id="2-expose-via-tailscale-serve">2. Expose via <code>tailscale serve</code></h2>
+
+<pre data-lang="bash"><code class="language-bash">tailscale serve --bg http://127.0.0.1:8793</code></pre>
+
+<p><code>tailscale serve</code> terminates TLS on <code>https://&lt;node&gt;.&lt;tailnet&gt;.ts.net</code>, strips any client-supplied <code>Tailscale-User-*</code> headers, injects the verified <code>Tailscale-User-Login</code> identity, and forwards traffic only over loopback.</p>
+
+<p>If you run <code>portal</code> with <code>network_mode: host</code> in a Compose override (so <code>portal</code> sees <code>127.0.0.1</code> peer IPs directly), clear the base segmented <code>networks:</code> list with <code>networks: !reset []</code>:</p>
+
+<pre data-lang="yaml"><code class="language-yaml">services:
+  portal:
+    network_mode: host
+    networks: !reset []
+    ports: !reset []
+    environment:
+      DOKIMASIA_CARDS_PGHOST: 127.0.0.1</code></pre>
+
+<h2 id="security-guarantees">Security Guarantees</h2>
+
+<ul>
+<li>Requests from any peer IP outside <code>trusted_proxy_ips</code> are rejected with HTTP <code>401</code>.</li>
+<li>Duplicate or malformed <code>Tailscale-User-Login</code> headers are rejected fail-closed.</li>
+<li><code>Tailscale-User-Login</code> is matched case-insensitively against <code>[portal.principals.&lt;name&gt;].login</code>; unrecognized tailnet users receive empty mailbox access (HTTP <code>404</code> on portal pages and <code>403</code> on scoped API routes).</li>
+<li>Session and CSRF cookies automatically use <code>__Host-*</code> with <code>Secure; HttpOnly; SameSite=Strict</code>.</li>
+</ul>
+      </div>
+
+      <nav class="docs-pager" aria-label="Adjacent documentation">
+        <a class="docs-pager-link docs-pager-prev" href="/docs/updating/"><span>Previous</span><strong>Updating &amp; recovery</strong></a>
+        <a class="docs-pager-link docs-pager-next" href="/docs/hosting-lan-session/"><span>Next</span><strong>LAN &amp; VPN hosting</strong></a>
+      </nav>
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-inner">
+      <p>
+        <strong>Dokimasia</strong> · Open-source, self-hosted email security under
+        <a id="doc-hosting-tailscale-footer-license-link" href="https://www.gnu.org/licenses/agpl-3.0.html">AGPL-3.0-or-later</a>
+      </p>
+      <div class="footer-links">
+        <a id="doc-hosting-tailscale-footer-home-link" href="/">Overview</a>
+        <a id="doc-hosting-tailscale-footer-compare-link" href="/compare/">Compare</a>
+        <a id="doc-hosting-tailscale-footer-docs-link" href="/docs/">Documentation</a>
+        <a id="doc-hosting-tailscale-footer-llms-link" href="/llms.txt">llms.txt</a>
+        <a id="doc-hosting-tailscale-footer-github-link" href="https://github.com/rvleij/dokimasia">GitHub</a>
+        <a id="doc-hosting-tailscale-footer-security-link" href="https://github.com/rvleij/dokimasia/blob/main/SECURITY.md">Security Policy</a>
+      </div>
+    </div>
+    <p class="disclaimer">
+      Independent open-source project. Not affiliated with, endorsed by, or connected to any commercial email security vendor.
+    </p>
+  </div>
+</footer>
+
+<script type="module" src="/assets/site.js"></script>
+<script defer src="https://stats.vleij.com/script.js" data-website-id="01a25abe-e3d8-7505-bdcc-b44b8d94d15c"></script>
+</body>
+</html>

@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM Models &amp; Provider Guide — Dokimasia Docs</title>
+<meta name="description" content="Dokimasia works with any OpenAI-compatible Chat Completions API (/v1/chat/completions supporting JSON output) — cloud-hosted or 100% local. Deterministic…">
+<meta name="robots" content="index, follow">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f4ef">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b111d">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/source-serif-4-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/styles.css">
+<link rel="canonical" href="https://dokimasia.dev/docs/llm-providers/">
+<link rel="alternate" type="text/markdown" href="/docs/llm-providers.md" title="Markdown version of LLM Models &amp; Provider Guide">
+<link rel="alternate" type="text/markdown" href="/llms.txt" title="LLM-friendly documentation index">
+<meta property="og:title" content="LLM Models &amp; Provider Guide — Dokimasia Docs">
+<meta property="og:description" content="Dokimasia works with any OpenAI-compatible Chat Completions API (/v1/chat/completions supporting JSON output) — cloud-hosted or 100% local. Deterministic…">
+<meta property="og:type" content="article">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="Dokimasia">
+<meta property="og:url" content="https://dokimasia.dev/docs/llm-providers/">
+<meta property="og:image" content="https://dokimasia.dev/assets/images/portal-overview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="LLM Models &amp; Provider Guide — Dokimasia Docs">
+<meta name="twitter:description" content="Dokimasia works with any OpenAI-compatible Chat Completions API (/v1/chat/completions supporting JSON output) — cloud-hosted or 100% local. Deterministic…">
+<meta name="twitter:image" content="https://dokimasia.dev/assets/images/portal-overview.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "LLM Models & Provider Guide",
+  "description": "Dokimasia works with any OpenAI-compatible Chat Completions API (/v1/chat/completions supporting JSON output) \u2014 cloud-hosted or 100% local. Deterministic\u2026",
+  "url": "https://dokimasia.dev/docs/llm-providers/",
+  "dateModified": "2026-12-26",
+  "inLanguage": "en",
+  "isPartOf": {
+    "@type": "WebSite",
+    "name": "Dokimasia",
+    "url": "https://dokimasia.dev/"
+  },
+  "author": {
+    "@type": "Organization",
+    "name": "Dokimasia",
+    "url": "https://dokimasia.dev/"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Dokimasia",
+      "item": "https://dokimasia.dev/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Documentation",
+      "item": "https://dokimasia.dev/docs/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "LLM models & providers",
+      "item": "https://dokimasia.dev/docs/llm-providers/"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a id="doc-llm-providers-brand-home-link" class="wordmark" href="/" aria-label="Dokimasia home">
+      <span class="wordmark-mark" aria-hidden="true">δ</span>
+      <span>Dokimasia</span>
+    </a>
+
+    <nav class="primary-nav" aria-label="Primary">
+      <a id="doc-llm-providers-nav-protection" href="/#protection">Protection</a>
+      <a id="doc-llm-providers-nav-portal" href="/#portal">Portal</a>
+      <a id="doc-llm-providers-nav-safety" href="/#safety">Safety</a>
+      <a id="doc-llm-providers-nav-compare" href="/compare/">Compare</a>
+      <a id="doc-llm-providers-nav-docs" href="/docs/" aria-current="page">Docs</a>
+      <a id="doc-llm-providers-nav-start" href="/#start">Get started</a>
+      <a id="doc-llm-providers-nav-faq" href="/#faq">FAQ</a>
+    </nav>
+
+    <div class="header-actions">
+      <a id="doc-llm-providers-header-github-link" class="btn btn-secondary btn-sm nav-cta" href="https://github.com/rvleij/dokimasia">GitHub</a>
+      <button id="doc-llm-providers-mobile-menu-open" type="button" class="menu-trigger" popovertarget="mobile-nav" aria-label="Open menu">Menu</button>
+    </div>
+  </div>
+</header>
+
+<nav id="mobile-nav" class="mobile-nav" popover aria-label="Mobile navigation">
+  <div class="mobile-nav-head">
+    <span class="mobile-nav-brand">
+      <span class="wordmark-mark" aria-hidden="true">δ</span>
+      <span class="mobile-nav-title">Dokimasia</span>
+    </span>
+    <button id="doc-llm-providers-mobile-menu-close" type="button" class="mobile-nav-close" popovertarget="mobile-nav" popovertargetaction="hide">Close</button>
+  </div>
+  <ul class="mobile-nav-list">
+    <li><a id="doc-llm-providers-mobile-protection" href="/#protection">Protection</a></li>
+    <li><a id="doc-llm-providers-mobile-portal" href="/#portal">Portal</a></li>
+    <li><a id="doc-llm-providers-mobile-safety" href="/#safety">Safety</a></li>
+    <li><a id="doc-llm-providers-mobile-compare" href="/compare/">Compare vs. Cloud Email Security</a></li>
+    <li><a id="doc-llm-providers-mobile-docs" href="/docs/" aria-current="page">Documentation</a></li>
+    <li><a id="doc-llm-providers-mobile-start" href="/#start">Get started</a></li>
+    <li><a id="doc-llm-providers-mobile-faq" href="/#faq">FAQ</a></li>
+    <li class="mobile-nav-divider"><a id="doc-llm-providers-mobile-llms" href="/llms.txt">llms.txt (AI agent index)</a></li>
+    <li><a id="doc-llm-providers-mobile-github" href="https://github.com/rvleij/dokimasia">View on GitHub</a></li>
+  </ul>
+</nav>
+
+<main id="main-content" class="docs-main">
+  <div class="container docs-layout">
+    <nav class="docs-sidebar" aria-label="Documentation navigation">
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Getting started</p>
+<ul>
+<li><a href="/docs/getting-started/">Getting started &amp; installation</a></li>
+<li><a href="/docs/imap-providers/">IMAP provider setup</a></li>
+<li><a href="/docs/llm-providers/" aria-current="page">LLM models &amp; providers</a></li>
+<li><a href="/docs/updating/">Updating &amp; recovery</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Hosting &amp; integrations</p>
+<ul>
+<li><a href="/docs/hosting-tailscale/">Tailscale Serve hosting</a></li>
+<li><a href="/docs/hosting-lan-session/">LAN &amp; VPN hosting</a></li>
+<li><a href="/docs/hosting-reverse-proxy/">Reverse proxy hosting</a></li>
+<li><a href="/docs/home-assistant/">Home Assistant alerts</a></li>
+<li><a href="/docs/a2a-agents/">A2A specialist agents</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Security, privacy &amp; detection</p>
+<ul>
+<li><a href="/docs/architecture/">Architecture</a></li>
+<li><a href="/docs/decision-flow/">Decision flow</a></li>
+<li><a href="/docs/threat-model/">Threat model</a></li>
+<li><a href="/docs/privacy-and-outbound-data/">Privacy &amp; outbound data</a></li>
+<li><a href="/docs/hardening-isolation/">Hardening &amp; isolation</a></li>
+<li><a href="/docs/attachment-extraction/">Attachment sandbox</a></li>
+<li><a href="/docs/campaign-metadata/">Campaign &amp; flood detection</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Operations &amp; portal</p>
+<ul>
+<li><a href="/docs/case-diagnostics/">Case diagnostics</a></li>
+<li><a href="/docs/flag-answers/">Portal decision choices</a></li>
+<li><a href="/docs/decision-quiet-hours/">Notification quiet hours</a></li>
+<li><a href="/docs/fp-domain-sources/">Domain comparison evidence</a></li>
+</ul>
+</div>
+<div class="docs-nav-group">
+<p class="docs-nav-heading">Evaluation</p>
+<ul>
+<li><a href="/docs/commercial-comparison/">Commercial comparison</a></li>
+</ul>
+</div>
+<div class="docs-nav-group docs-nav-agent">
+<p class="docs-nav-heading">For AI agents</p>
+<ul>
+<li><a href="/llms.txt">llms.txt (index)</a></li>
+<li><a href="/llms-full.txt">llms-full.txt (bundle)</a></li>
+</ul>
+</div>
+</nav>
+
+    <article class="docs-article">
+      <nav class="docs-breadcrumbs" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span aria-hidden="true">/</span>
+        <a href="/docs/">Docs</a>
+        <span aria-hidden="true">/</span>
+        <span>Getting started</span>
+      </nav>
+
+      <header class="docs-article-head">
+        <p class="eyebrow">Getting started</p>
+        <h1>LLM Models &amp; Provider Guide</h1>
+        <div class="docs-meta">
+          <span>Synced from <code>rvleij/dokimasia@v2026.12.21.1 (9180ddf)</code> (2026-12-26)</span>
+          <span aria-hidden="true">·</span>
+          <a href="/docs/llm-providers.md">View Markdown</a>
+          <span aria-hidden="true">·</span>
+          <a href="https://github.com/rvleij/dokimasia/blob/main/docs/llm-providers.md">Edit on GitHub</a>
+        </div>
+      </header>
+
+      <details class="docs-toc" open>
+<summary>On this page</summary>
+<ul>
+<li><a href="#1-two-tier-model-architecture">1. Two-Tier Model Architecture</a></li>
+<li><a href="#2-recommended-setups">2. Recommended Setups</a></li>
+<li><a href="#3-provider-comparison">3. Provider Comparison</a></li>
+<li><a href="#4-configuration-examples">4. Configuration Examples</a></li>
+<li><a href="#5-tuning-tips--common-pitfalls">5. Tuning Tips &amp; Common Pitfalls</a></li>
+<li><a href="#6-optional-lanes-tactic-memory--batch-intent-labeling">6. Optional Lanes: Tactic Memory &amp; Batch Intent Labeling</a></li>
+<li><a href="#7-rough-monthly-cost-expectations">7. Rough Monthly Cost Expectations</a></li>
+<li><a href="#response-validation--troubleshooting">Response Validation &amp; Troubleshooting</a></li>
+</ul>
+</details>
+
+      <div class="docs-prose">
+<p>Dokimasia works with any <strong>OpenAI-compatible Chat Completions API</strong> (<code>/v1/chat/completions</code> supporting JSON output) — cloud-hosted or 100% local. Deterministic rules, baselines, and authenticated self-mail skips handle routine mail at zero token cost, so pairing the right model to each stage keeps triage fast and affordable.</p>
+
+<hr>
+
+<h2 id="1-two-tier-model-architecture">1. Two-Tier Model Architecture</h2>
+
+<p>Configure both tiers in <code>config/mailboxes/&lt;label&gt;.toml</code>:</p>
+
+<div tabindex="0" role="region" aria-label="Documentation table" class="table-wrapper doc-table-wrap">
+<table class="doc-table">
+<thead><tr><th scope="col">Workload</th><th scope="col">Config / Env</th><th scope="col">Traffic Share</th><th scope="col">Ideal Model Class</th></tr></thead>
+<tbody>
+<tr><td><strong>Fast Intake Triage</strong></td><td><code>[llm]</code></td><td>~100% of non-skipped mail</td><td>Fast, low-cost non-reasoning chat model (<code>&lt; 2s</code>, strict JSON, reliable <code>en</code>/<code>nl</code>/<code>de</code>)</td></tr>
+<tr><td><strong>Deep Investigation</strong></td><td><code>[investigator_llm]</code> <em>(unset fields inherit <code>[llm]</code>)</em></td><td>~5–15% uncertain / pivot slice</td><td>Reasoning or frontier model (up to 8–10 steps across <strong>10 read-only tools</strong>)</td></tr>
+<tr><td><strong>Semantic Tactic Memory</strong> <em>(optional)</em></td><td><code>DOKIMASIA_RELATION_LIVE_KEY</code> / <code>DEEPINFRA_API_KEY</code></td><td>Cold/flagged/drifting mail</td><td><code>BAAI/bge-m3</code> embeddings (<code>1024</code>-d, 1.5s fail-open)</td></tr>
+<tr><td><strong>Batch Intent Labeling</strong> <em>(optional, <code>ops</code>)</em></td><td><code>DOKIMASIA_RELATION_LABEL_*</code></td><td>Unmatched headers only (4/hr, 48/day)</td><td>Fast JSON model (default: <code>deepseek-v4-flash</code>)</td></tr>
+</tbody>
+</table>
+</div>
+
+<hr>
+
+<h2 id="2-recommended-setups">2. Recommended Setups</h2>
+
+<div tabindex="0" role="region" aria-label="Documentation table" class="table-wrapper doc-table-wrap">
+<table class="doc-table">
+<thead><tr><th scope="col">Profile</th><th scope="col"><code>[llm]</code> (Fast Intake)</th><th scope="col"><code>[investigator_llm]</code> (Deep Investigation)</th></tr></thead>
+<tbody>
+<tr><td><strong>Two-tier cloud (Recommended)</strong></td><td>Fast non-reasoning or <code>"low"</code>-effort flash model (<code>deepseek-v4.1-flash</code>, <code>gpt-4o-mini</code>)</td><td>Distinct model family reasoning model (<code>reasoning_effort = "medium"</code>/<code>"high"</code>, <code>max_tokens = 0</code>, <code>temperature = "omit"</code>)</td></tr>
+<tr><td><strong>Simple single-model cloud</strong></td><td>One fast model (<code>gpt-4o-mini</code>, <code>deepseek-v4.1-flash</code>)</td><td><em>(Omit — inherits <code>[llm]</code>)</em></td></tr>
+<tr><td><strong>100% local / zero egress</strong></td><td>Local Ollama / vLLM 8B–14B (<code>qwen3:14b</code>)</td><td>Local 24B–32B+ <em>(or omit)</em></td></tr>
+<tr><td><strong>Single gateway key</strong></td><td>Fast flash model on OpenRouter or LiteLLM</td><td>Distinct frontier model on OpenRouter or LiteLLM</td></tr>
+</tbody>
+</table>
+</div>
+
+<blockquote class="doc-callout">
+<p><strong>Tip:</strong> Use a <strong>different model family</strong> for <code>[investigator_llm]</code> than <code>[llm]</code> to avoid correlated blind spots on prompt injections, impersonation, and Dutch/German phrasing.</p>
+</blockquote>
+
+<hr>
+
+<h2 id="3-provider-comparison">3. Provider Comparison</h2>
+
+<div tabindex="0" role="region" aria-label="Documentation table" class="table-wrapper doc-table-wrap">
+<table class="doc-table">
+<thead><tr><th scope="col">Provider</th><th scope="col">OpenAI-compatible <code>base_url</code></th><th scope="col">Typical <code>key_env</code></th><th scope="col">Notes</th></tr></thead>
+<tbody>
+<tr><td><strong>Ollama Cloud</strong></td><td><code>https://ollama.com/v1</code></td><td><code>OLLAMA_API_KEY</code></td><td>Fast open-weight models (<code>deepseek-v4.1-flash</code>, Qwen, GLM)</td></tr>
+<tr><td><strong>OpenAI</strong></td><td><code>https://api.openai.com/v1</code></td><td><code>OPENAI_API_KEY</code></td><td>Automatic prefix caching, strong JSON and multilingual support</td></tr>
+<tr><td><strong>OpenRouter</strong></td><td><code>https://openrouter.ai/api/v1</code></td><td><code>OPENROUTER_API_KEY</code></td><td>Mix distinct model families under one key; supports ZDR routing</td></tr>
+<tr><td><strong>DeepInfra</strong></td><td><code>https://api.deepinfra.com/v1/openai</code></td><td><code>DEEPINFRA_API_KEY</code></td><td>Low-cost open-weight models plus <code>BAAI/bge-m3</code> embeddings</td></tr>
+<tr><td><strong>Local Ollama / vLLM</strong></td><td><code>http://&lt;lan-ip-or-service&gt;:11434/v1</code></td><td><code>OLLAMA_API_KEY</code> <em>(dummy value)</em></td><td><strong>Zero third-party egress</strong> (use a routable LAN IP or Compose service name — <code>127.0.0.1</code> inside containers refers to the container itself)</td></tr>
+<tr><td><strong>LiteLLM Proxy</strong></td><td><code>http://litellm:4000/v1</code></td><td><code>LITELLM_API_KEY</code></td><td>Centralizes keys, spend caps, and fallback providers</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>After adding or changing any LLM or embedding URL, regenerate the egress allowlist and recreate <code>egress-proxy</code> plus affected services:</p>
+
+<pre data-lang="bash"><code class="language-bash">python3 -m dokimasia.service_env
+docker compose up -d egress-proxy dokimasia ops</code></pre>
+
+<hr>
+
+<h2 id="4-configuration-examples">4. Configuration Examples</h2>
+
+<p>Place in <code>config/mailboxes/primary.toml</code> (store secrets only in <code>.env</code>):</p>
+
+<h3 id="example-a--recommended-two-tier-cloud-split">Example A — Recommended Two-Tier Cloud Split</h3>
+
+<pre data-lang="toml"><code class="language-toml">[llm]
+base_url = "https://ollama.com/v1"
+model = "deepseek-v4.1-flash"
+key_env = "OLLAMA_API_KEY"
+timeout = 45
+max_body_chars = 6000
+max_tokens = 0                         # safe if "low" emits thinking tokens (or 2000 with "none")
+reasoning_effort = "low"               # set "none" or "low" explicitly on hybrid models
+temperature = 0.0
+
+[investigator_llm]
+# Inherits base_url / key_env from [llm] unless overridden
+model = "glm-5.4"                      # or e.g. "openai/gpt-6.1-sol" via OpenRouter
+timeout = 180
+max_tokens = 0                         # prevent thinking tokens from truncating JSON
+reasoning_effort = "high"              # "low" | "medium" | "high"
+temperature = "omit"                   # omit for reasoning endpoints that reject temperature
+max_steps = 8                          # up to 10
+wall_clock_s = 300.0                   # job leases scale automatically above wall_clock_s</code></pre>
+
+<h3 id="example-b--openai-direct">Example B — OpenAI Direct</h3>
+
+<pre data-lang="toml"><code class="language-toml">[llm]
+base_url = "https://api.openai.com/v1"
+model = "gpt-4o-mini"
+key_env = "OPENAI_API_KEY"
+timeout = 45
+max_body_chars = 6000
+max_tokens = 2000
+temperature = 0.0
+
+[investigator_llm]
+model = "o4-mini"
+timeout = 180
+max_tokens = 0
+reasoning_effort = "medium"
+temperature = "omit"
+max_steps = 8
+wall_clock_s = 300.0</code></pre>
+
+<h3 id="example-c--100-local-ollama-zero-egress">Example C — 100% Local Ollama (Zero Egress)</h3>
+
+<pre data-lang="toml"><code class="language-toml">[llm]
+base_url = "http://192.168.1.50:11434/v1"   # routable LAN IP or Compose service name
+model = "qwen3:14b"
+key_env = "OLLAMA_API_KEY"                  # set OLLAMA_API_KEY=ollama in .env
+timeout = 90
+max_body_chars = 6000
+max_tokens = 2000
+temperature = 0.0
+
+# [investigator_llm]
+# model = "qwen3:32b"
+# timeout = 180
+# max_tokens = 0
+# max_steps = 6
+# wall_clock_s = 300.0</code></pre>
+
+<hr>
+
+<h2 id="5-tuning-tips--common-pitfalls">5. Tuning Tips &amp; Common Pitfalls</h2>
+
+<ol>
+<li><strong>Keep <code>[llm]</code> fast and non-reasoning:</strong> Hybrid models like <code>deepseek-v4.1-flash-1214</code> default to <code>high</code> thinking if <code>reasoning_effort</code> is omitted — set <code>reasoning_effort = "none"</code> or <code>"low"</code> explicitly in <code>[llm]</code>.</li>
+<li><strong>Use <code>max_tokens = 0</code> and <code>temperature = "omit"</code> in <code>[investigator_llm]</code>:</strong> Hidden thinking tokens count toward <code>max_tokens</code> and can truncate JSON (<code>finish_reason = "length"</code>). Start <code>reasoning_effort</code> at <code>"medium"</code> or <code>"high"</code> (<code>"max"</code>/<code>"xhigh"</code> can time out or fail on some proxies).</li>
+<li><strong>Cross-family diversity &amp; low hallucination matter most:</strong> The Investigator runs a sequential one-JSON-object-per-turn loop and can clear soft warnings in the portal — pick low-hallucination models over pure coding-benchmark rank.</li>
+<li><strong>Prompt caching &amp; local sizing:</strong> Providers with prefix caching cut input cost significantly. For local models, <strong>8B–14B (Q4_K_M+)</strong> is the practical floor for <code>[llm]</code> (especially for <code>nl</code>/<code>de</code> accuracy), and <strong>24B–32B+</strong> for <code>[investigator_llm]</code>. Test new models in <code>mode = "dark"</code> for 24–48 hours first.</li>
+<li><strong>Why not classification-only models?</strong> They cannot output structured explanations, claimed orgs, or parsed invoice fields, nor drive multi-step tool calls.</li>
+</ol>
+
+<hr>
+
+<h2 id="6-optional-lanes-tactic-memory--batch-intent-labeling">6. Optional Lanes: Tactic Memory &amp; Batch Intent Labeling</h2>
+
+<ul>
+<li><strong>Semantic Tactic Memory (<code>BAAI/bge-m3</code>):</strong> Set <code>DOKIMASIA_RELATION_LIVE_KEY</code> (or <code>DEEPINFRA_API_KEY</code>) in <code>.env</code> and <code>[features].tactic_memory = true</code> (1.5s fail-open timeout; skips routine mail).</li>
+<li><strong>Batch Intent Labeling (<code>ops</code>):</strong> Only unmatched headers use this optional lane when <code>DOKIMASIA_RELATION_LABEL_BASE</code> and <code>DOKIMASIA_RELATION_LABEL_KEY</code> are set in <code>.env</code> (4/hr, 48/day cap; see <code>.env.example</code> / <code>deploy/env/ops</code>).</li>
+</ul>
+
+<hr>
+
+<h2 id="7-rough-monthly-cost-expectations">7. Rough Monthly Cost Expectations</h2>
+
+<p>Assuming ~2,000 input + ~180 output tokens/email, ~10% reaching Stage 2 (~4 steps), fast flash <code>[llm]</code>, and frontier reasoning <code>[investigator_llm]</code>:</p>
+
+<div tabindex="0" role="region" aria-label="Documentation table" class="table-wrapper doc-table-wrap">
+<table class="doc-table">
+<thead><tr><th scope="col">Mail volume / mailbox</th><th scope="col">Emails / month</th><th scope="col">Fast Intake (<code>[llm]</code>)</th><th scope="col">Deep Investigation (~10%)</th><th scope="col">Typical total</th></tr></thead>
+<tbody>
+<tr><td>Light personal (~30/day)</td><td>~900</td><td>~$0.40 – $0.80</td><td>~$0.30 – $1.50</td><td><strong>~$1 – $2 / mo</strong></td></tr>
+<tr><td>Active personal (~100/day)</td><td>~3,000</td><td>~$1.20 – $2.50</td><td>~$1.00 – $5.00</td><td><strong>~$2 – $8 / mo</strong></td></tr>
+<tr><td>Heavy / small-team (~300/day)</td><td>~9,000</td><td>~$3.50 – $7.50</td><td>~$3.00 – $15.00</td><td><strong>~$7 – $23 / mo</strong></td></tr>
+<tr><td>Local Ollama / vLLM</td><td>Any</td><td>$0 API</td><td>$0 API</td><td><strong>Hardware only</strong></td></tr>
+</tbody>
+</table>
+</div>
+
+<hr>
+
+<h2 id="response-validation--troubleshooting">Response Validation &amp; Troubleshooting</h2>
+
+<p>Dokimasia enforces a 2 MiB HTTP response limit, 262,144-char answer limit, and strict single-object JSON validation (<code>verdict</code>, finite <code>confidence</code> <code>0..1</code>, boolean flags). On malformed replies (<code>Model response invalid</code> in the portal), Dokimasia falls back to a zero-confidence review recommendation while preserving independent rule/payment evidence.</p>
+
+<ul>
+<li><strong>Truncated JSON (<code>max_tokens</code>):</strong> Set <code>max_tokens = 0</code> in <code>[investigator_llm]</code> or use a non-reasoning model in <code>[llm]</code>.</li>
+<li><strong>HTTP <code>400</code> on <code>temperature</code>:</strong> Set <code>temperature = "omit"</code>.</li>
+<li><strong>Local Ollama fails (<code>OLLAMA_API_KEY not found</code> or <code>egress failure</code>):</strong> Set <code>OLLAMA_API_KEY=ollama</code> in <code>.env</code>, use a routable LAN IP/service hostname (not <code>127.0.0.1</code>), run <code>python3 -m dokimasia.service_env</code>, and recreate <code>egress-proxy dokimasia ops</code>.</li>
+<li><strong>Investigation timeouts:</strong> Lower <code>reasoning_effort</code> to <code>"medium"</code> or raise <code>timeout</code> and <code>wall_clock_s</code>.</li>
+</ul>
+      </div>
+
+      <nav class="docs-pager" aria-label="Adjacent documentation">
+        <a class="docs-pager-link docs-pager-prev" href="/docs/imap-providers/"><span>Previous</span><strong>IMAP provider setup</strong></a>
+        <a class="docs-pager-link docs-pager-next" href="/docs/updating/"><span>Next</span><strong>Updating &amp; recovery</strong></a>
+      </nav>
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-inner">
+      <p>
+        <strong>Dokimasia</strong> · Open-source, self-hosted email security under
+        <a id="doc-llm-providers-footer-license-link" href="https://www.gnu.org/licenses/agpl-3.0.html">AGPL-3.0-or-later</a>
+      </p>
+      <div class="footer-links">
+        <a id="doc-llm-providers-footer-home-link" href="/">Overview</a>
+        <a id="doc-llm-providers-footer-compare-link" href="/compare/">Compare</a>
+        <a id="doc-llm-providers-footer-docs-link" href="/docs/">Documentation</a>
+        <a id="doc-llm-providers-footer-llms-link" href="/llms.txt">llms.txt</a>
+        <a id="doc-llm-providers-footer-github-link" href="https://github.com/rvleij/dokimasia">GitHub</a>
+        <a id="doc-llm-providers-footer-security-link" href="https://github.com/rvleij/dokimasia/blob/main/SECURITY.md">Security Policy</a>
+      </div>
+    </div>
+    <p class="disclaimer">
+      Independent open-source project. Not affiliated with, endorsed by, or connected to any commercial email security vendor.
+    </p>
+  </div>
+</footer>
+
+<script type="module" src="/assets/site.js"></script>
+<script defer src="https://stats.vleij.com/script.js" data-website-id="01a25abe-e3d8-7505-bdcc-b44b8d94d15c"></script>
+</body>
+</html>
