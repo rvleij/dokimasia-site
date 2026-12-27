@@ -34,7 +34,7 @@
   "headline": "Dokimasia Architecture",
   "description": "Dokimasia is a self-hosted, conversation-aware email security system for standard IMAP mailboxes. It pairs deterministic context gathering\u2026",
   "url": "https://dokimasia.dev/docs/architecture/",
-  "dateModified": "2026-12-26",
+  "dateModified": "2026-12-27",
   "inLanguage": "en",
   "isPartOf": {
     "@type": "WebSite",
@@ -119,6 +119,7 @@
     <li><a id="doc-architecture-mobile-docs" href="/docs/" aria-current="page">Documentation</a></li>
     <li><a id="doc-architecture-mobile-start" href="/#start">Get started</a></li>
     <li><a id="doc-architecture-mobile-faq" href="/#faq">FAQ</a></li>
+    <li><a id="doc-architecture-mobile-contact" href="/contact/">Contact</a></li>
     <li class="mobile-nav-divider"><a id="doc-architecture-mobile-llms" href="/llms.txt">llms.txt (AI agent index)</a></li>
     <li><a id="doc-architecture-mobile-github" href="https://github.com/rvleij/dokimasia">View on GitHub</a></li>
   </ul>
@@ -195,7 +196,7 @@
         <p class="eyebrow">Security, privacy &amp; detection</p>
         <h1>Dokimasia Architecture</h1>
         <div class="docs-meta">
-          <span>Synced from <code>rvleij/dokimasia@v2026.12.21.1 (9180ddf)</code> (2026-12-26)</span>
+          <span>Synced from <code>rvleij/dokimasia@v2026.12.22 (9ddf104)</code> (2026-12-27)</span>
           <span aria-hidden="true">·</span>
           <a href="/docs/architecture.md">View Markdown</a>
           <span aria-hidden="true">·</span>
@@ -252,7 +253,7 @@
   <div class="doc-diagram-stage">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="/assets/diagrams/architecture-1-dark.svg">
-      <img src="/assets/diagrams/architecture-1-light.svg" alt="Dokimasia Architecture flowchart 1" width="1675" height="769" loading="lazy">
+      <img src="/assets/diagrams/architecture-1-light.svg" alt="Dokimasia Architecture flowchart 1" width="1138" height="1052" loading="lazy">
     </picture>
   </div>
   <figcaption class="doc-diagram-actions">
@@ -269,7 +270,7 @@
 
   subgraph Stack["Docker Compose: dokimasia (internal planes + egress_net)"]
     PG[("postgres\npgvector/pg17")]
-    Migrate["migrate (one-shot)\nowner roles + SQL 001..031"]
+    Migrate["migrate (one-shot)\nowner roles + SQL 001..032"]
     Runner["dokimasia\n1 worker per mailbox\n(Triage + Investigator + Sent Watch + Baselines/Backfill)"]
     Ops["ops\nsocketless, zero-IMAP scheduler\n(digests, alerts, feeds, calibration)"]
     Egress["egress-proxy\nper-role allowlists + GET broker + :5353 DNS"]
@@ -299,7 +300,7 @@
 <thead><tr><th scope="col">Service</th><th scope="col">Role</th><th scope="col">Database Login</th><th scope="col">Key Security Boundary</th></tr></thead>
 <tbody>
 <tr><td><code>postgres</code></td><td>PostgreSQL 17 + pgvector</td><td>Owner</td><td>Internal <code>db_worker_net</code> &amp; <code>db_portal_net</code> only</td></tr>
-<tr><td><code>migrate</code> <em>(one-shot)</em></td><td>Role sync &amp; migrations (<code>001</code>–<code>031</code>)</td><td>Owner</td><td>Runs <code>--no-deps</code>, zero IMAP/LLM/portal secrets</td></tr>
+<tr><td><code>migrate</code> <em>(one-shot)</em></td><td>Role sync &amp; migrations (<code>001</code>–<code>032</code>)</td><td>Owner</td><td>Runs <code>--no-deps</code>, zero IMAP/LLM/portal secrets</td></tr>
 <tr><td><code>egress-proxy</code></td><td>Per-role proxy, <code>GET</code>-only public broker, <code>:5353</code> DNS</td><td>None</td><td>Only container on <code>worker_egress</code>; blocks private/metadata pivoting</td></tr>
 <tr><td><code>dokimasia</code> <em>(or <code>dokimasia-&lt;label&gt;</code>)</em></td><td>Per-mailbox triage, Investigator, <code>Sent</code> Watch, baselines &amp; 180d backfill</td><td><code>dokimasia_worker</code> <em>(or <code>dokimasia_mb_&lt;slug&gt;</code> with PG17 RLS)</em></td><td>Read-only FS, <code>egress_net</code>, own mailbox IMAP + LLM keys only</td></tr>
 <tr><td><code>ops</code></td><td>Alerts, digests, tactic/intel/calibration jobs</td><td><code>dokimasia_ops</code></td><td><strong>Zero IMAP passwords</strong>, <strong>zero Docker socket</strong>, <code>egress_net</code></td></tr>
@@ -336,7 +337,7 @@
 <li><strong>Four signal tiers:</strong>
 <ul>
 <li><strong>Hard safety invariants (non-lowerable):</strong> Failed brand auth, own-address spoofing, threat-feed hits, active attachment payloads, prompt injection/bidi overrides (body, HTML, OCR, or PDF), punycode/visual/lure/unauthenticated lookalikes, conflicting link text, changed/revoked IBANs.</li>
-<li><strong>Soft warnings (require Stage 2 to clear):</strong> Display-name/domain <code>brand_mismatch</code> (evaluated independently of lookalike rules, including on shared consumer mailbox providers whose domain-typosquat noise is suppressed when authenticated), non-visual <code>DMARC=pass</code> distance-1/2 or non-lure <code>&lt;brand&gt;-&lt;word&gt;</code> cousin domains (<code>lookalike_domain_soft</code>, re-hardened if risky asks appear), <code>DMARC=pass</code> bulk single-tracker or same-SLD TLD <code>opaque_click_wrapper</code>, unauthenticated <code>lead_link_content_split</code>, <code>foreign_brand_dkim_fail</code>, <code>url_userinfo</code>, <code>url_ip_host</code>, <code>mixed_script_display</code>, first-time payment IBANs, unverified sensitive asks, Stage-1 model-only suspicions.</li>
+<li><strong>Soft warnings (require Stage 2 to clear):</strong> Display-name/domain <code>brand_mismatch</code> (evaluated independently of lookalike rules, including on shared consumer mailbox providers whose domain-typosquat noise is suppressed when authenticated), non-visual <code>DMARC=pass</code> distance-1/2 or non-lure <code>&lt;brand&gt;-&lt;word&gt;</code> cousin domains (<code>lookalike_domain_soft</code>, re-hardened if risky asks appear), <code>DMARC=pass</code> bulk single-tracker or same-SLD TLD <code>opaque_click_wrapper</code> (with bounded HTML5-decoded link-occurrence parity for benign repeated newsletter links), unauthenticated <code>lead_link_content_split</code>, <code>foreign_brand_dkim_fail</code>, <code>url_userinfo</code>, <code>url_ip_host</code>, <code>mixed_script_display</code>, first-time payment IBANs, unverified sensitive asks, Stage-1 model-only suspicions.</li>
 <li><strong>Observations triggering quiet investigation (<code>hold_phase1</code>):</strong> Subtle style/infra shifts, thread participant/topic pivots, buried flood alerts, ambiguous first-time invoices.</li>
 <li><strong>Advisory context:</strong> Ordinary hidden formatting, non-lookalike OCR/PDF links from established contacts, <code>registered_no_age</code> / <code>unsupported_tld</code> vs <code>not_found</code>, advisory BIMI TXT posture, local-part role context.</li>
 </ul></li>
@@ -352,7 +353,7 @@
 <ul>
 <li><strong>Mailbox context (4):</strong> thread history, sender history, colleague/org history, and bounded full-body search across <code>INBOX</code>, <code>Archive</code>, and <code>Sent</code> (delimiters randomized per run; <code>Trash</code>/<code>Junk</code> skipped).</li>
 <li><strong>Baselines, payments &amp; tactic memory (2):</strong> contact/org/mailbox norms + opaque IBAN handles (<code>iban_1</code>) and <code>search_tactic_memory</code> (remote embeddings run only before private reads; offline local matching thereafter).</li>
-<li><strong>Passive domain posture (1):</strong> cached RDAP (<code>registered_no_age</code> / <code>unsupported_tld</code> vs <code>not_found</code>, short 20-minute retry TTL on transient 5xx outages), DNS/CNAME/BIMI TXT (never fetches <code>l=</code>/<code>a=</code>), CT logs (20-minute retry TTL on transient <code>crt.sh</code> 5xx while preserving cached DNS posture), optional VirusTotal. Outages never relax domain-age clearance gates.</li>
+<li><strong>Passive domain posture (1):</strong> cached RDAP (<code>registered_no_age</code> / <code>unsupported_tld</code> vs <code>not_found</code>, short 20-minute retry TTL on transient 5xx outages), DNS/CNAME/BIMI TXT (never fetches <code>l=</code>/<code>a=</code>), CT logs (<code>crt.sh</code> with <code>deduplicate=Y</code>, fail-closed <code>unavailable</code> on truncated <code>&gt;256 KB</code> / malformed responses across cold and cached reads, and 20-minute retry TTL on transient 5xx while preserving cached DNS posture), optional VirusTotal. Outages and truncated CT responses never raise false young-domain flags or relax domain-age clearance gates.</li>
 <li><strong>Opt-in web verification (2):</strong> PII-stripped search queries (<code>query_web_entity</code>) and IP-pinned official-site HTTPS IBAN verification (<code>verify_sender_website_iban</code>, <code>dmarc=pass</code> only; never follows email links).</li>
 <li><strong>Opt-in A2A agents (1):</strong> advisory JSON-RPC 2.0 queries per mailbox (<a href="/docs/a2a-agents/"><code>docs/a2a-agents.md</code></a>).</li>
 </ul>
@@ -360,7 +361,7 @@
 <p><strong>Universal Safety Seatbelt &amp; Delayed Clear:</strong></p>
 
 <ul>
-<li>Hard invariants, Stage-1 phishing verdicts, <code>pivot_detected=true</code>, young domains, threat-intel hits, confirmed spam, incomplete inspections (with verified transient full-URL reconstruction allowed strictly for <code>payment_link_text_clipped</code>), changed/revoked IBANs, and three compound risk vetoes (webmail reply redirect + sensitive ask, off-channel move + sensitive ask, unauthenticated payment demand) can <strong>never</strong> be lowered.</li>
+<li>Hard invariants, Stage-1 phishing verdicts, <code>pivot_detected=true</code>, young domains, threat-intel hits, confirmed spam, incomplete inspections (with verified transient full-URL reconstruction allowed strictly for <code>payment_link_text_clipped</code>), changed/revoked IBANs, and three compound risk vetoes (webmail reply redirect + sensitive ask, off-channel move + sensitive ask, unauthenticated payment demand) can <strong>never</strong> be lowered. Mandatory <code>opaque_click_wrapper</code> corroboration is verified before every early-return clearance path (website/context IBAN proofs, sent-folder proofs, org baselines, and domain age).</li>
 <li>Quiet clearing requires <code>safe</code> at <code>&gt;= 0.85</code> confidence plus affirmative read-only tool grounding. Upgrades (<code>&gt;= 0.75</code> confidence) apply owned inbox flags or unread <code>AI Quarantine</code> moves when independently supported (capping uncorroborated model-only <code>DMARC=pass</code> Stage-1 <code>suspicious</code> at red inbox flag, and allowing explicit <code>dsn_encapsulated_phishing</code> quarantine lift only when live read-only <code>Sent</code> reconciliation confirms <code>searched_no_match</code>). Before any delayed clear removes an earlier warning, Dokimasia re-verifies mailbox, UID/identity, and flag ownership so newer human decisions or stronger warnings are never overwritten.</li>
 </ul>
 
@@ -384,7 +385,7 @@
 <h2 id="4-portal-recovery--notifications">4. Portal, Recovery &amp; Notifications</h2>
 
 <ul>
-<li><strong>Web Portal (<code>dokimasia_cards</code>):</strong> Verdict-first UI across <strong>Overview</strong> (with flood banner, catch-up controls, and signed recovery review for paused mailboxes), <strong>Mail Stream</strong>, <strong>Investigations</strong> (reasoning traces, quiet clears, <code>Sent</code> Watch, IBAN verify/revoke), <strong>Senders &amp; Learning</strong>, <strong>Statistics</strong>, and optional <strong>Status</strong>.</li>
+<li><strong>Web Portal (<code>dokimasia_cards</code>):</strong> Verdict-first UI across <strong>Overview</strong> (with flood banner, catch-up controls, and signed recovery review for paused mailboxes), <strong>Mail Stream</strong> (aligning Stage-2 auto-cleared verdicts with <code>review → safe</code>, <code>No alert sent (cleared)</code>, and <code>Why this was cleared</code>), <strong>Investigations</strong> (reasoning traces, quiet clears, <code>Sent</code> Watch, IBAN verify/revoke), <strong>Senders &amp; Learning</strong>, <strong>Statistics</strong>, and optional <strong>Status</strong>.</li>
 <li><strong>Auth modes:</strong> <code>tailscale</code>, <code>basic_session</code>, <code>forward_auth</code>, <code>local_single_user</code>, or <code>disabled</code> (fail-closed, Origin + signed CSRF).</li>
 <li><strong>Notifications &amp; Localization:</strong> <code>ntfy</code>, <code>webhook</code>, <code>telegram</code>, <code>matrix</code>, or <code>none</code> with per-mailbox privacy routing (<code>dokimasia/lane_source.py</code>), quiet hours (<a href="/docs/decision-quiet-hours/"><code>docs/decision-quiet-hours.md</code></a>), aggregate-only PII filtering, and full <code>en</code>/<code>nl</code>/<code>de</code> localization.</li>
 </ul>
@@ -409,6 +410,7 @@
         <a id="doc-architecture-footer-home-link" href="/">Overview</a>
         <a id="doc-architecture-footer-compare-link" href="/compare/">Compare</a>
         <a id="doc-architecture-footer-docs-link" href="/docs/">Documentation</a>
+        <a id="doc-architecture-footer-contact-link" href="/contact/">Contact</a>
         <a id="doc-architecture-footer-llms-link" href="/llms.txt">llms.txt</a>
         <a id="doc-architecture-footer-github-link" href="https://github.com/rvleij/dokimasia">GitHub</a>
         <a id="doc-architecture-footer-security-link" href="https://github.com/rvleij/dokimasia/blob/main/SECURITY.md">Security Policy</a>

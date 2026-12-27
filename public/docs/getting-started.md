@@ -97,7 +97,7 @@ docker compose ps -a
 
 On startup, Docker Compose runs:
 1. `postgres` (`pgvector/pgvector:0.8.7-pg17-trixie`).
-2. `migrate` (one-shot): creates least-privilege database roles and applies SQL migrations (`001`–`031`).
+2. `migrate` (one-shot): creates least-privilege database roles and applies SQL migrations (`001`–`032`).
 3. `egress-proxy`: internal-network allowlist proxy, `GET`-only lookup broker, and bounded `:5353` DNS forwarder.
 4. `dokimasia`: per-mailbox worker (live `< 2s` triage, 30-day catch-up, Investigator, `Sent` Watch, hourly `baseline`, 15-min `profile-backfill`).
 5. `ops`: IMAP-free, socketless scheduler (digests, alerts, relation/tactic/intel/calibration jobs).
@@ -219,6 +219,10 @@ With `DOKIMASIA_RELATION_LIVE_KEY` (or `DEEPINFRA_API_KEY`) set in `.env` and `e
 ```bash
 docker compose exec ops python scripts/seed_tactic_memory.py --packs global-en,nl
 ```
+
+### Custom Brand & Detection Packs (Optional)
+
+Place custom `[brands].custom_file` or `[detection_packs].custom_{saas,tactic,taxonomy}_file` packs under `config/custom/` and reference them with portable container paths (for example `/config/custom/brands-custom.toml`) or config-relative paths (`custom/brands-custom.toml`) rather than host-absolute paths. `config/custom/` is mounted read-only on `dokimasia` and `admin` only (and scoped per mailbox in `compose.isolated.yaml`).
 
 ### Push Notifications & A2A Agents
 

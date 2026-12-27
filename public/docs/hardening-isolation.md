@@ -25,8 +25,8 @@ Starting with **v2026.12.20** (Compose Schema 2), PostgreSQL roles, network boun
 ## 2. Zero Owner Credentials & Least-Privilege PostgreSQL Roles
 
 - **No owner passwords in runtime containers:** `PGPASSWORD`, `POSTGRES_PASSWORD`, and owner `DOKIMASIA_DSN` values go only to `postgres` and the one-shot `migrate` job (`deploy/env/*` + `dokimasia/service_env.py`). `service_env.validate_rendered()` and `migrate --verify-logins` fail closed if any runtime service references an owner role.
-- **Scoped runtime roles (`025`–`031`):**
-  - `dokimasia_worker` / `dokimasia_mb_<slug>` (isolated per-mailbox mode): scoped mail, baseline, decision, non-proof `profile_manual_portal` reads (`029`), and opt-in live-relation access (`029`, `031`). `028-mailbox-rls-isolation.sql` and `030-mailbox-recipients-and-campaigns.sql` enforce PostgreSQL 17 **`RESTRICTIVE` Row-Level Security** bound to `session_user` via `STABLE` lookup so Mailbox A cannot read or mutate Mailbox B's mail, recipients, contacts, decisions, relation corpus, or notice batches.
+- **Scoped runtime roles (`025`–`032`):**
+  - `dokimasia_worker` / `dokimasia_mb_<slug>` (isolated per-mailbox mode): scoped mail, baseline, decision, non-proof `profile_manual_portal` reads (`029`), opt-in live-relation access (`029`, `031`), and durable quarantine flag/label retry queue (`032`). `028-mailbox-rls-isolation.sql`, `030-mailbox-recipients-and-campaigns.sql`, and `032-quarantine-mark-queue.sql` enforce PostgreSQL 17 **`RESTRICTIVE` Row-Level Security** bound to `session_user` via `STABLE` lookup so Mailbox A cannot read or mutate Mailbox B's mail, recipients, contacts, decisions, quarantine marks, relation corpus, or notice batches.
   - `dokimasia_ops`: scheduled digest, feed, calibration, and cleanup jobs with **zero IMAP credentials** and zero direct mailbox writes.
   - `dokimasia_monitor`: read-only health views for `watchdog`.
   - `dokimasia_cards`: portal security-barrier views and guarded decision/recovery RPCs.
@@ -37,6 +37,7 @@ Starting with **v2026.12.20** (Compose Schema 2), PostgreSQL roles, network boun
 ## 3. IMAP-Free `ops` & Per-Mailbox Container Isolation
 
 - **IMAP-free `ops`:** Hourly `baseline`, 15-minute `profile-backfill`, and (when `operator_integrity = true`) periodic read-only `EXAMINE` moved-message review verification (`review_verify:<mailbox>` in RLS-scoped `dokimasia.meta`) run inside each mailbox worker (`dokimasia/worker_jobs.py`), keeping one writer per mailbox and removing all IMAP secrets and mailbox configs from `ops`. Docker-side integrity and deploy-watch observations for `operator_integrity = true` run inside the secret-free `admin` controller and publish read-only snapshots (`/admin-pub/admin-integrity.json`, `/admin-pub/admin-deploy-watch.json`) consumed by socketless `ops`, `status`, and `portal`.
+- **Isolated custom pack mounts (`config/custom/`):** Custom `[brands].custom_file` and `[detection_packs].custom_{saas,tactic,taxonomy}_file` files live under `config/custom/` and are referenced with portable container paths (`/config/custom/...`) or config-relative paths (`custom/...`). Standard Compose mounts `./config/custom:/config/custom:ro` on `dokimasia` and `admin` only (`ops`, `portal`, `watchdog`, `status`, and `egress-proxy` never receive pack mounts). In per-mailbox container isolation, each `dokimasia-<label>` worker mounts only its own effective pack files, with strict validation rejecting host-absolute paths, traversal, symlinks, hidden files, `mailboxes/`, and reserved config files.
 - **Opt-in per-mailbox containers:** Multi-mailbox hosts can run one isolated container, state volume, and `dokimasia_mb_<slug>` login per mailbox:
   ```bash
   python3 -m dokimasia.compose_isolation generate --write-env
