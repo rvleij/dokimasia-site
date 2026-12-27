@@ -34,7 +34,7 @@
   "headline": "Getting Started & Installation",
   "description": "This guide gets a self-hosted Dokimasia stack running with Docker Compose in about 5 minutes.",
   "url": "https://dokimasia.dev/docs/getting-started/",
-  "dateModified": "2026-12-26",
+  "dateModified": "2026-12-27",
   "inLanguage": "en",
   "isPartOf": {
     "@type": "WebSite",
@@ -119,6 +119,7 @@
     <li><a id="doc-getting-started-mobile-docs" href="/docs/" aria-current="page">Documentation</a></li>
     <li><a id="doc-getting-started-mobile-start" href="/#start">Get started</a></li>
     <li><a id="doc-getting-started-mobile-faq" href="/#faq">FAQ</a></li>
+    <li><a id="doc-getting-started-mobile-contact" href="/contact/">Contact</a></li>
     <li class="mobile-nav-divider"><a id="doc-getting-started-mobile-llms" href="/llms.txt">llms.txt (AI agent index)</a></li>
     <li><a id="doc-getting-started-mobile-github" href="https://github.com/rvleij/dokimasia">View on GitHub</a></li>
   </ul>
@@ -195,7 +196,7 @@
         <p class="eyebrow">Getting started</p>
         <h1>Getting Started &amp; Installation</h1>
         <div class="docs-meta">
-          <span>Synced from <code>rvleij/dokimasia@v2026.12.21.1 (9180ddf)</code> (2026-12-26)</span>
+          <span>Synced from <code>rvleij/dokimasia@v2026.12.22 (9ddf104)</code> (2026-12-27)</span>
           <span aria-hidden="true">·</span>
           <a href="/docs/getting-started.md">View Markdown</a>
           <span aria-hidden="true">·</span>
@@ -316,7 +317,7 @@ docker compose ps -a</code></pre>
 
 <ol>
 <li><code>postgres</code> (<code>pgvector/pgvector:0.8.7-pg17-trixie</code>).</li>
-<li><code>migrate</code> (one-shot): creates least-privilege database roles and applies SQL migrations (<code>001</code>–<code>031</code>).</li>
+<li><code>migrate</code> (one-shot): creates least-privilege database roles and applies SQL migrations (<code>001</code>–<code>032</code>).</li>
 <li><code>egress-proxy</code>: internal-network allowlist proxy, <code>GET</code>-only lookup broker, and bounded <code>:5353</code> DNS forwarder.</li>
 <li><code>dokimasia</code>: per-mailbox worker (live <code>&lt; 2s</code> triage, 30-day catch-up, Investigator, <code>Sent</code> Watch, hourly <code>baseline</code>, 15-min <code>profile-backfill</code>).</li>
 <li><code>ops</code>: IMAP-free, socketless scheduler (digests, alerts, relation/tactic/intel/calibration jobs).</li>
@@ -430,6 +431,10 @@ docker compose up -d egress-proxy dokimasia</code></pre>
 
 <pre data-lang="bash"><code class="language-bash">docker compose exec ops python scripts/seed_tactic_memory.py --packs global-en,nl</code></pre>
 
+<h3 id="custom-brand--detection-packs-optional">Custom Brand &amp; Detection Packs (Optional)</h3>
+
+<p>Place custom <code>[brands].custom_file</code> or <code>[detection_packs].custom_{saas,tactic,taxonomy}_file</code> packs under <code>config/custom/</code> and reference them with portable container paths (for example <code>/config/custom/brands-custom.toml</code>) or config-relative paths (<code>custom/brands-custom.toml</code>) rather than host-absolute paths. <code>config/custom/</code> is mounted read-only on <code>dokimasia</code> and <code>admin</code> only (and scoped per mailbox in <code>compose.isolated.yaml</code>).</p>
+
 <h3 id="push-notifications--a2a-agents">Push Notifications &amp; A2A Agents</h3>
 
 <p>Configure <code>[notifications]</code> (<code>ntfy</code>, <code>webhook</code>, <code>telegram</code>, <code>matrix</code>) or <code>[features].a2a_agents = true</code> (<a href="/docs/a2a-agents/"><code>docs/a2a-agents.md</code></a>) in <code>config/instance.toml</code>, add credentials to <code>.env</code>, then regenerate the egress allowlist and recreate affected services:</p>
@@ -487,6 +492,7 @@ docker compose up -d egress-proxy ops dokimasia</code></pre>
         <a id="doc-getting-started-footer-home-link" href="/">Overview</a>
         <a id="doc-getting-started-footer-compare-link" href="/compare/">Compare</a>
         <a id="doc-getting-started-footer-docs-link" href="/docs/">Documentation</a>
+        <a id="doc-getting-started-footer-contact-link" href="/contact/">Contact</a>
         <a id="doc-getting-started-footer-llms-link" href="/llms.txt">llms.txt</a>
         <a id="doc-getting-started-footer-github-link" href="https://github.com/rvleij/dokimasia">GitHub</a>
         <a id="doc-getting-started-footer-security-link" href="https://github.com/rvleij/dokimasia/blob/main/SECURITY.md">Security Policy</a>

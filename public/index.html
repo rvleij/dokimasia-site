@@ -32,9 +32,9 @@
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   "name": "Dokimasia",
-  "softwareVersion": "2026.12.14",
-  "dateModified": "2026-12-23",
-  "releaseNotes": "https://github.com/rvleij/dokimasia/blob/main/docs/releases/v2026.12.14.md",
+  "softwareVersion": "2026.12.22",
+  "dateModified": "2026-12-27",
+  "releaseNotes": "https://github.com/rvleij/dokimasia/blob/main/docs/releases/v2026.12.22.md",
   "applicationCategory": "SecurityApplication",
   "operatingSystem": "Linux, macOS, Docker",
   "license": "https://www.gnu.org/licenses/agpl-3.0.html",
@@ -47,10 +47,11 @@
     "Narrow, non-overridable safety floors immune to hidden manipulation",
     "Configurable mailbox role presets and learned per-mailbox baselines",
     "Smart bank-account lifecycle tracking observed, verified, and revoked IBANs",
-    "Offline attachment, QR-code phishing, and image text inspection",
-    "Unified background AI investigation grounded in read-only evidence",
+    "Offline attachment, QR-code phishing, native PDF text, and image text inspection",
+    "Unified background AI investigation grounded in read-only evidence with auto-cleared portal views",
     "Step-by-step Message Analysis Timeline and privacy-safe Case Diagnostics",
-    "Native mail tags, Gmail labels, and opt-in Checked marker",
+    "Container, internal egress proxy, least-privilege database, and optional per-mailbox isolation",
+    "Native mail tags, Gmail labels, durable quarantine flagging, and opt-in Checked marker",
     "Email-bombing and inbox flood protection that surfaces buried security alerts",
     "Outbound reply monitoring for account-takeover warnings",
     "Zero stored email bodies and non-destructive IMAP mailbox handling"
@@ -279,10 +280,10 @@
             <span class="card-index">03</span>
             <h3>QR-code phishing, links, and attachments checked offline</h3>
             <p>
-              An isolated offline inspector catches QR-code phishing (quishing), hidden links, and suspicious text
-              inside PDFs, images, calendar invites, and modern office files — without executing attachments or ever
-              visiting risky links on your network. Harmless unsupported attachments (like digital signature files)
-              never block safe clearance.
+              An isolated offline inspector catches QR-code phishing (quishing), hidden links, scams tucked inside
+              bounce messages, and suspicious text inside native PDFs, scanned images, calendar invites, and modern
+              office files — without executing attachments, storing extracted text, or ever visiting risky links on your
+              network.
             </p>
           </article>
         </div>
@@ -331,8 +332,8 @@
         <p class="section-kicker">02 &nbsp;·&nbsp; Inside the web portal</p>
         <h2>See every verdict, clue, and trend in plain language.</h2>
         <p>
-          Inspect any screen from the live Dokimasia portal below. Open any screenshot full size to explore sample
-          views rendered from the v2026.12.14 portal using fictional demo data.
+          Inspect any screen from the Dokimasia portal below. Open any screenshot full size to explore sample views
+          rendered with fictional demo data.
         </p>
       </div>
 
@@ -415,7 +416,7 @@
                   to understand how Dokimasia judged any message.
                 </p>
                 <ul class="portal-points">
-                  <li><strong>Clear verdict badges:</strong> See what passed safely and why anything raised a concern.</li>
+                  <li><strong>Clear verdict badges:</strong> See final verdicts cleanly — including messages cleared automatically after deeper review, with plain-language explanations of why they were cleared.</li>
                   <li><strong>Message Analysis Timeline &amp; diagnostics:</strong> Open step-by-step explanations in English, Dutch, or German and copy privacy-safe Case Diagnostics reports.</li>
                   <li><strong>Cross-inbox pattern hints:</strong> Notice when the same broad campaign hits multiple mailboxes.</li>
                 </ul>
@@ -687,10 +688,10 @@
         </article>
 
         <article class="compat-card">
-          <h3>Privacy &amp; languages</h3>
+          <h3>Privacy, isolation &amp; languages</h3>
           <ul>
-            <li><strong>Zero-exposure hosting:</strong> Designed for Tailscale HTTPS access, reverse-proxy SSO, or built-in password login.</li>
-            <li><strong>Least-privilege portal &amp; diagnostics:</strong> Reads only privacy-minimized views — never raw message tables — and exports metadata-only Case Diagnostics.</li>
+            <li><strong>Defense-in-depth isolation:</strong> Non-root read-only containers behind an internal egress allowlist proxy, least-privilege database logins, and optional per-mailbox Row-Level Security.</li>
+            <li><strong>Zero-exposure hosting:</strong> Designed for Tailscale HTTPS access, reverse-proxy SSO, or built-in password login, with metadata-only Case Diagnostics.</li>
             <li><strong>Trilingual out of the box:</strong> Portal, alerts, and scam rules in English, Dutch, and German.</li>
           </ul>
         </article>
@@ -765,10 +766,10 @@
             <a id="guide-updating" href="https://github.com/rvleij/dokimasia/blob/main/docs/updating.md">Updating &amp; backups</a>
             <a id="guide-decision-flow" href="https://github.com/rvleij/dokimasia/blob/main/docs/decision-flow.md">Decision flow</a>
             <a id="guide-diagnostics" href="https://github.com/rvleij/dokimasia/blob/main/docs/case-diagnostics.md">Timeline &amp; diagnostics</a>
-            <a id="guide-release" href="https://github.com/rvleij/dokimasia/blob/main/docs/releases/v2026.12.14.md">v2026.12.14 release notes</a>
+            <a id="guide-release" href="https://github.com/rvleij/dokimasia/blob/main/docs/releases/v2026.12.22.md">v2026.12.22 release notes</a>
           </nav>
           <p class="release-note">
-            Free &amp; open-source software (AGPL-3.0-or-later) · Release v2026.12.14 · Ready for Linux &amp; ARM servers
+            Free &amp; open-source software (AGPL-3.0-or-later) · Release v2026.12.22 · Ready for Linux &amp; ARM servers
           </p>
         </div>
       </div>

@@ -34,7 +34,7 @@
   "headline": "Dokimasia Mail Processing Decision Flow",
   "description": "This document maps the exact end-to-end decision flow implemented across Stage 1 intake, the Doubt Gate, universal hold_phase1 alert holding, the unified\u2026",
   "url": "https://dokimasia.dev/docs/decision-flow/",
-  "dateModified": "2026-12-26",
+  "dateModified": "2026-12-27",
   "inLanguage": "en",
   "isPartOf": {
     "@type": "WebSite",
@@ -119,6 +119,7 @@
     <li><a id="doc-decision-flow-mobile-docs" href="/docs/" aria-current="page">Documentation</a></li>
     <li><a id="doc-decision-flow-mobile-start" href="/#start">Get started</a></li>
     <li><a id="doc-decision-flow-mobile-faq" href="/#faq">FAQ</a></li>
+    <li><a id="doc-decision-flow-mobile-contact" href="/contact/">Contact</a></li>
     <li class="mobile-nav-divider"><a id="doc-decision-flow-mobile-llms" href="/llms.txt">llms.txt (AI agent index)</a></li>
     <li><a id="doc-decision-flow-mobile-github" href="https://github.com/rvleij/dokimasia">View on GitHub</a></li>
   </ul>
@@ -195,7 +196,7 @@
         <p class="eyebrow">Security, privacy &amp; detection</p>
         <h1>Dokimasia Mail Processing Decision Flow</h1>
         <div class="docs-meta">
-          <span>Synced from <code>rvleij/dokimasia@v2026.12.21.1 (9180ddf)</code> (2026-12-26)</span>
+          <span>Synced from <code>rvleij/dokimasia@v2026.12.22 (9ddf104)</code> (2026-12-27)</span>
           <span aria-hidden="true">·</span>
           <a href="/docs/decision-flow.md">View Markdown</a>
           <span aria-hidden="true">·</span>
@@ -226,7 +227,7 @@
   <div class="doc-diagram-stage">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="/assets/diagrams/decision-flow-1-dark.svg">
-      <img src="/assets/diagrams/decision-flow-1-light.svg" alt="Dokimasia Mail Processing Decision Flow flowchart 1" width="982" height="1854" loading="lazy">
+      <img src="/assets/diagrams/decision-flow-1-light.svg" alt="Dokimasia Mail Processing Decision Flow flowchart 1" width="596" height="2320" loading="lazy">
     </picture>
   </div>
   <figcaption class="doc-diagram-actions">
@@ -250,7 +251,7 @@
 
     Stage2 --&gt; Outbox2["Queue investigator_outbox row"]
     Outbox2 --&gt; Drain{"Single-writer Drain Order: profile_actions -&gt; investigator_worker -&gt; profile_actions"}
-    Drain --&gt;|"soft_clear or iban_verified_clear"| ClearPath["Supersede pending Stage-1 outbox or remove Dokimasia-owned flag; optional Checked; expire open Decision Card unless warning_unchanged"]
+    Drain --&gt;|"soft_clear, iban_verified_clear, or iban_observed_clear"| ClearPath["Supersede pending Stage-1 outbox or remove Dokimasia-owned flag; optional Checked; expire open Decision Card unless warning_unchanged"]
     Drain --&gt;|"upgrade (conf &gt;= 0.75)"| UpPath["Upgrade owned flag or unread AI Quarantine move + unified Decision Card &amp; alert"]
     Drain --&gt;|"keep_human or fallback_alert"| HumanPath["Emit/keep warning + open Decision Card"]
 
@@ -265,7 +266,7 @@
 <table class="doc-table">
 <thead><tr><th scope="col">Switch</th><th scope="col">Where checked</th><th scope="col">Effect</th></tr></thead>
 <tbody>
-<tr><td><code>[actions].mode</code></td><td>Mailbox TOML (<code>dark</code> / <code>card_only</code> / <code>flag_only</code> / <code>move</code>)</td><td>Steady-state write mode for every mailbox. Every non-dark PostgreSQL mailbox routes flags, unread quarantine moves, and manual spam moves through the unified durable outbox (<code>profile_action_outbox</code>).</td></tr>
+<tr><td><code>[actions].mode</code></td><td>Mailbox TOML (<code>dark</code> / <code>card_only</code> / <code>flag_only</code> / <code>move</code>)</td><td>Steady-state write mode for every mailbox. Every non-dark PostgreSQL mailbox routes flags, unread quarantine moves (including unbound malformed-header quarantine + durable RLS-protected quarantine mark queue <code>032</code>), and manual spam moves through the unified durable outbox (<code>profile_action_outbox</code>).</td></tr>
 <tr><td>Write pause overlay (<code>card_only</code>)</td><td><code>profile_action_policy</code> / Portal Pause-Resume</td><td>Safety circuit-breaker (tripped automatically on <code>uncertain</code> IMAP receipts or INBOX <code>UIDVALIDITY</code> resets, or toggled manually by the mailbox owner/operator in the Portal). Pauses automatic IMAP writes while keeping read-only intake, cards, and alerts active.</td></tr>
 <tr><td><code>hold_phase1</code></td><td><code>main._process_uid</code></td><td>Active for <strong>all</strong> mailboxes whenever Investigator is enqueueable, <code>inv_gate["hold_alert"]</code> is true, and there is no changed IBAN, buried flood alert, or learned spam. Suppresses Stage-1 flags and push notifications until Stage 2 finishes, eliminating cleared-mail false-flag races.</td></tr>
 <tr><td><code>[actions].allow_manual_spam_move</code></td><td>Mailbox TOML (default <code>true</code>)</td><td>Enables the Portal <em>"This is spam"</em> move to the resolved <code>[folders].spam</code> folder (<code>\Junk</code> / <code>Junk</code> / <code>Spam</code> / <code>[Gmail]/Spam</code>) with <em>Undo</em> (<code>restore_inbox</code>).</td></tr>
@@ -347,7 +348,7 @@
   <div class="doc-diagram-stage">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="/assets/diagrams/decision-flow-3-dark.svg">
-      <img src="/assets/diagrams/decision-flow-3-light.svg" alt="Dokimasia Mail Processing Decision Flow flowchart 3" width="2562" height="5332" loading="lazy">
+      <img src="/assets/diagrams/decision-flow-3-light.svg" alt="Dokimasia Mail Processing Decision Flow flowchart 3" width="1957" height="5041" loading="lazy">
     </picture>
   </div>
   <figcaption class="doc-diagram-actions">
@@ -372,23 +373,23 @@
     Identity --&gt;|"Yes and blockers present"| ImpKeep["keep_human (impersonation_guard_blocked)"]
     Identity --&gt;|"No (or clean)"| IbanBranch{"iban_needs_verification?"}
 
-    IbanBranch --&gt;|"Yes (early-return branch)"| WebProof{"Valid website IBAN proof (dmarc=pass, HTTPS own domain) and no blockers?"}
+    IbanBranch --&gt;|"Yes (early-return branch)"| WebProof{"Valid website IBAN proof (dmarc=pass, HTTPS own domain) and no blockers or opaque_click_wrapper blockers?"}
     WebProof --&gt;|"Yes"| WebClear["iban_verified_clear (level 0) + website receipt"]
-    WebProof --&gt;|"No"| CtxCheck{"iban_context_ok? (iban_context_logical, strict DKIM+DMARC pass or local, no veto/changed/revoked/truncated/blocking att, sole valid unquoted IBAN, positive corroboration, tool_grounded)"}
-    CtxCheck --&gt;|"Yes"| CtxClear["iban_verified_clear (level 0) + save observed anchor + observed receipt"]
+    WebProof --&gt;|"No"| CtxCheck{"iban_context_ok? (iban_context_logical, strict DKIM+DMARC pass or local, no veto/opaque_click_wrapper/changed/revoked/truncated/blocking att, sole valid unquoted IBAN, positive corroboration, tool_grounded)"}
+    CtxCheck --&gt;|"Yes"| CtxClear["iban_observed_clear (level 0) + save observed anchor + observed receipt"]
     CtxCheck --&gt;|"No"| IbanKeep["keep_human (unverified_or_changed_iban) — stops here; later routes marked *_unnecessary"]
 
-    IbanBranch --&gt;|"No (passive IBAN, no IBAN, or matches verified anchor)"| SentC1{"Contract 1: sent_solicitation_proof?"}
+    IbanBranch --&gt;|"No (passive IBAN, no IBAN, or matches verified anchor)"| WrapCheck{"opaque_click_wrapper present? If so, corroborated (established sender/org, CNAME ESP + aged, same-SLD TLD + aged, or bulk single-tracker + aged) and no compound veto?"}
+    WrapCheck --&gt;|"No (unproven tracker)"| NoDetKeep["keep_human (explicit opaque_click_wrapper blocker)"]
+    WrapCheck --&gt;|"Yes (or absent)"| SentC1{"Contract 1: sent_solicitation_proof?"}
     SentC1 --&gt;|"Yes"| SoftClear["soft_clear (level 0)"]
     SentC1 --&gt;|"No"| OrgC2{"Contract 2: org_baseline_corroboration (DMARC pass, non-shared, in_n &gt;= 3)?"}
     OrgC2 --&gt;|"Yes"| SoftClear
-    OrgC2 --&gt;|"No"| AgedC2b{"Contract 2b: aged_domain (soft lookalike; non-shared/non-multi-tenant; RDAP not_found blocks CT-only, registered_no_age/unsupported_tld allows CT fallback; outages never bypass)?"}
+    OrgC2 --&gt;|"No"| AgedC2b{"Contract 2b: aged_domain (soft lookalike; non-shared/non-multi-tenant; RDAP not_found blocks CT-only, registered_no_age/unsupported_tld allows CT fallback; outages/truncated CT never bypass)?"}
     AgedC2b --&gt;|"Yes"| SoftClear
     AgedC2b --&gt;|"No"| ImpBlock{"impersonation / lookalike still active?"}
     ImpBlock --&gt;|"Yes"| UnprovenKeep["keep_human (unproven domain/sender)"]
-    ImpBlock --&gt;|"No"| WrapCheck{"opaque_click_wrapper corroborated (established sender/org, CNAME ESP + aged, same-SLD TLD + aged, or bulk single-tracker + aged)?"}
-    WrapCheck --&gt;|"No"| NoDetKeep["keep_human"]
-    WrapCheck --&gt;|"Yes"| C3{"Contract 3: ai_lowering_allowed (payment_auth_satisfied accepts aligned DKIM + dmarc != fail ONLY on verified anchor match)?"}
+    ImpBlock --&gt;|"No"| C3{"Contract 3: ai_lowering_allowed (payment_auth_satisfied accepts aligned DKIM + dmarc != fail ONLY on verified anchor match)?"}
     C3 --&gt;|"Yes"| SoftClear
     C3 --&gt;|"No"| C4{"Contract 4: grounded_ai_clear (no Tier-1/compound veto and tool_grounded)?"}
     C4 --&gt;|"Yes"| SoftClear
@@ -487,6 +488,7 @@
         <a id="doc-decision-flow-footer-home-link" href="/">Overview</a>
         <a id="doc-decision-flow-footer-compare-link" href="/compare/">Compare</a>
         <a id="doc-decision-flow-footer-docs-link" href="/docs/">Documentation</a>
+        <a id="doc-decision-flow-footer-contact-link" href="/contact/">Contact</a>
         <a id="doc-decision-flow-footer-llms-link" href="/llms.txt">llms.txt</a>
         <a id="doc-decision-flow-footer-github-link" href="https://github.com/rvleij/dokimasia">GitHub</a>
         <a id="doc-decision-flow-footer-security-link" href="https://github.com/rvleij/dokimasia/blob/main/SECURITY.md">Security Policy</a>

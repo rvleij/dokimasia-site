@@ -34,7 +34,7 @@
   "headline": "Attachment Extraction Sandbox \u2014 Explicit Activation",
   "description": "Attachment inspection is inert by default. Only setting DOKIMASIA_ATTACHMENT_EXTRACTION=1 opts in to external attachment extraction. When unset or set to\u2026",
   "url": "https://dokimasia.dev/docs/attachment-extraction/",
-  "dateModified": "2026-12-26",
+  "dateModified": "2026-12-27",
   "inLanguage": "en",
   "isPartOf": {
     "@type": "WebSite",
@@ -119,6 +119,7 @@
     <li><a id="doc-attachment-extraction-mobile-docs" href="/docs/" aria-current="page">Documentation</a></li>
     <li><a id="doc-attachment-extraction-mobile-start" href="/#start">Get started</a></li>
     <li><a id="doc-attachment-extraction-mobile-faq" href="/#faq">FAQ</a></li>
+    <li><a id="doc-attachment-extraction-mobile-contact" href="/contact/">Contact</a></li>
     <li class="mobile-nav-divider"><a id="doc-attachment-extraction-mobile-llms" href="/llms.txt">llms.txt (AI agent index)</a></li>
     <li><a id="doc-attachment-extraction-mobile-github" href="https://github.com/rvleij/dokimasia">View on GitHub</a></li>
   </ul>
@@ -195,7 +196,7 @@
         <p class="eyebrow">Security, privacy &amp; detection</p>
         <h1>Attachment Extraction Sandbox — Explicit Activation</h1>
         <div class="docs-meta">
-          <span>Synced from <code>rvleij/dokimasia@v2026.12.21.1 (9180ddf)</code> (2026-12-26)</span>
+          <span>Synced from <code>rvleij/dokimasia@v2026.12.22 (9ddf104)</code> (2026-12-27)</span>
           <span aria-hidden="true">·</span>
           <a href="/docs/attachment-extraction.md">View Markdown</a>
           <span aria-hidden="true">·</span>
@@ -236,9 +237,9 @@ DOKIMASIA_ATTACHMENT_EXTRACTION=1 docker compose --profile attachments up -d</co
 <p>Supported inspection inside the offline sandbox:</p>
 
 <ul>
-<li><strong>PDF (<code>pymupdf-lite 2.3</code> / bundled <code>MuPDF 1.28.7</code>):</strong> active-content structural checks, text extraction, QR code decoding, URI link annotations, and offline Tesseract OCR (<code>eng+nld+deu</code> by default, optionally tuned via <code>DOKIMASIA_OCR_LANGS</code>) on scanned/image-only PDF pages (up to 2 pages, capped at 8,000 characters, 12 seconds per OCR page, and 15 seconds total OCR per document).</li>
+<li><strong>PDF (<code>pymupdf-lite 2.3</code> / bundled <code>MuPDF 1.28.7</code>):</strong> active-content structural checks, visible text extraction (bounded excerpts up to 2,000 characters are shared transiently in memory with <code>[llm]</code> / <code>[investigator_llm]</code> by default; opt out via <code>[llm].share_pdf_text = false</code> or <code>DOKIMASIA_SHARE_PDF_TEXT=0</code>), QR code decoding, URI link annotations, and offline Tesseract OCR (<code>eng+nld+deu</code> by default, optionally tuned via <code>DOKIMASIA_OCR_LANGS</code>) on scanned/image-only PDF pages (up to 2 pages, capped at 8,000 characters, 12 seconds per OCR page, and 15 seconds total OCR per document).</li>
 <li><strong>Images (<code>PNG</code>/<code>JPEG</code>):</strong> QR code decoding and offline Tesseract OCR (<code>eng+nld+deu</code> by default or <code>DOKIMASIA_OCR_LANGS</code>, smoothly downscaled to 2,000 px longest edge, capped at 8,000 characters and a 12-second OCR timeout inside an 18-second sandbox / 25-second channel deadline with zero temporary disk writes).</li>
-<li><strong>Office Open XML (<code>docx</code>/<code>xlsx</code>/<code>pptx</code>):</strong> text extraction plus relationship inspection separating remote external templates (non-lowerable active content warning) from external hyperlinks, bounded at 10,000 XML nodes.</li>
+<li><strong>Office Open XML (<code>docx</code>/<code>xlsx</code>/<code>pptx</code>):</strong> local text extraction for deterministic checks (raw Office document text is never sent to AI models) plus relationship inspection separating remote external templates (non-lowerable active content warning) from external hyperlinks, bounded at 10,000 XML nodes.</li>
 <li><strong>Vector &amp; calendar files (<code>.svg</code>, <code>.ics</code>):</strong> static detection of <code>&lt;script&gt;</code>, inline event handlers, <code>&lt;foreignObject&gt;</code>, and external links in SVGs (up to 10,000 XML nodes), plus external URL extraction from <code>.ics</code> calendar invites.</li>
 </ul>
 
@@ -276,7 +277,7 @@ DOKIMASIA_ATTACHMENT_EXTRACTION=1 docker compose --profile attachments up -d</co
 
 <h2 id="data-retention--rollback">Data Retention &amp; Rollback</h2>
 
-<p>Zero raw attachment bytes, extracted attachment text, raw OCR text, or raw attachment-only IBANs are saved in PostgreSQL. Any bounded OCR text snippet returned for immediate initial triage stays strictly in memory and is never persisted to database tables or logs. Only compact metadata (source, hash, inspection status, and payment/link-host signals) is retained alongside the incident record.</p>
+<p>Zero raw attachment bytes, extracted attachment text, raw OCR text, or raw attachment-only IBANs are saved in PostgreSQL. Any bounded visible native PDF text or OCR text excerpt passed to AI review stays strictly in memory and is never persisted to database tables, logs, alerts, or diagnostics (and Office raw document text is never sent to AI models). Only compact metadata (source, hash, inspection status, and payment/link-host signals) is retained alongside the incident record.</p>
 
 <p>To disable attachment extraction cleanly:</p>
 
@@ -317,6 +318,7 @@ DOKIMASIA_ATTACHMENT_EXTRACTION=1 docker compose --profile attachments up -d</co
         <a id="doc-attachment-extraction-footer-home-link" href="/">Overview</a>
         <a id="doc-attachment-extraction-footer-compare-link" href="/compare/">Compare</a>
         <a id="doc-attachment-extraction-footer-docs-link" href="/docs/">Documentation</a>
+        <a id="doc-attachment-extraction-footer-contact-link" href="/contact/">Contact</a>
         <a id="doc-attachment-extraction-footer-llms-link" href="/llms.txt">llms.txt</a>
         <a id="doc-attachment-extraction-footer-github-link" href="https://github.com/rvleij/dokimasia">GitHub</a>
         <a id="doc-attachment-extraction-footer-security-link" href="https://github.com/rvleij/dokimasia/blob/main/SECURITY.md">Security Policy</a>

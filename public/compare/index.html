@@ -33,7 +33,7 @@
   "@type": "WebPage",
   "name": "Dokimasia vs. Commercial Cloud Email Security (ICES)",
   "url": "https://dokimasia.dev/compare/",
-  "dateModified": "2026-12-23",
+  "dateModified": "2026-12-27",
   "description": "Comparison of Dokimasia — open-source, self-hosted AI email security and anti-phishing for IMAP and Gmail — against commercial Integrated Cloud Email Security (ICES) platforms including Abnormal AI, Darktrace/Email, Cisco Armorblox, and Sublime Security.",
   "isPartOf": {
     "@type": "WebSite",
@@ -224,7 +224,7 @@
             <tr>
               <th scope="row">Identity &amp; communication graph</th>
               <td>Org-wide relationship graphs via Microsoft 365 &amp; Google Workspace APIs (Abnormal, Darktrace).</td>
-              <td>Per-mailbox contact identity graphs and thread memory learned from live mail plus a resumable 180-day read-only backfill. Catches display-name impersonation, cousin domains, reply redirects, and dropped recipients.</td>
+              <td>Per-mailbox contact identity graphs and thread memory learned from live mail plus a resumable 180-day read-only backfill. Catches display-name impersonation, cousin domains, reply redirects, dropped recipients, and scams hidden inside bounce messages.</td>
               <td><span class="status-badge status-parity">Parity</span></td>
             </tr>
             <tr>
@@ -236,19 +236,19 @@
             <tr>
               <th scope="row">AI investigation analyst</th>
               <td>Autonomous AI triage and investigation workers (Abnormal AI Security Mailbox, Sublime ASA, Darktrace Cyber AI Analyst).</td>
-              <td>Two-tier AI pipeline: fast sub-2-second screening plus a background reasoning investigator on the uncertain slice with read-only mailbox, history, and passive domain tools.</td>
+              <td>Two-tier AI pipeline: fast sub-2-second screening plus a background reasoning investigator on the uncertain slice with 10 read-only mailbox, history, and outage-safe passive domain tools, with auto-cleared verdicts surfaced cleanly in the portal.</td>
               <td><span class="status-badge status-parity">Parity</span></td>
             </tr>
             <tr>
               <th scope="row">Invoice fraud, BEC &amp; bank-detail swaps</th>
               <td>Vendor payment &amp; bank-account verification across tenants (Armorblox, Abnormal VendorBase).</td>
-              <td>Tracks observed, verified, and revoked IBANs per sender, keeps passive footer numbers quiet, supports optional official-website verification, and locks changed or revoked accounts for human review.</td>
+              <td>Tracks observed, verified, and revoked IBANs per sender, keeps passive footer numbers quiet, clarifies multi-IBAN invoices, supports optional official-website verification, and locks changed or revoked accounts for human review.</td>
               <td><span class="status-badge status-parity">Parity</span></td>
             </tr>
             <tr>
               <th scope="row">Prompt-injection &amp; AI guardrails</th>
               <td>Proprietary model guardrails inside black-box vendor pipelines.</td>
-              <td>Deterministic safety floors enforced in code: AI can raise alerts, never lower hard floors (lookalikes, bank swaps, active attachments, hidden manipulation instructions), and clearances require read-only evidence.</td>
+              <td>Deterministic safety floors enforced in code: AI can raise alerts, never lower hard floors (lookalikes, bank swaps, active attachments, conversation pivots, or hidden manipulation instructions in email or PDFs), and clearances require read-only evidence.</td>
               <td><span class="status-badge status-advantage">Self-hosted advantage</span></td>
             </tr>
             <tr>
@@ -258,15 +258,15 @@
               <td><span class="status-badge status-parity">Parity</span></td>
             </tr>
             <tr>
-              <th scope="row">Attachments, QR codes &amp; image text</th>
+              <th scope="row">Attachments, QR codes &amp; document text</th>
               <td>Cloud VM detonation for macros/executables plus cloud image &amp; brand-logo vision models.</td>
-              <td>Offline zero-network sandbox inspects PDF active content, QR-code phishing (quishing), image text, calendar invites, SVG scripts, and Office remote templates. No dynamic VM detonation or visual logo classification.</td>
+              <td>Offline zero-network sandbox inspects PDF active content, transient visible native PDF text (never saved to disk or database; opt-out supported), QR-code phishing (quishing), image text, calendar invites, SVG scripts, Office remote templates, and scams hidden inside bounce messages. No dynamic VM detonation or visual logo classification.</td>
               <td><span class="status-badge status-narrower">Narrower</span></td>
             </tr>
             <tr>
               <th scope="row">Link inspection &amp; click-time defense</th>
               <td>Live headless-browser URL crawling and time-of-click link rewriting (Proofpoint, Mimecast, Microsoft Defender).</td>
-              <td>Checks abused cloud-hosting links, domain age, and local threat feeds statically — deliberately never fetches untrusted email URLs or triggers attacker tracking pixels.</td>
+              <td>Checks abused cloud-hosting links, ordered body-versus-footer link splits, newsletter click-tracking wrappers, outage-safe domain and certificate age, and local threat feeds statically — deliberately never fetches untrusted email URLs or triggers attacker tracking pixels.</td>
               <td><span class="status-badge status-narrower">Intentional trade-off</span></td>
             </tr>
             <tr>
@@ -276,21 +276,27 @@
               <td><span class="status-badge status-narrower">Narrower</span></td>
             </tr>
             <tr>
+              <th scope="row">Container, network &amp; database isolation</th>
+              <td>Shared multi-tenant SaaS infrastructure controlled by the vendor.</td>
+              <td>Non-root read-only containers with kernel syscall filtering, an internal allowlist egress proxy, zero database owner passwords in runtime containers, optional per-mailbox containers with database Row-Level Security, and socketless background jobs.</td>
+              <td><span class="status-badge status-advantage">Self-hosted advantage</span></td>
+            </tr>
+            <tr>
               <th scope="row">Mail server compatibility</th>
               <td>Mostly locked to Microsoft 365 and Google Workspace enterprise APIs.</td>
-              <td>Works with standard IMAP servers (Mailcow, Dovecot, Fastmail, generic IMAP) and Gmail via App Password, with native mail tags, Apple Mail colors, Thunderbird tags, and Gmail labels.</td>
+              <td>Works with standard IMAP servers (Mailcow, Dovecot, Fastmail, generic IMAP) and Gmail via App Password, with native mail tags, Apple Mail colors, Thunderbird tags, durable quarantine flagging, and Gmail labels.</td>
               <td><span class="status-badge status-advantage">Self-hosted advantage</span></td>
             </tr>
             <tr>
               <th scope="row">Privacy, data sovereignty &amp; cost</th>
               <td>Closed-source SaaS ingesting full mailboxes into a vendor cloud with per-seat minimums.</td>
-              <td>100% self-hosted open source (AGPL-3.0-or-later), zero stored email bodies, optional fully local AI models for zero external traffic, and zero per-seat fees.</td>
+              <td>100% self-hosted open source (AGPL-3.0-or-later), zero stored email bodies or extracted document text, optional fully local AI models for zero external traffic, and zero per-seat fees.</td>
               <td><span class="status-badge status-advantage">Self-hosted advantage</span></td>
             </tr>
             <tr>
               <th scope="row">Cross-tenant zero-day telemetry</th>
               <td>Real-time correlation across millions of enterprise customer mailboxes (Abnormal, Proofpoint, Darktrace, Microsoft).</td>
-              <td>Single-instance cross-mailbox correlation, pull-only public threat feeds, passive domain checks, and community detection packs — no cross-customer cloud data sharing.</td>
+              <td>Single-instance cross-mailbox correlation, pull-only public threat feeds, passive domain checks, and customizable community detection packs — no cross-customer cloud data sharing.</td>
               <td><span class="status-badge status-commercial">Commercial-only</span></td>
             </tr>
           </tbody>
@@ -314,9 +320,10 @@
         <article class="compat-card">
           <h3>Where Dokimasia holds structural advantages</h3>
           <ul>
-            <li><strong>Deterministic safety floors:</strong> Hard security checks stay enforced in code so hidden manipulation inside an email cannot persuade the AI to clear an attack.</li>
+            <li><strong>Deterministic safety floors:</strong> Hard security checks stay enforced in code so hidden manipulation inside an email or PDF cannot persuade the AI to clear an attack.</li>
+            <li><strong>Defense-in-depth isolation:</strong> Non-root read-only containers, an internal egress allowlist proxy, least-privilege database logins, and optional per-mailbox Row-Level Security contain blast radius on your own host.</li>
             <li><strong>Universal IMAP coverage:</strong> Protects self-hosted Mailcow, Dovecot, Fastmail, generic IMAP servers, and Gmail — platforms commercial M365-centric ICES vendors ignore.</li>
-            <li><strong>Zero vendor cloud &amp; zero stored bodies:</strong> Run with local models for zero outside traffic, and never pile up raw email text in a third-party database.</li>
+            <li><strong>Zero vendor cloud &amp; zero stored bodies:</strong> Run with local models for zero outside traffic, and never pile up raw email or extracted attachment text in a third-party database.</li>
             <li><strong>Non-destructive by design:</strong> Zero sending capability, never marks unread mail read, never overwrites your flags, and never auto-routes mail to Junk.</li>
             <li><strong>Zero per-seat licensing:</strong> Free, auditable open-source software — pay only for your own local hardware or pennies per month in direct AI API usage.</li>
           </ul>

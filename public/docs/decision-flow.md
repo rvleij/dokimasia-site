@@ -25,7 +25,7 @@ flowchart TD
 
     Stage2 --> Outbox2["Queue investigator_outbox row"]
     Outbox2 --> Drain{"Single-writer Drain Order: profile_actions -> investigator_worker -> profile_actions"}
-    Drain -->|"soft_clear or iban_verified_clear"| ClearPath["Supersede pending Stage-1 outbox or remove Dokimasia-owned flag; optional Checked; expire open Decision Card unless warning_unchanged"]
+    Drain -->|"soft_clear, iban_verified_clear, or iban_observed_clear"| ClearPath["Supersede pending Stage-1 outbox or remove Dokimasia-owned flag; optional Checked; expire open Decision Card unless warning_unchanged"]
     Drain -->|"upgrade (conf >= 0.75)"| UpPath["Upgrade owned flag or unread AI Quarantine move + unified Decision Card & alert"]
     Drain -->|"keep_human or fallback_alert"| HumanPath["Emit/keep warning + open Decision Card"]
 
@@ -37,7 +37,7 @@ flowchart TD
 
 | Switch | Where checked | Effect |
 | --- | --- | --- |
-| `[actions].mode` | Mailbox TOML (`dark` / `card_only` / `flag_only` / `move`) | Steady-state write mode for every mailbox. Every non-dark PostgreSQL mailbox routes flags, unread quarantine moves, and manual spam moves through the unified durable outbox (`profile_action_outbox`). |
+| `[actions].mode` | Mailbox TOML (`dark` / `card_only` / `flag_only` / `move`) | Steady-state write mode for every mailbox. Every non-dark PostgreSQL mailbox routes flags, unread quarantine moves (including unbound malformed-header quarantine + durable RLS-protected quarantine mark queue `032`), and manual spam moves through the unified durable outbox (`profile_action_outbox`). |
 | Write pause overlay (`card_only`) | `profile_action_policy` / Portal Pause-Resume | Safety circuit-breaker (tripped automatically on `uncertain` IMAP receipts or INBOX `UIDVALIDITY` resets, or toggled manually by the mailbox owner/operator in the Portal). Pauses automatic IMAP writes while keeping read-only intake, cards, and alerts active. |
 | `hold_phase1` | `main._process_uid` | Active for **all** mailboxes whenever Investigator is enqueueable, `inv_gate["hold_alert"]` is true, and there is no changed IBAN, buried flood alert, or learned spam. Suppresses Stage-1 flags and push notifications until Stage 2 finishes, eliminating cleared-mail false-flag races. |
 | `[actions].allow_manual_spam_move` | Mailbox TOML (default `true`) | Enables the Portal *"This is spam"* move to the resolved `[folders].spam` folder (`\Junk` / `Junk` / `Spam` / `[Gmail]/Spam`) with *Undo* (`restore_inbox`). |
@@ -113,23 +113,23 @@ flowchart TD
     Identity -->|"Yes and blockers present"| ImpKeep["keep_human (impersonation_guard_blocked)"]
     Identity -->|"No (or clean)"| IbanBranch{"iban_needs_verification?"}
 
-    IbanBranch -->|"Yes (early-return branch)"| WebProof{"Valid website IBAN proof (dmarc=pass, HTTPS own domain) and no blockers?"}
+    IbanBranch -->|"Yes (early-return branch)"| WebProof{"Valid website IBAN proof (dmarc=pass, HTTPS own domain) and no blockers or opaque_click_wrapper blockers?"}
     WebProof -->|"Yes"| WebClear["iban_verified_clear (level 0) + website receipt"]
-    WebProof -->|"No"| CtxCheck{"iban_context_ok? (iban_context_logical, strict DKIM+DMARC pass or local, no veto/changed/revoked/truncated/blocking att, sole valid unquoted IBAN, positive corroboration, tool_grounded)"}
-    CtxCheck -->|"Yes"| CtxClear["iban_verified_clear (level 0) + save observed anchor + observed receipt"]
+    WebProof -->|"No"| CtxCheck{"iban_context_ok? (iban_context_logical, strict DKIM+DMARC pass or local, no veto/opaque_click_wrapper/changed/revoked/truncated/blocking att, sole valid unquoted IBAN, positive corroboration, tool_grounded)"}
+    CtxCheck -->|"Yes"| CtxClear["iban_observed_clear (level 0) + save observed anchor + observed receipt"]
     CtxCheck -->|"No"| IbanKeep["keep_human (unverified_or_changed_iban) — stops here; later routes marked *_unnecessary"]
 
-    IbanBranch -->|"No (passive IBAN, no IBAN, or matches verified anchor)"| SentC1{"Contract 1: sent_solicitation_proof?"}
+    IbanBranch -->|"No (passive IBAN, no IBAN, or matches verified anchor)"| WrapCheck{"opaque_click_wrapper present? If so, corroborated (established sender/org, CNAME ESP + aged, same-SLD TLD + aged, or bulk single-tracker + aged) and no compound veto?"}
+    WrapCheck -->|"No (unproven tracker)"| NoDetKeep["keep_human (explicit opaque_click_wrapper blocker)"]
+    WrapCheck -->|"Yes (or absent)"| SentC1{"Contract 1: sent_solicitation_proof?"}
     SentC1 -->|"Yes"| SoftClear["soft_clear (level 0)"]
     SentC1 -->|"No"| OrgC2{"Contract 2: org_baseline_corroboration (DMARC pass, non-shared, in_n >= 3)?"}
     OrgC2 -->|"Yes"| SoftClear
-    OrgC2 -->|"No"| AgedC2b{"Contract 2b: aged_domain (soft lookalike; non-shared/non-multi-tenant; RDAP not_found blocks CT-only, registered_no_age/unsupported_tld allows CT fallback; outages never bypass)?"}
+    OrgC2 -->|"No"| AgedC2b{"Contract 2b: aged_domain (soft lookalike; non-shared/non-multi-tenant; RDAP not_found blocks CT-only, registered_no_age/unsupported_tld allows CT fallback; outages/truncated CT never bypass)?"}
     AgedC2b -->|"Yes"| SoftClear
     AgedC2b -->|"No"| ImpBlock{"impersonation / lookalike still active?"}
     ImpBlock -->|"Yes"| UnprovenKeep["keep_human (unproven domain/sender)"]
-    ImpBlock -->|"No"| WrapCheck{"opaque_click_wrapper corroborated (established sender/org, CNAME ESP + aged, same-SLD TLD + aged, or bulk single-tracker + aged)?"}
-    WrapCheck -->|"No"| NoDetKeep["keep_human"]
-    WrapCheck -->|"Yes"| C3{"Contract 3: ai_lowering_allowed (payment_auth_satisfied accepts aligned DKIM + dmarc != fail ONLY on verified anchor match)?"}
+    ImpBlock -->|"No"| C3{"Contract 3: ai_lowering_allowed (payment_auth_satisfied accepts aligned DKIM + dmarc != fail ONLY on verified anchor match)?"}
     C3 -->|"Yes"| SoftClear
     C3 -->|"No"| C4{"Contract 4: grounded_ai_clear (no Tier-1/compound veto and tool_grounded)?"}
     C4 -->|"Yes"| SoftClear
