@@ -6,7 +6,9 @@ Built with zero build steps, zero runtime dependencies, self-hosted variable fon
 
 ## Repository Layout
 
-- `public/` — Deployable static site root served on Cloudflare Pages (`index.html`, `404.html`, `compare/`, `docs/`, `llms.txt`, `llms-full.txt`, `favicon.svg`, `robots.txt`, `sitemap.xml`, `_headers`, `assets/`).
+- `public/` — Deployable static site root served on Cloudflare Pages (`index.html`, `404.html`, `compare/`, `contact/`, `docs/`, `llms.txt`, `llms-full.txt`, `favicon.svg`, `robots.txt`, `sitemap.xml`, `_headers`, `_routes.json`, `assets/`).
+- `functions/` — Cloudflare Pages Function (`api/contact.js`) protecting the private contact form with Turnstile verification, KV-backed IP-hash rate limiting, honeypot filtering, and strict plain-text validation.
+- `workers/contact-mailer/` — Internal companion Worker using Cloudflare's native `send_email` binding, called solely over a Service Binding (`workers_dev: false`). See [`docs/contact-form-setup.md`](docs/contact-form-setup.md) for deployment steps.
 - `scripts/sync_docs.py` — Syncs curated public docs from `../dokimasia/docs/` into `public/docs/`, `public/llms.txt`, `public/llms-full.txt`, and `public/sitemap.xml` (pure Python stdlib).
 - `scripts/preview.py` — Local HTTP preview server enforcing `public/_headers`.
 - `scripts/audit_site.py` — Checks unique IDs, anchors, image dimensions, CSP hygiene, jargon boundaries on marketing pages, docs links, `llms.txt`/`llms-full.txt`, and layout safety.
