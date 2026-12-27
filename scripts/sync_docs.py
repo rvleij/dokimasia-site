@@ -768,12 +768,12 @@ def render_header(prefix: str, active: str) -> str:
 
     <nav class="primary-nav" aria-label="Primary">
       <a id="{prefix}-nav-protection" href="/#protection">Protection</a>
-      <a id="{prefix}-nav-portal" href="/#portal">Portal</a>
       <a id="{prefix}-nav-safety" href="/#safety">Safety</a>
       <a id="{prefix}-nav-compare" href="/compare/"{nav_attr('compare')}>Compare</a>
       <a id="{prefix}-nav-docs" href="/docs/"{nav_attr('docs')}>Docs</a>
       <a id="{prefix}-nav-start" href="/#start">Get started</a>
       <a id="{prefix}-nav-faq" href="/#faq">FAQ</a>
+      <a id="{prefix}-nav-contact" href="/contact/"{nav_attr('contact')}>Contact</a>
     </nav>
 
     <div class="header-actions">
@@ -793,13 +793,12 @@ def render_header(prefix: str, active: str) -> str:
   </div>
   <ul class="mobile-nav-list">
     <li><a id="{prefix}-mobile-protection" href="/#protection">Protection</a></li>
-    <li><a id="{prefix}-mobile-portal" href="/#portal">Portal</a></li>
     <li><a id="{prefix}-mobile-safety" href="/#safety">Safety</a></li>
     <li><a id="{prefix}-mobile-compare" href="/compare/"{nav_attr('compare')}>Compare vs. Cloud Email Security</a></li>
     <li><a id="{prefix}-mobile-docs" href="/docs/"{nav_attr('docs')}>Documentation</a></li>
     <li><a id="{prefix}-mobile-start" href="/#start">Get started</a></li>
     <li><a id="{prefix}-mobile-faq" href="/#faq">FAQ</a></li>
-    <li><a id="{prefix}-mobile-contact" href="/contact/">Contact</a></li>
+    <li><a id="{prefix}-mobile-contact" href="/contact/"{nav_attr('contact')}>Contact</a></li>
     <li class="mobile-nav-divider"><a id="{prefix}-mobile-llms" href="/llms.txt">llms.txt (AI agent index)</a></li>
     <li><a id="{prefix}-mobile-github" href="{REPO_URL}">View on GitHub</a></li>
   </ul>
