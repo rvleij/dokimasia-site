@@ -30,5 +30,8 @@ jobs:
       - name: Run site integrity & content audit
         run: python3 scripts/audit_site.py
 
+      - name: Run contact endpoint unit tests
+        run: node --test tests/*.test.mjs
+
       - name: Run Modern Web Guidance legacy-scan
         run: npx --yes modern-web-guidance@latest legacy-scan public

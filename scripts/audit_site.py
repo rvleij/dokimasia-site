@@ -162,7 +162,7 @@ def audit_html_page(page_path: Path, errors: list[str], *, check_jargon: bool = 
 def main() -> int:
     errors: list[str] = []
 
-    pages = [SITE / "index.html", SITE / "compare/index.html"]
+    pages = [SITE / "index.html", SITE / "compare/index.html", SITE / "contact/index.html"]
     missing = [p for p in pages if not p.exists()]
     if missing:
         print("AUDIT FAILED:")
@@ -172,6 +172,12 @@ def main() -> int:
 
     index_parser, index_html, index_visible = audit_html_page(pages[0], errors)
     compare_parser, _, _ = audit_html_page(pages[1], errors)
+    contact_parser, contact_html, _ = audit_html_page(pages[2], errors)
+
+    if 'type="file"' in contact_html.lower() or "multipart/form-data" in contact_html.lower():
+        errors.append("contact/index.html: Attachments must stay disabled (no file input or multipart/form-data)")
+    if 'action="/api/contact"' not in contact_html or 'method="POST"' not in contact_html:
+        errors.append("contact/index.html: Contact form must POST to /api/contact")
 
     # Audit generated docs HTML pages & Markdown mirrors
     docs_dir = SITE / "docs"
@@ -220,7 +226,12 @@ def main() -> int:
         errors.append("Missing public/sitemap.xml")
     else:
         sitemap_text = sitemap_path.read_text(encoding="utf-8")
-        for expected_url in ("https://dokimasia.dev/", "https://dokimasia.dev/compare/", "https://dokimasia.dev/docs/"):
+        for expected_url in (
+            "https://dokimasia.dev/",
+            "https://dokimasia.dev/compare/",
+            "https://dokimasia.dev/contact/",
+            "https://dokimasia.dev/docs/",
+        ):
             if f"<loc>{expected_url}</loc>" not in sitemap_text:
                 errors.append(f"Missing {expected_url} in public/sitemap.xml")
         for dp in doc_pages:
@@ -257,10 +268,26 @@ def main() -> int:
     if "animation-timeline: view()" in css_text or "gentle-rise" in css_text or ".reveal" in css_text:
         errors.append("Scroll-driven .reveal / animation-timeline: view() opacity fade must not be present in styles.css")
 
-    js_text = (SITE / "assets/site.js").read_text(encoding="utf-8")
-    for sink in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval(", ".style."):
-        if sink in js_text:
-            errors.append(f"Forbidden sink/mutation {sink!r} found in site.js")
+    for js_name in ("site.js", "contact.js"):
+        js_path = SITE / "assets" / js_name
+        if not js_path.exists():
+            errors.append(f"Missing public/assets/{js_name}")
+            continue
+        js_text = js_path.read_text(encoding="utf-8")
+        for sink in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval(", ".style."):
+            if sink in js_text:
+                errors.append(f"Forbidden sink/mutation {sink!r} found in {js_name}")
+
+    routes_path = SITE / "_routes.json"
+    if not routes_path.exists():
+        errors.append("Missing public/_routes.json")
+    else:
+        try:
+            routes_data = json.loads(routes_path.read_text(encoding="utf-8"))
+            if routes_data.get("version") != 1 or "/api/contact" not in routes_data.get("include", []):
+                errors.append("public/_routes.json must use version 1 and include '/api/contact'")
+        except json.JSONDecodeError as exc:
+            errors.append(f"Invalid JSON in public/_routes.json: {exc}")
 
     headers_path = SITE / "_headers"
     if not headers_path.exists():
@@ -270,6 +297,10 @@ def main() -> int:
         for req_header in ("Content-Security-Policy:", "Strict-Transport-Security:"):
             if req_header not in headers_text:
                 errors.append(f"Missing {req_header} in public/_headers")
+        if "form-action 'none'" not in headers_text:
+            errors.append("Global /* CSP in public/_headers should keep form-action 'none'")
+        if "! Content-Security-Policy" not in headers_text or "https://challenges.cloudflare.com" not in headers_text:
+            errors.append("public/_headers must detach CSP on /contact/ and allow https://challenges.cloudflare.com")
 
     jsonld_ver = re.search(r'"softwareVersion"\s*:\s*"([^"]+)"', index_html)
     visible_ver = re.search(r"Release v([0-9]+\.[0-9]+\.[0-9]+)", index_visible)
@@ -288,8 +319,10 @@ def main() -> int:
             print(f"  - {err}")
         return 1
 
-    total_ids = len(index_parser.ids) + len(compare_parser.ids) + doc_ids
-    total_anchors = len(index_parser.href_anchors) + len(compare_parser.href_anchors) + doc_anchors
+    total_ids = len(index_parser.ids) + len(compare_parser.ids) + len(contact_parser.ids) + doc_ids
+    total_anchors = (
+        len(index_parser.href_anchors) + len(compare_parser.href_anchors) + len(contact_parser.href_anchors) + doc_anchors
+    )
     print("ALL AUDITS PASSED!")
     print(
         f"Verified {len(pages)} marketing pages + {len(doc_pages)} docs pages + {len(md_mirrors)} .md mirrors, "

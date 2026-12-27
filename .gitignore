@@ -5,3 +5,6 @@ node_modules/
 .wrangler/
 .env
 .env.*
+.dev.vars
+workers/contact-mailer/wrangler.jsonc
+

@@ -799,6 +799,7 @@ def render_header(prefix: str, active: str) -> str:
     <li><a id="{prefix}-mobile-docs" href="/docs/"{nav_attr('docs')}>Documentation</a></li>
     <li><a id="{prefix}-mobile-start" href="/#start">Get started</a></li>
     <li><a id="{prefix}-mobile-faq" href="/#faq">FAQ</a></li>
+    <li><a id="{prefix}-mobile-contact" href="/contact/">Contact</a></li>
     <li class="mobile-nav-divider"><a id="{prefix}-mobile-llms" href="/llms.txt">llms.txt (AI agent index)</a></li>
     <li><a id="{prefix}-mobile-github" href="{REPO_URL}">View on GitHub</a></li>
   </ul>
@@ -817,6 +818,7 @@ def render_footer(prefix: str) -> str:
         <a id="{prefix}-footer-home-link" href="/">Overview</a>
         <a id="{prefix}-footer-compare-link" href="/compare/">Compare</a>
         <a id="{prefix}-footer-docs-link" href="/docs/">Documentation</a>
+        <a id="{prefix}-footer-contact-link" href="/contact/">Contact</a>
         <a id="{prefix}-footer-llms-link" href="/llms.txt">llms.txt</a>
         <a id="{prefix}-footer-github-link" href="{REPO_URL}">GitHub</a>
         <a id="{prefix}-footer-security-link" href="{REPO_URL}/blob/{REPO_BRANCH}/SECURITY.md">Security Policy</a>
@@ -1239,6 +1241,7 @@ def update_sitemap(sync_date: str) -> None:
     urls: list[tuple[str, str]] = [
         (f"{SITE_URL}/", find_lastmod(f"{SITE_URL}/", sync_date)),
         (f"{SITE_URL}/compare/", find_lastmod(f"{SITE_URL}/compare/", sync_date)),
+        (f"{SITE_URL}/contact/", find_lastmod(f"{SITE_URL}/contact/", sync_date)),
         (f"{SITE_URL}/docs/", sync_date),
     ]
     for spec in PUBLIC_DOCS:

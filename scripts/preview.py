@@ -24,9 +24,13 @@ def load_headers(path: Path) -> list[tuple[str, list[tuple[str, str]]]]:
                 blocks.append((current_pattern, current_headers))
             current_pattern = raw_line.strip()
             current_headers = []
-        elif ":" in raw_line and current_pattern is not None:
-            name, val = raw_line.strip().split(":", 1)
-            current_headers.append((name.strip(), val.strip()))
+        elif current_pattern is not None:
+            stripped = raw_line.strip()
+            if stripped.startswith("!"):
+                current_headers.append((stripped[1:].strip(), None))
+            elif ":" in stripped:
+                name, val = stripped.split(":", 1)
+                current_headers.append((name.strip(), val.strip()))
     if current_pattern is not None:
         blocks.append((current_pattern, current_headers))
     return blocks
@@ -56,12 +60,18 @@ class PreviewHandler(http.server.SimpleHTTPRequestHandler):
 
     def end_headers(self) -> None:
         clean_path = self.path.split("?", 1)[0]
+        resolved: list[tuple[str, str]] = []
         for pattern, headers in HEADER_BLOCKS:
             if match_pattern(pattern, clean_path):
                 for name, val in headers:
+                    if val is None:
+                        resolved = [(n, v) for (n, v) in resolved if n.lower() != name.lower()]
+                        continue
                     if name.lower() == "strict-transport-security":
                         continue
-                    self.send_header(name, val)
+                    resolved.append((name, val))
+        for name, val in resolved:
+            self.send_header(name, val)
         super().end_headers()
 
     def send_error(self, code: int, message: str | None = None, explain: str | None = None) -> None:
