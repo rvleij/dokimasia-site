@@ -34,7 +34,7 @@
   "headline": "LLM Models & Provider Guide",
   "description": "Dokimasia works with any OpenAI-compatible Chat Completions API (/v1/chat/completions supporting JSON output) \u2014 cloud-hosted or 100% local. Deterministic\u2026",
   "url": "https://dokimasia.dev/docs/llm-providers/",
-  "dateModified": "2026-12-27",
+  "dateModified": "2026-12-28",
   "inLanguage": "en",
   "isPartOf": {
     "@type": "WebSite",
@@ -195,7 +195,7 @@
         <p class="eyebrow">Getting started</p>
         <h1>LLM Models &amp; Provider Guide</h1>
         <div class="docs-meta">
-          <span>Synced from <code>rvleij/dokimasia@v2026.12.22 (9ddf104)</code> (2026-12-27)</span>
+          <span>Synced from <code>rvleij/dokimasia@v2026.12.23 (5c84627)</code> (2026-12-28)</span>
           <span aria-hidden="true">·</span>
           <a href="/docs/llm-providers.md">View Markdown</a>
           <span aria-hidden="true">·</span>
@@ -210,7 +210,7 @@
 <li><a href="#2-recommended-setups">2. Recommended Setups</a></li>
 <li><a href="#3-provider-comparison">3. Provider Comparison</a></li>
 <li><a href="#4-configuration-examples">4. Configuration Examples</a></li>
-<li><a href="#5-tuning-tips--common-pitfalls">5. Tuning Tips &amp; Common Pitfalls</a></li>
+<li><a href="#5-tuning-tips--body-size-limits">5. Tuning Tips &amp; Body Size Limits</a></li>
 <li><a href="#6-optional-lanes-tactic-memory--batch-intent-labeling">6. Optional Lanes: Tactic Memory &amp; Batch Intent Labeling</a></li>
 <li><a href="#7-rough-monthly-cost-expectations">7. Rough Monthly Cost Expectations</a></li>
 <li><a href="#response-validation--troubleshooting">Response Validation &amp; Troubleshooting</a></li>
@@ -231,7 +231,7 @@
 <thead><tr><th scope="col">Workload</th><th scope="col">Config / Env</th><th scope="col">Traffic Share</th><th scope="col">Ideal Model Class</th></tr></thead>
 <tbody>
 <tr><td><strong>Fast Intake Triage</strong></td><td><code>[llm]</code></td><td>~100% of non-skipped mail</td><td>Fast, low-cost non-reasoning chat model (<code>&lt; 2s</code>, strict JSON, reliable <code>en</code>/<code>nl</code>/<code>de</code>)</td></tr>
-<tr><td><strong>Deep Investigation</strong></td><td><code>[investigator_llm]</code> <em>(unset fields inherit <code>[llm]</code>)</em></td><td>~5–15% uncertain / pivot slice</td><td>Reasoning or frontier model (up to 8–10 steps across <strong>10 read-only tools</strong>)</td></tr>
+<tr><td><strong>Deep Investigation</strong></td><td><code>[investigator_llm]</code> <em>(unset fields inherit <code>[llm]</code>)</em></td><td>~5–15% uncertain / pivot slice</td><td>Reasoning or frontier model (up to 8–10 steps across <strong>11 read-only tools</strong>)</td></tr>
 <tr><td><strong>Semantic Tactic Memory</strong> <em>(optional)</em></td><td><code>DOKIMASIA_RELATION_LIVE_KEY</code> / <code>DEEPINFRA_API_KEY</code></td><td>Cold/flagged/drifting mail</td><td><code>BAAI/bge-m3</code> embeddings (<code>1024</code>-d, 1.5s fail-open)</td></tr>
 <tr><td><strong>Batch Intent Labeling</strong> <em>(optional, <code>ops</code>)</em></td><td><code>DOKIMASIA_RELATION_LABEL_*</code></td><td>Unmatched headers only (4/hr, 48/day)</td><td>Fast JSON model (default: <code>deepseek-v4-flash</code>)</td></tr>
 </tbody>
@@ -294,7 +294,7 @@ base_url = "https://ollama.com/v1"
 model = "deepseek-v4.1-flash"
 key_env = "OLLAMA_API_KEY"
 timeout = 45
-max_body_chars = 6000
+max_body_chars = 24000                 # default; lower for tighter context/token budgets
 max_tokens = 0                         # safe if "low" emits thinking tokens (or 2000 with "none")
 reasoning_effort = "low"               # set "none" or "low" explicitly on hybrid models
 temperature = 0.0
@@ -303,6 +303,7 @@ temperature = 0.0
 # Inherits base_url / key_env from [llm] unless overridden
 model = "glm-5.4"                      # or e.g. "openai/gpt-6.1-sol" via OpenRouter
 timeout = 180
+max_body_chars = 48000                 # default Stage-2 budget; tails fetched via read_email_body_segment
 max_tokens = 0                         # prevent thinking tokens from truncating JSON
 reasoning_effort = "high"              # "low" | "medium" | "high"
 temperature = "omit"                   # omit for reasoning endpoints that reject temperature
@@ -316,13 +317,14 @@ base_url = "https://api.openai.com/v1"
 model = "gpt-4o-mini"
 key_env = "OPENAI_API_KEY"
 timeout = 45
-max_body_chars = 6000
+max_body_chars = 24000
 max_tokens = 2000
 temperature = 0.0
 
 [investigator_llm]
 model = "o4-mini"
 timeout = 180
+max_body_chars = 48000
 max_tokens = 0
 reasoning_effort = "medium"
 temperature = "omit"
@@ -336,22 +338,24 @@ base_url = "http://192.168.1.50:11434/v1"   # routable LAN IP or Compose service
 model = "qwen3:14b"
 key_env = "OLLAMA_API_KEY"                  # set OLLAMA_API_KEY=ollama in .env
 timeout = 90
-max_body_chars = 6000
+max_body_chars = 24000                      # or lower (e.g. 8000–12000) for small-context local models
 max_tokens = 2000
 temperature = 0.0
 
 # [investigator_llm]
 # model = "qwen3:32b"
 # timeout = 180
+# max_body_chars = 48000
 # max_tokens = 0
 # max_steps = 6
 # wall_clock_s = 300.0</code></pre>
 
 <hr>
 
-<h2 id="5-tuning-tips--common-pitfalls">5. Tuning Tips &amp; Common Pitfalls</h2>
+<h2 id="5-tuning-tips--body-size-limits">5. Tuning Tips &amp; Body Size Limits</h2>
 
 <ol>
+<li><strong>Body size limits (<code>max_body_chars</code>) and over-limit behavior:</strong> When neither section sets <code>max_body_chars</code>, Stage 1 defaults to <strong><code>24,000</code> characters</strong> (<code>[llm].max_body_chars</code>) and Stage 2 defaults to <strong><code>48,000</code> characters</strong> (<code>[investigator_llm].max_body_chars</code>) against a <code>131,072</code>-character deterministic body scan ceiling (valid range <code>1..131072</code>). If you set <code>[llm].max_body_chars</code> explicitly (for example, to accommodate a small-context local model or tighter data-sharing bound) and omit <code>[investigator_llm].max_body_chars</code>, Stage 2 preserves your explicit <code>[llm].max_body_chars</code> cap verbatim; set <code>[investigator_llm].max_body_chars</code> explicitly if you want a larger Stage-2 budget. Whenever a message exceeds <code>[llm].max_body_chars</code>, Dokimasia never silently truncates and clears it: Stage 1 records <code>body_truncated_phase1</code> (<code>inspection_incomplete</code>) and routes the message to Stage 2, where the Investigator can inspect remaining body ranges via <code>read_email_body_segment</code>. Clearance is permitted only after contiguous <code>[0, total_chars)</code> coverage is confirmed; if any tail remains unread or exceeds the deterministic scan ceiling, the message stays fail-closed for human review.</li>
 <li><strong>Keep <code>[llm]</code> fast and non-reasoning:</strong> Hybrid models like <code>deepseek-v4.1-flash-1214</code> default to <code>high</code> thinking if <code>reasoning_effort</code> is omitted — set <code>reasoning_effort = "none"</code> or <code>"low"</code> explicitly in <code>[llm]</code>.</li>
 <li><strong>Use <code>max_tokens = 0</code> and <code>temperature = "omit"</code> in <code>[investigator_llm]</code>:</strong> Hidden thinking tokens count toward <code>max_tokens</code> and can truncate JSON (<code>finish_reason = "length"</code>). Start <code>reasoning_effort</code> at <code>"medium"</code> or <code>"high"</code> (<code>"max"</code>/<code>"xhigh"</code> can time out or fail on some proxies).</li>
 <li><strong>Cross-family diversity &amp; low hallucination matter most:</strong> The Investigator runs a sequential one-JSON-object-per-turn loop and can clear soft warnings in the portal — pick low-hallucination models over pure coding-benchmark rank.</li>
