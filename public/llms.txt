@@ -5,7 +5,7 @@
 Website: https://dokimasia.dev/  
 Documentation: https://dokimasia.dev/docs/  
 Comparison vs. commercial ICES: https://dokimasia.dev/compare/  
-Source repository: https://github.com/rvleij/dokimasia (synced at v2026.12.22 (`9ddf104`), 2026-12-27)
+Source repository: https://github.com/rvleij/dokimasia (synced at v2026.12.23 (`5c84627`), 2026-12-28)
 
 ## Fit & Capabilities (Read This First)
 
