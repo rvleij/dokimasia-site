@@ -195,7 +195,7 @@
         <p class="eyebrow">Getting started</p>
         <h1>Updating and Recovering Dokimasia</h1>
         <div class="docs-meta">
-          <span>Synced from <code>rvleij/dokimasia@v2026.12.24 (084c850)</code> (2026-12-29)</span>
+          <span>Synced from <code>rvleij/dokimasia@v2026.12.24.1 (fd064e8)</code> (2026-12-29)</span>
           <span aria-hidden="true">·</span>
           <a href="/docs/updating.md">View Markdown</a>
           <span aria-hidden="true">·</span>
@@ -238,7 +238,8 @@
 <table class="doc-table">
 <thead><tr><th scope="col">Running installation</th><th scope="col">Next step</th></tr></thead>
 <tbody>
-<tr><td><strong>On <code>v2026.12.20</code>+</strong></td><td>Use normal tag checkout + <code>service_env</code> + <code>docker compose pull &amp;&amp; docker compose up -d</code> (or opt-in <code>auto_update</code>).</td></tr>
+<tr><td><strong>On <code>v2026.12.24</code>+</strong></td><td>Use normal tag checkout + <code>service_env</code> + <code>docker compose pull &amp;&amp; docker compose up -d</code> (or opt-in <code>auto_update</code>).</td></tr>
+<tr><td><strong>On <code>v2026.12.20</code>–<code>v2026.12.23</code></strong></td><td>Standard manual upgrades work normally; hosts on <code>v2026.12.21.1</code>–<code>v2026.12.23</code> using <code>auto_update</code> (<code>mode = "apply"</code>) need <a href="#one-time-manual-cutover-from-v202612211-through-v20261223">one manual cutover to <code>v2026.12.24.1</code></a> across migrations <code>033</code>/<code>034</code>.</td></tr>
 <tr><td><strong>On <code>v2026.12.19.1</code> or <code>.19.2</code></strong></td><td>Follow <a href="#upgrading-to-v20261220-security-isolation-compose-schema-2-egress-proxy--mailbox-rls">Upgrading to <code>v2026.12.20</code></a> once to move from Schema 1 to Schema 2.</td></tr>
 <tr><td><strong>On <code>v2026.12.18</code> or <code>.19</code></strong></td><td>Install the <code>v2026.12.19.1</code> bridge first via <a href="#standard-compose-recovery">Standard Compose recovery</a> (or <a href="https://github.com/rvleij/dokimasia/blob/main/docs/release-playbook.md#install-the-bridge">Attested bridge</a>), then upgrade to <code>v2026.12.20</code>+.</td></tr>
 <tr><td><strong>On <code>v2026.12.17</code> or older</strong></td><td>Upgrade to <code>v2026.12.19.1</code> first after backing up volumes and reviewing breaking layout changes in the matching release notes.</td></tr>
@@ -371,7 +372,7 @@ settle_seconds = 120</code></pre>
 
 <ul>
 <li><strong><code>mode = "notify_only"</code>:</strong> Runs inside socketless <code>ops</code> via <code>egress-proxy</code> and notifies once per new release.</li>
-<li><strong><code>mode = "apply"</code>:</strong> Layer <code>deploy/compose.auto-update.yaml</code> to activate the secret-free <code>admin</code> controller (only container with <code>/var/run/docker.sock</code>). Runs a detached executor from the prior trusted image, waits for matching extractor revisions, takes an isolated <code>dokimasia_backup</code> (<code>BYPASSRLS</code>) dump into <code>dokimasia_admin_backups</code> (<code>0700</code>) before new migrations (bounded by <code>backup_timeout_seconds</code>, or <code>DOKIMASIA_AUTO_UPDATE_BACKUP_TIMEOUT_SECONDS</code> when <code>[auto_update]</code> is omitted), runs <code>migrate --no-deps</code>, and records failed SHAs in <code>blocked_shas</code> to prevent retry loops.</li>
+<li><strong><code>mode = "apply"</code>:</strong> Layer <code>deploy/compose.auto-update.yaml</code> to activate the secret-free <code>admin</code> controller (only container with <code>/var/run/docker.sock</code>). Runs a detached executor from the prior trusted image, waits for matching extractor revisions, takes an isolated <code>dokimasia_backup</code> (<code>BYPASSRLS</code>) dump into <code>dokimasia_admin_backups</code> (<code>0700</code>) before new migrations (bounded by <code>backup_timeout_seconds</code>, or <code>DOKIMASIA_AUTO_UPDATE_BACKUP_TIMEOUT_SECONDS</code> when <code>[auto_update]</code> is omitted), runs <code>migrate --no-deps</code>, backs off repeated transient backup (<code>15m</code> up to <code>6h</code>) or configuration (<code>30m</code> up to <code>6h</code>) failures on the same candidate SHA, and records permanent failures in <code>blocked_shas</code> to prevent retry loops.</li>
 </ul>
 
 <h4 id="least-privilege-secrets-splits-and-pre-migration-backups">Least-privilege <code>secrets/</code> splits and pre-migration backups</h4>
@@ -380,11 +381,41 @@ settle_seconds = 120</code></pre>
 
 <p>Before pulling images for a migration update when <code>schema_migration &gt;= 25</code>, <code>auto_update</code> verifies both that <code>DOKIMASIA_BACKUP_PGPASSWORD</code> is present on <code>migrate</code> and that PostgreSQL role <code>dokimasia_backup</code> exists with <code>rolcanlogin = true</code>. If <code>dokimasia_backup</code> is missing or <code>NOLOGIN</code>, add <code>DOKIMASIA_BACKUP_PGPASSWORD</code> to <code>migrate</code> and re-run <code>migrate</code> so the role is updated to <code>LOGIN</code> + <code>BYPASSRLS</code>.</p>
 
+<h4 id="one-time-manual-cutover-from-v202612211-through-v20261223">One-time manual cutover from <code>v2026.12.21.1</code> through <code>v2026.12.23</code></h4>
+
+<p>Hosts running <strong><code>v2026.12.21.1</code></strong> through <strong><code>v2026.12.23</code></strong> with <code>auto_update</code> (<code>mode = "apply"</code>) fail pre-migration preflight with <code>unexpected dokimasia_backup role probe output</code> when upgrading across migrations <code>033</code>/<code>034</code>, because the currently running image spawns the detached updater using the old <code>rolcanlogin::text</code> probe before pulling the candidate image. Perform <strong>one manual cutover</strong> to <code>v2026.12.24.1</code> (future migration upgrades will then auto-update normally):</p>
+
+<ul>
+<li><strong>Standard Compose hosts:</strong>
+<pre data-lang="bash"><code class="language-bash">git fetch origin tag v2026.12.24.1
+git switch --detach refs/tags/v2026.12.24.1
+# Set DOKIMASIA_IMAGE_TAG=2026.12.24.1 in .env
+docker compose pull
+docker compose run --rm --no-deps migrate
+docker compose up -d
+docker compose run --rm --no-deps migrate --verify
+docker compose run --rm --no-deps migrate --verify-logins</code></pre></li>
+<li><strong>Attested operator hosts:</strong>
+<pre data-lang="bash"><code class="language-bash">git fetch origin tag v2026.12.24.1
+target=$(git rev-parse --verify 'refs/tags/v2026.12.24.1^{commit}')
+python3 scripts/dokimasia-release-train.py release --branch "$target" --pull-image
+python3 scripts/dokimasia-deploy.py verify
+python3 scripts/dokimasia-release-train.py proof</code></pre></li>
+</ul>
+
+<p>If auto-update previously entered backoff or recorded a prior failure, clear it once after upgrading:</p>
+
+<pre data-lang="bash"><code class="language-bash">docker compose exec admin python3 -m dokimasia.auto_update --clear-blocked</code></pre>
+
+<p><em>(On managed attested containers, use <code>docker exec dokimasia-admin python3 -m dokimasia.auto_update --clear-blocked</code>.)</em></p>
+
 <h3 id="recover-a-stalled-update">Recover a stalled update</h3>
 
 <p>Check status locally:</p>
 
 <pre data-lang="bash"><code class="language-bash">docker compose exec -T ops python -m dokimasia.auto_update --status</code></pre>
+
+<p><em>(When <code>admin</code> is active via <code>deploy/compose.auto-update.yaml</code> or <code>--profile operator</code>, you can also inspect via <code>docker compose exec -T admin python3 -m dokimasia.auto_update --status</code>.)</em></p>
 
 <div tabindex="0" role="region" aria-label="Documentation table" class="table-wrapper doc-table-wrap">
 <table class="doc-table">
@@ -393,7 +424,7 @@ settle_seconds = 120</code></pre>
 <tr><td><code>action_required</code></td><td>Host Compose schema upgrade needed — run the target release's host upgrade helper rather than editing <code>DOKIMASIA_COMPOSE_SCHEMA</code>.</td></tr>
 <tr><td><code>misconfigured</code></td><td>Check channel, image pins, file permissions, <code>service_env --check</code>, and (for migrations on schema <code>&gt;= 25</code>) <code>DOKIMASIA_BACKUP_PGPASSWORD</code> on <code>migrate</code> plus <code>dokimasia_backup</code> <code>LOGIN</code>. Repeated <code>misconfigured</code> outcomes back off automatically (30m up to 6h) instead of respawning updaters in a tight loop; after fixing the cause, run <code>--clear-blocked</code> to reset the backoff immediately.</td></tr>
 <tr><td><code>waiting_settle</code> / <code>waiting_extractor</code></td><td>Wait for multi-arch/extractor images to finish publishing.</td></tr>
-<tr><td><code>blocked</code> / <code>failed</code></td><td>Inspect logs, DB ledger, and backups. After fixing the cause, clear stored blocks with <code>docker compose exec admin python3 -m dokimasia.auto_update --clear-blocked</code>.</td></tr>
+<tr><td><code>blocked</code> / <code>failed</code></td><td>Inspect logs, DB ledger, and backups. Repeated unblocked backup failures (<code>failed</code>) back off automatically (15m up to 6h) instead of respawning updaters in a tight loop. After fixing the cause, clear stored blocks or active backoff immediately with <code>docker compose exec admin python3 -m dokimasia.auto_update --clear-blocked</code>.</td></tr>
 </tbody>
 </table>
 </div>
