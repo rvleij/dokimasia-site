@@ -34,7 +34,7 @@
   "headline": "Dokimasia Mail Processing Decision Flow",
   "description": "This document maps the exact end-to-end decision flow implemented across Stage 1 intake, the Doubt Gate, universal hold_phase1 alert holding, the unified\u2026",
   "url": "https://dokimasia.dev/docs/decision-flow/",
-  "dateModified": "2026-12-28",
+  "dateModified": "2026-12-29",
   "inLanguage": "en",
   "isPartOf": {
     "@type": "WebSite",
@@ -195,7 +195,7 @@
         <p class="eyebrow">Security, privacy &amp; detection</p>
         <h1>Dokimasia Mail Processing Decision Flow</h1>
         <div class="docs-meta">
-          <span>Synced from <code>rvleij/dokimasia@v2026.12.23 (5c84627)</code> (2026-12-28)</span>
+          <span>Synced from <code>rvleij/dokimasia@v2026.12.24 (084c850)</code> (2026-12-29)</span>
           <span aria-hidden="true">·</span>
           <a href="/docs/decision-flow.md">View Markdown</a>
           <span aria-hidden="true">·</span>
@@ -269,7 +269,8 @@
 <tr><td>Write pause overlay (<code>card_only</code>)</td><td><code>profile_action_policy</code> / Portal Pause-Resume</td><td>Safety circuit-breaker (tripped automatically on <code>uncertain</code> IMAP receipts or INBOX <code>UIDVALIDITY</code> resets, or toggled manually by the mailbox owner/operator in the Portal). Pauses automatic IMAP writes while keeping read-only intake, cards, and alerts active.</td></tr>
 <tr><td><code>hold_phase1</code></td><td><code>main._process_uid</code></td><td>Active for <strong>all</strong> mailboxes whenever Investigator is enqueueable, <code>inv_gate["hold_alert"]</code> is true, and there is no changed IBAN, buried flood alert, or learned spam. Suppresses Stage-1 flags and push notifications until Stage 2 finishes, eliminating cleared-mail false-flag races.</td></tr>
 <tr><td><code>[actions].allow_manual_spam_move</code></td><td>Mailbox TOML (default <code>true</code>)</td><td>Enables the Portal <em>"This is spam"</em> move to the resolved <code>[folders].spam</code> folder (<code>\Junk</code> / <code>Junk</code> / <code>Spam</code> / <code>[Gmail]/Spam</code>) with <em>Undo</em> (<code>restore_inbox</code>).</td></tr>
-<tr><td><code>[actions].monitor_folder_moves</code></td><td>Mailbox TOML (default <code>true</code>)</td><td>Default-on background folder-move monitor (<code>profile_behavior</code>) for all non-dark mailboxes. Watches <code>Junk</code>/<code>Spam</code> and <code>Archive</code> moves via read-only <code>BODY.PEEK[HEADER.FIELDS (MESSAGE-ID)]</code> to update relation baselines (<code>contact.in_junk</code>, authenticated non-hard <code>contact.in_n</code>) and tactic/calibration learning.</td></tr>
+<tr><td><code>[actions].monitor_folder_moves</code></td><td>Mailbox TOML (default <code>true</code>)</td><td>Default-on background folder-move monitor (<code>profile_behavior</code>) for all non-dark mailboxes. Watches <code>Junk</code>/<code>Spam</code>, <code>Archive</code>, and Portal-approved <strong>Context + Learning</strong> custom folders (<code>034</code>) via read-only <code>BODY.PEEK</code> to update relation baselines (<code>contact.in_junk</code>, authenticated non-hard <code>contact.in_n</code> via owned synthetic copies) and tactic/calibration learning, while running hybrid discovery for optional Portal consent.</td></tr>
+<tr><td><code>[folders].context_extra</code> / <code>context_exclude</code></td><td>Mailbox TOML + Portal <code>/leren</code></td><td>Up to 5 custom IMAP folders merged from TOML and Portal approvals for read-only Stage-2 history and digest-verified refetch (opaque folder roles in prompts; <code>Trash</code>/<code>Junk</code>/<code>Drafts</code> always excluded; Portal Exclude vetoes duplicate TOML extras).</td></tr>
 <tr><td><code>mark_checked</code></td><td><code>cfg.actions.mark_checked</code></td><td>Stamps <code>Dokimasia-Checked</code> on final clean mail (skipped in <code>dark</code> / <code>card_only</code> or when writes are paused). Even when <code>false</code>, Stage-2 clears remove Dokimasia-owned <code>level &gt;= 1</code> warnings and expire the open Decision Card.</td></tr>
 </tbody>
 </table>
