@@ -221,13 +221,13 @@
             <tr>
               <th scope="row">Identity &amp; communication graph</th>
               <td>Org-wide relationship graphs via Microsoft 365 &amp; Google Workspace APIs (Abnormal, Darktrace).</td>
-              <td>Per-mailbox contact identity graphs and thread memory learned from live mail plus a resumable 180-day read-only backfill. Catches display-name impersonation, cousin domains, reply redirects, dropped recipients, and scams hidden inside bounce messages.</td>
+              <td>Per-mailbox contact identity graphs and thread memory learned from live mail, a resumable 180-day read-only backfill, and up to 5 opted-in custom folders (with folder names masked from external AI). Catches display-name impersonation, cousin domains, reply redirects, dropped recipients, and scams hidden inside bounce messages.</td>
               <td><span class="status-badge status-parity">Parity</span></td>
             </tr>
             <tr>
               <th scope="row">Writing style &amp; behavioral baselines</th>
               <td>Per-sender writing norms and behavioral anomaly detection (Darktrace Pattern of Life, Abnormal).</td>
-              <td>Per-sender and domain style baselines with decay, mailbox role presets (personal, billing, support), relationship maturity tiers, and closed-loop confirmation learning.</td>
+              <td>Per-sender and domain style baselines with decay, mailbox role presets (personal, billing, support), relationship maturity tiers, closed-loop confirmation learning, and opt-in custom folder learning with reversible credit.</td>
               <td><span class="status-badge status-parity">Parity</span></td>
             </tr>
             <tr>
@@ -263,7 +263,7 @@
             <tr>
               <th scope="row">Link inspection &amp; click-time defense</th>
               <td>Live headless-browser URL crawling and time-of-click link rewriting (Proofpoint, Mimecast, Microsoft Defender).</td>
-              <td>Checks abused cloud-hosting links, ordered body-versus-footer link splits, newsletter click-tracking wrappers, outage-safe domain and certificate age, and local threat feeds statically — deliberately never fetches untrusted email URLs or triggers attacker tracking pixels.</td>
+              <td>Checks abused cloud-hosting links, ordered body-versus-footer link splits, newsletter click-tracking wrappers, outage-safe domain and certificate age, local threat feeds, and optional cache-first plus rate-paced background domain reputation checks with automatic late-hit warnings — deliberately never fetches untrusted email URLs or triggers attacker tracking pixels.</td>
               <td><span class="status-badge status-narrower">Intentional trade-off</span></td>
             </tr>
             <tr>

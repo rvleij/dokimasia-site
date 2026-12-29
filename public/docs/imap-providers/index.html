@@ -34,7 +34,7 @@
   "headline": "IMAP Provider Setup Guide",
   "description": "Dokimasia works with any standards-compliant IMAP server over TLS (IMAPS, port 993). It never requires SMTP credentials and operates solely through\u2026",
   "url": "https://dokimasia.dev/docs/imap-providers/",
-  "dateModified": "2026-12-28",
+  "dateModified": "2026-12-29",
   "inLanguage": "en",
   "isPartOf": {
     "@type": "WebSite",
@@ -195,7 +195,7 @@
         <p class="eyebrow">Getting started</p>
         <h1>IMAP Provider Setup Guide</h1>
         <div class="docs-meta">
-          <span>Synced from <code>rvleij/dokimasia@v2026.12.23 (5c84627)</code> (2026-12-28)</span>
+          <span>Synced from <code>rvleij/dokimasia@v2026.12.24 (084c850)</code> (2026-12-29)</span>
           <span aria-hidden="true">·</span>
           <a href="/docs/imap-providers.md">View Markdown</a>
           <span aria-hidden="true">·</span>
@@ -293,8 +293,8 @@ rspamd_headers = false</code></pre>
 <h4 id="opt-in-checked-marker-mark_checked--true">Opt-in "Checked" marker (<code>mark_checked = true</code>)</h4>
 
 <ul>
-<li>Applied only on a <strong>final clean verdict</strong>: never while a deep Investigator review is pending (the Investigator stamps it when it confirms the mail is clean), never in <code>dark</code> mode, never during observe-only catch-up, and never for <code>skip_review</code> mail.</li>
-<li>Never sets <code>\Flagged</code> or <code>\Seen</code>; it is removed again if the Investigator later upgrades the mail to a warning.</li>
+<li>Applied only on a <strong>final clean verdict</strong>: never while a deep Investigator review or deferred VirusTotal link check is pending (the marker is stamped only once all follow-up checks confirm the mail is clean), never in <code>dark</code> mode, never during observe-only catch-up, and never for <code>skip_review</code> mail.</li>
+<li>Never sets <code>\Flagged</code> or <code>\Seen</code>; it is removed again if the Investigator or a delayed VirusTotal hit later upgrades the mail to a warning.</li>
 <li>Mailboxes configured in <code>card_only</code> mode — or paused in <code>card_only</code> by the safety circuit-breaker / Portal pause toggle — skip <code>Dokimasia-Checked</code> like every other automatic IMAP write.</li>
 <li><strong>Capability-adaptive durable outbox:</strong> Every non-dark PostgreSQL mailbox uses the durable <code>profile_action_outbox</code> with crash-safe checkpoints and automatic circuit-breaker pausing on uncertain IMAP acknowledgements. Servers advertising <code>CONDSTORE</code> + <code>UIDPLUS</code> + <code>\*</code> (Dovecot, Mailcow, Fastmail, Cyrus) use <strong>Tier A</strong> conditional <code>UNCHANGEDSINCE</code> + <code>COPYUID</code> + <code>UID EXPUNGE</code>; Gmail (<code>X-GM-EXT-1</code>, <code>[Gmail]/Spam</code>) and generic IMAP servers use <strong>Tier B</strong> with SHA-256 digest readback, Gmail label mirroring, ledger-proven flag ownership, and guarded <code>safe_expunge</code>.</li>
 </ul>
@@ -359,6 +359,7 @@ python3 scripts/cleanup_imap_keywords.py --config config/mailboxes/&lt;name&gt;.
 <li>If a Dokimasia-owned <code>suspicious</code> message (orange) is confirmed <code>suspicious</code>, it stays flagged in <code>INBOX</code>. When the Investigator upgrades a <code>suspicious</code> message to <code>phishing</code> (or upgrades <code>safe</code>/<code>review</code> to <code>phishing</code> <strong>with independent evidence</strong>), Dokimasia recolours the Dokimasia-owned flag to red (removing stale colour bits and keywords via conditional store checks) and moves unread messages into <code>AI Quarantine</code>. Safe/review → phishing upgrades without independent evidence stay red-flagged in <code>INBOX</code>.</li>
 <li>Quarantine moves copy first, verify destination <code>Message-ID</code>, and delete the source copy using single-UID <code>UID EXPUNGE</code> when <code>UIDPLUS</code> is advertised (or guarded bare <code>EXPUNGE</code> otherwise).</li>
 <li>In <code>[folders]</code>, <code>quarantine</code> works as an alias for <code>review</code> (default <code>AI Quarantine</code>; existing <code>AI Reviewed</code> folders stay supported), and <code>spam</code>, <code>sent</code>, and <code>archive</code> accept <code>""</code> or <code>"auto"</code> for automatic RFC 6154 <code>SPECIAL-USE</code> discovery.</li>
+<li><strong>Custom context folders &amp; consent-gated learning (<code>v2026.12.24</code>+):</strong> You can allow Stage-2 investigations to inspect up to 5 custom folders alongside <code>Sent</code>, <code>INBOX</code>, and <code>Archive</code> via <code>[folders].context_extra</code> / <code>context_exclude</code> or by approving discovered folders in <strong>Portal → Learning → Context folders</strong> (<code>auto_discover_context_folders = true</code> by default; <code>Trash</code>, <code>Junk</code>/<code>Spam</code>, <code>Drafts</code>, and Quarantine are always excluded, and folder names are masked to opaque roles before reaching AI models). Hybrid discovery spans Mailcow/Dovecot (<code>.</code> and <code>/</code>), Fastmail, and Gmail (skipping redundant user-label suggestions while <code>[Gmail]/All Mail</code> is active). Folders explicitly approved for <strong>Context + Learning</strong> also allow clean, authenticated messages filed quickly out of <code>INBOX</code> to earn reversible sender familiarity once verified against Dokimasia's intake record and message digest.</li>
 </ul>
 
 <h3 id="3-finding-your-authserv_id">3. Finding Your <code>authserv_id</code></h3>

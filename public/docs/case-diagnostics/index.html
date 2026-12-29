@@ -34,7 +34,7 @@
   "headline": "Message Analysis Timeline and Case Diagnostics",
   "description": "Open any message in Mail Stream or its decision page and expand Message Analysis Timeline to inspect phase timings, triggered checks, and mailbox worker\u2026",
   "url": "https://dokimasia.dev/docs/case-diagnostics/",
-  "dateModified": "2026-12-28",
+  "dateModified": "2026-12-29",
   "inLanguage": "en",
   "isPartOf": {
     "@type": "WebSite",
@@ -195,7 +195,7 @@
         <p class="eyebrow">Operations &amp; portal</p>
         <h1>Message Analysis Timeline and Case Diagnostics</h1>
         <div class="docs-meta">
-          <span>Synced from <code>rvleij/dokimasia@v2026.12.23 (5c84627)</code> (2026-12-28)</span>
+          <span>Synced from <code>rvleij/dokimasia@v2026.12.24 (084c850)</code> (2026-12-29)</span>
           <span aria-hidden="true">·</span>
           <a href="/docs/case-diagnostics.md">View Markdown</a>
           <span aria-hidden="true">·</span>
@@ -260,8 +260,8 @@ retention_days = 30          # 1..365 days</code></pre>
 <ul>
 <li><strong>Identity &amp; sender:</strong> SPF/DKIM/DMARC (including <code>foreign_brand_dkim_fail</code>), missing auth, display-name collisions, mixed-script/zero-width obfuscation, lookalikes, and authenticated <code>smtp.auth=</code> skip checks.</li>
 <li><strong>History &amp; conversation:</strong> Correspondence/baseline availability, thread pivots, maturity, style/infra drift, policy preset suppressions, and prior feedback.</li>
-<li><strong>Reputation &amp; extraction:</strong> Rspamd (when enabled), public feeds, deceptive links (<code>url_userinfo</code>, <code>url_ip_host</code>), attachment/OCR coverage (benign unsupported buckets like <code>.p7s</code> or <code>.txt</code> are omitted from <code>Errors and coverage gaps</code> while counted in operations), passive footer IBANs, and anchor comparisons.</li>
-<li><strong>Classification &amp; delivery:</strong> Validated model verdict/confidence, rule floors, hard invariants, compound vetoes, Investigator clearing basis (<strong>Grounded AI clear</strong>, <strong>Logical first-time IBAN clear</strong>, <strong>Passive IBAN suppressed</strong>, <strong>Policy preset suppressed</strong>), human choices, and receipts.</li>
+<li><strong>Reputation &amp; extraction:</strong> Rspamd (when enabled), public feeds, cache-first and rate-paced deferred VirusTotal domain checks (including late-hit escalations), deceptive links (<code>url_userinfo</code>, <code>url_ip_host</code>), attachment/OCR coverage (benign unsupported buckets like <code>.p7s</code> or <code>.txt</code> are omitted from <code>Errors and coverage gaps</code> while counted in operations), passive footer IBANs, and anchor comparisons.</li>
+<li><strong>Classification &amp; delivery:</strong> Validated model verdict/confidence, rule floors, hard invariants, compound vetoes, digest-verified Stage-2 refetch outcomes (<code>message_moved_to_folder</code> vs <code>message_unavailable</code>), Investigator clearing basis (<strong>Grounded AI clear</strong>, <strong>Logical first-time IBAN clear</strong>, <strong>Passive IBAN suppressed</strong>, <strong>Policy preset suppressed</strong>), human choices, and receipts.</li>
 </ul>
 
 <h3 id="sharing-an-issue-report">Sharing an Issue Report</h3>
