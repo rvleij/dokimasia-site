@@ -87,7 +87,7 @@ PUBLIC_DOCS: list[DocSpec] = [
         "llm-providers",
         "getting-started",
         "LLM models & providers",
-        "Using OpenAI, OpenRouter, DeepInfra, Ollama Cloud, or local Ollama/vLLM for triage and investigation.",
+        "Using OpenAI, Anthropic (Claude API), OpenRouter, DeepInfra, Ollama Cloud, or local Ollama/vLLM for triage and investigation.",
     ),
     DocSpec(
         "updating.md",
@@ -565,7 +565,7 @@ def parse_markdown(md: str, current_file: str) -> tuple[str, list[tuple[str, str
                 '<figure class="doc-figure">\n'
                 '  <picture>\n'
                 '    <source type="image/webp" srcset="/assets/images/portal-overview.webp">\n'
-                '    <img src="/assets/images/portal-overview.png" alt="Dokimasia Portal Overview dashboard" width="1280" height="981" loading="lazy">\n'
+                '    <img src="/assets/images/portal-overview.png" alt="Dokimasia Portal Overview dashboard" width="1280" height="1070" loading="lazy">\n'
                 '  </picture>\n'
                 '  <figcaption>Dokimasia Portal Overview dashboard (sample data).</figcaption>\n'
                 '</figure>'
@@ -1170,7 +1170,7 @@ def build_llms_txt(sha: str, tag: str, sync_date: str) -> str:
         "- **Not supported:** Outlook.com, Hotmail, and Microsoft 365 (require OAuth2). Does not provide cross-tenant cloud threat telemetry, dynamic VM macro detonation, or click-time URL rewriting.",
         "- **Safety boundaries:** Zero SMTP sending capability, zero replies, zero silent deletion, never marks mail as read (`\\Seen`), never overwrites user-set flags, never auto-moves mail to `Junk`. Only bounded actions are flagging and optionally moving confirmed high-risk messages to `AI Quarantine` after verifying the copy.",
         "- **Deterministic safety floors:** Hard security findings (failed brand auth, lookalike domains, swapped/revoked IBANs, active attachment payloads, hidden prompt-injection instructions) are locked in code and cannot be downgraded by an LLM.",
-        "- **Privacy:** Zero raw email bodies, raw phone numbers, or extracted OCR text stored in PostgreSQL 17. Runs with your own OpenAI-compatible API key or 100% locally via Ollama/vLLM for zero external traffic.",
+        "- **Privacy:** Zero raw email bodies, raw phone numbers, or extracted OCR text stored in PostgreSQL 17. Runs with your own OpenAI-compatible or Anthropic Claude API key, or 100% locally via Ollama/vLLM for zero external traffic.",
         "- **Measured offline benchmarks (synthetic corpus, see README):** 67/67 harmful caught & 3/81 benign false alarms (3.7%) on the 200-case replay; 20/20 attacks & 0/8 false alarms on the gap suite; 7/7 first risky turns caught on multi-turn conversation pivots.",
         "- **Deployment:** Docker Compose (multi-arch `linux/amd64` + `linux/arm64`), non-root read-only containers, seccomp, internal egress proxy, optional offline attachment sandbox (`--profile attachments`), optional per-mailbox PostgreSQL RLS isolation, portal in EN/NL/DE.",
         "- **License & cost:** AGPL-3.0-or-later, free with zero per-seat fees.",

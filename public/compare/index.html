@@ -33,7 +33,7 @@
   "@type": "WebPage",
   "name": "Dokimasia vs. Commercial Cloud Email Security (ICES)",
   "url": "https://dokimasia.dev/compare/",
-  "dateModified": "2026-12-27",
+  "dateModified": "2026-12-31",
   "description": "Comparison of Dokimasia — open-source, self-hosted AI email security and anti-phishing for IMAP and Gmail — against commercial Integrated Cloud Email Security (ICES) platforms including Abnormal AI, Darktrace/Email, Cisco Armorblox, and Sublime Security.",
   "isPartOf": {
     "@type": "WebSite",
@@ -233,7 +233,7 @@
             <tr>
               <th scope="row">AI investigation analyst</th>
               <td>Autonomous AI triage and investigation workers (Abnormal AI Security Mailbox, Sublime ASA, Darktrace Cyber AI Analyst).</td>
-              <td>Two-tier AI pipeline: fast sub-2-second screening plus a blinded background reasoning investigator on the uncertain slice with 11 read-only mailbox, body-segment, history, and outage-safe passive domain tools, with auto-cleared verdicts surfaced cleanly in the portal.</td>
+              <td>Two-tier AI pipeline: fast sub-2-second screening plus a blinded background reasoning investigator on the uncertain slice with priority queueing (new mail jumps ahead of historical catch-up), optional per-mailbox concurrency, calmer handling for replies you started and promotional newsletters, and 11 read-only mailbox, body-segment, history, and outage-safe passive domain tools.</td>
               <td><span class="status-badge status-parity">Parity</span></td>
             </tr>
             <tr>
@@ -263,7 +263,7 @@
             <tr>
               <th scope="row">Link inspection &amp; click-time defense</th>
               <td>Live headless-browser URL crawling and time-of-click link rewriting (Proofpoint, Mimecast, Microsoft Defender).</td>
-              <td>Checks abused cloud-hosting links, ordered body-versus-footer link splits, newsletter click-tracking wrappers, outage-safe domain and certificate age, local threat feeds, and optional cache-first plus rate-paced background domain reputation checks with automatic late-hit warnings — deliberately never fetches untrusted email URLs or triggers attacker tracking pixels.</td>
+              <td>Checks abused cloud-hosting links, ordered body-versus-footer link splits, link-heavy newsletters (up to 500 links), newsletter click-tracking wrappers, risk-tiered brand lookalikes, outage-safe domain and certificate age, privacy-preserving exact malicious URL matching (separating exact hits from bare-domain review), and optional cache-first plus rate-paced background domain reputation checks with automatic late-hit warnings — deliberately never fetches untrusted email URLs or triggers attacker tracking pixels.</td>
               <td><span class="status-badge status-narrower">Intentional trade-off</span></td>
             </tr>
             <tr>
@@ -287,7 +287,7 @@
             <tr>
               <th scope="row">Privacy, data sovereignty &amp; cost</th>
               <td>Closed-source SaaS ingesting full mailboxes into a vendor cloud with per-seat minimums.</td>
-              <td>100% self-hosted open source (AGPL-3.0-or-later), zero stored email bodies or extracted document text, optional fully local AI models for zero external traffic, and zero per-seat fees.</td>
+              <td>100% self-hosted open source (AGPL-3.0-or-later), zero stored email bodies or extracted document text, your choice of native Anthropic Claude API (with prompt caching), OpenAI-compatible APIs, or 100% local AI models for zero external traffic, and zero per-seat fees.</td>
               <td><span class="status-badge status-advantage">Self-hosted advantage</span></td>
             </tr>
             <tr>
