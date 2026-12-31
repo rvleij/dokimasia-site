@@ -34,7 +34,7 @@
   "headline": "Container, Database, Egress & Host Isolation (v2026.12.20 / Compose Schema 2)",
   "description": "Starting with v2026.12.20 (Compose Schema 2), PostgreSQL roles, network boundaries, syscall filters, and a separate Docker controller strictly limit what\u2026",
   "url": "https://dokimasia.dev/docs/hardening-isolation/",
-  "dateModified": "2026-12-29",
+  "dateModified": "2026-12-31",
   "inLanguage": "en",
   "isPartOf": {
     "@type": "WebSite",
@@ -195,7 +195,7 @@
         <p class="eyebrow">Security, privacy &amp; detection</p>
         <h1>Container, Database, Egress &amp; Host Isolation (v2026.12.20 / Compose Schema 2)</h1>
         <div class="docs-meta">
-          <span>Synced from <code>rvleij/dokimasia@v2026.12.24.1 (fd064e8)</code> (2026-12-29)</span>
+          <span>Synced from <code>rvleij/dokimasia@v2026.12.26 (3730288)</code> (2026-12-31)</span>
           <span aria-hidden="true">·</span>
           <a href="/docs/hardening-isolation.md">View Markdown</a>
           <span aria-hidden="true">·</span>
@@ -226,7 +226,7 @@
 <table class="doc-table">
 <thead><tr><th scope="col">Service</th><th scope="col">Network Access</th><th scope="col">PostgreSQL Login</th><th scope="col">Secrets Held</th><th scope="col">Docker Socket</th><th scope="col">Seccomp</th></tr></thead>
 <tbody>
-<tr><td><strong><code>dokimasia</code></strong> <em>(or <code>dokimasia-&lt;label&gt;</code>)</em></td><td><code>db_worker_net</code> + <code>egress_net</code></td><td><code>dokimasia_worker</code> <em>(or <code>dokimasia_mb_&lt;slug&gt;</code> with PG17 RLS)</em></td><td>Own mailbox IMAP + LLM keys only</td><td><strong>None</strong></td><td><code>deploy/seccomp-app.json</code></td></tr>
+<tr><td><strong><code>dokimasia</code></strong> <em>(or <code>dokimasia-&lt;label&gt;</code>)</em></td><td><code>db_worker_net</code> + <code>egress_net</code></td><td><code>dokimasia_worker</code> <em>(or <code>dokimasia_mb_&lt;slug&gt;</code> with PG17 RLS)</em></td><td>Own mailbox IMAP + LLM keys only (incl. <code>ANTHROPIC_API_KEY</code>)</td><td><strong>None</strong></td><td><code>deploy/seccomp-app.json</code></td></tr>
 <tr><td><strong><code>ops</code></strong></td><td><code>db_worker_net</code> + <code>egress_net</code></td><td><code>dokimasia_ops</code></td><td><strong>Zero IMAP</strong>, LLM/embeddings + notify only</td><td><strong>None</strong></td><td><code>deploy/seccomp-app.json</code></td></tr>
 <tr><td><strong><code>portal</code></strong></td><td><code>db_portal_net</code> + <code>status_net</code> + <code>portal_ingress</code></td><td><code>dokimasia_cards</code> (views + RPCs only)</td><td>Portal session &amp; card signing keys only</td><td><strong>None</strong></td><td><code>deploy/seccomp-app.json</code></td></tr>
 <tr><td><strong><code>watchdog</code></strong> <em>(<code>operator</code>)</em></td><td><code>db_worker_net</code> + <code>egress_net</code></td><td><code>dokimasia_monitor</code> (read-only)</td><td>Notify credentials only</td><td><strong>None</strong></td><td><code>deploy/seccomp-app.json</code></td></tr>
@@ -249,13 +249,13 @@
 
 <ul>
 <li><strong>No owner passwords in runtime containers:</strong> <code>PGPASSWORD</code>, <code>POSTGRES_PASSWORD</code>, and owner <code>DOKIMASIA_DSN</code> values go only to <code>postgres</code> and the one-shot <code>migrate</code> job (<code>deploy/env/*</code> + <code>dokimasia/service_env.py</code>). <code>service_env.validate_rendered()</code> and <code>migrate --verify-logins</code> fail closed if any runtime service references an owner role.</li>
-<li><strong>Scoped runtime roles (<code>025</code>–<code>032</code>):</strong>
+<li><strong>Scoped runtime roles (<code>025</code>–<code>036</code>):</strong>
 <ul>
-<li><code>dokimasia_worker</code> / <code>dokimasia_mb_&lt;slug&gt;</code> (isolated per-mailbox mode): scoped mail, baseline, decision, non-proof <code>profile_manual_portal</code> reads (<code>029</code>), opt-in live-relation access (<code>029</code>, <code>031</code>), and durable quarantine flag/label retry queue (<code>032</code>). <code>028-mailbox-rls-isolation.sql</code>, <code>030-mailbox-recipients-and-campaigns.sql</code>, and <code>032-quarantine-mark-queue.sql</code> enforce PostgreSQL 17 <strong><code>RESTRICTIVE</code> Row-Level Security</strong> bound to <code>session_user</code> via <code>STABLE</code> lookup so Mailbox A cannot read or mutate Mailbox B's mail, recipients, contacts, decisions, quarantine marks, relation corpus, or notice batches.</li>
-<li><code>dokimasia_ops</code>: scheduled digest, feed, calibration, and cleanup jobs with <strong>zero IMAP credentials</strong> and zero direct mailbox writes.</li>
+<li><code>dokimasia_worker</code> / <code>dokimasia_mb_&lt;slug&gt;</code> (isolated per-mailbox mode): scoped mail, baseline, decision, non-proof <code>profile_manual_portal</code> reads (<code>029</code>), opt-in live-relation access (<code>029</code>, <code>031</code>), durable quarantine flag/label retry queue (<code>032</code>), and read-only <code>public_threat_url_hash</code> (<code>035</code>). <code>028-mailbox-rls-isolation.sql</code>, <code>030-mailbox-recipients-and-campaigns.sql</code>, and <code>032-quarantine-mark-queue.sql</code> enforce PostgreSQL 17 <strong><code>RESTRICTIVE</code> Row-Level Security</strong> bound to <code>session_user</code> via <code>STABLE</code> lookup so Mailbox A cannot read or mutate Mailbox B's mail, recipients, contacts, decisions, quarantine marks, relation corpus, or notice batches.</li>
+<li><code>dokimasia_ops</code>: scheduled digest, feed (incl. <code>public_threat_url_hash</code> RW in <code>035</code>), calibration, and cleanup jobs with <strong>zero IMAP credentials</strong> and zero direct mailbox writes.</li>
 <li><code>dokimasia_monitor</code>: read-only health views for <code>watchdog</code>.</li>
-<li><code>dokimasia_cards</code>: portal security-barrier views and guarded decision/recovery RPCs.</li>
-<li><code>dokimasia_backup</code>: isolated <code>BYPASSRLS</code> read-only role used solely by <code>dokimasia.backup_job</code> into a private <code>0700</code> volume (<code>dokimasia_admin_backups</code>), verified via <code>scripts/dokimasia-restore-verify.py</code>.</li>
+<li><code>dokimasia_cards</code>: portal security-barrier and narrow performance views (<code>036</code>: <code>portal_mail_stream_light</code>, <code>portal_investigator_outcomes</code>, <code>portal_mail_ocr_events</code>, <code>portal_mail_signals_light</code>, plus recreated <code>flag_dashboard</code> with <code>security_barrier = true</code>) and guarded decision/recovery RPCs; zero access to <code>public_threat_url_hash</code>.</li>
+<li><code>dokimasia_backup</code>: isolated <code>BYPASSRLS</code> read-only role used solely by <code>dokimasia.backup_job</code> into a private <code>0700</code> volume (<code>dokimasia_admin_backups</code>), verified via <code>scripts/dokimasia-restore-verify.py</code> (includes <code>SELECT</code> on <code>035</code>/<code>036</code> tables/views).</li>
 </ul></li>
 </ul>
 

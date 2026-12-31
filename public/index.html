@@ -32,9 +32,9 @@
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
   "name": "Dokimasia",
-  "softwareVersion": "2026.12.24.1",
-  "dateModified": "2026-12-29",
-  "releaseNotes": "https://github.com/rvleij/dokimasia/blob/main/docs/releases/v2026.12.24.1.md",
+  "softwareVersion": "2026.12.26",
+  "dateModified": "2026-12-31",
+  "releaseNotes": "https://github.com/rvleij/dokimasia/blob/main/docs/releases/v2026.12.26.md",
   "applicationCategory": "SecurityApplication",
   "operatingSystem": "Linux, macOS, Docker",
   "license": "https://www.gnu.org/licenses/agpl-3.0.html",
@@ -48,8 +48,10 @@
     "Configurable mailbox role presets and learned per-mailbox baselines",
     "Smart bank-account lifecycle tracking observed, verified, and revoked IBANs",
     "Offline attachment, QR-code phishing, native PDF text, and image text inspection",
-    "Unified background AI investigation grounded in read-only evidence with auto-cleared portal views",
+    "Unified background AI investigation grounded in read-only evidence with priority queueing and auto-cleared portal views",
+    "Native Anthropic Claude API, OpenAI-compatible API, and 100% local Ollama/vLLM support",
     "Step-by-step Message Analysis Timeline and privacy-safe Case Diagnostics",
+    "Fast indexed portal overviews with progressive Show more pagination",
     "Container, internal egress proxy, least-privilege database, and optional per-mailbox isolation",
     "Native mail tags, Gmail labels, durable quarantine flagging, and opt-in Checked marker",
     "Email-bombing and inbox flood protection that surfaces buried security alerts",
@@ -221,7 +223,7 @@
               src="/assets/images/portal-overview.png"
               alt="Dokimasia portal overview screen displaying one open decision, active investigation counters, 14-day investigated warning bars, recent confirmation receipts, and three healthy protected mailboxes."
               width="1280"
-              height="981"
+              height="1070"
               fetchpriority="high"
             >
           </picture>
@@ -361,7 +363,7 @@
                       src="/assets/images/portal-overview.png"
                       alt="Overview screen showing one open decision, active investigation counters, 14-day investigated warning bars, recent confirmation receipts, and three healthy protected mailboxes."
                       width="1280"
-                      height="981"
+                      height="1070"
                       loading="lazy"
                     >
                   </picture>
@@ -398,9 +400,9 @@
                     <source type="image/webp" srcset="/assets/images/portal-mail-stream.webp">
                     <img
                       src="/assets/images/portal-mail-stream.png"
-                      alt="Mail Stream screen displaying 7-day reviewed message counts, verdict filter buttons, sender authentication summaries, expandable timeline links, and recent screened emails."
+                      alt="Mail Stream screen displaying 7-day reviewed message counts, verdict filter buttons, auto-cleared callback and newsletter rows, cross-domain reply-to warning, and Show more pagination."
                       width="1280"
-                      height="880"
+                      height="1074"
                       fetchpriority="low"
                     >
                   </picture>
@@ -415,7 +417,7 @@
                 <ul class="portal-points">
                   <li><strong>Clear verdict badges:</strong> See final verdicts cleanly — including messages cleared automatically after deeper review, with plain-language explanations of why they were cleared.</li>
                   <li><strong>Message Analysis Timeline &amp; diagnostics:</strong> Open step-by-step explanations in English, Dutch, or German and copy privacy-safe Case Diagnostics reports.</li>
-                  <li><strong>Cross-inbox pattern hints:</strong> Notice when the same broad campaign hits multiple mailboxes.</li>
+                  <li><strong>Fast indexed views &amp; Show more:</strong> Large mailboxes load 20 items instantly with progressive Show more controls (up to 50 or 100).</li>
                 </ul>
                 <div class="portal-actions">
                   <button id="open-lightbox-1" type="button" class="btn btn-primary btn-sm" data-lightbox-open="1">Inspect full screenshot</button>
@@ -437,9 +439,9 @@
                     <source type="image/webp" srcset="/assets/images/portal-investigations.webp">
                     <img
                       src="/assets/images/portal-investigations.png"
-                      alt="Investigations screen showing Deep AI, IBAN Receipts, and Flag Checks tabs with telemetry, auto-cleared and upgraded review cards, and evidence summaries."
+                      alt="Investigations screen showing Deep AI, IBAN Receipts, and Flag Checks tabs with telemetry, auto-cleared callback and newsletter reassessments, and upgraded phishing cards."
                       width="1280"
-                      height="1126"
+                      height="1376"
                       fetchpriority="low"
                     >
                   </picture>
@@ -478,7 +480,7 @@
                       src="/assets/images/portal-statistics.png"
                       alt="Statistics screen showing 7-day and 30-day mail and decision counts, mailbox profile metrics, 7-day verdict breakdown bars, and behavior calibration meters."
                       width="1280"
-                      height="1019"
+                      height="1038"
                       fetchpriority="low"
                     >
                   </picture>
@@ -517,7 +519,7 @@
                       src="/assets/images/portal-investigator-metrics.png"
                       alt="Triggers and Sent Watch screen showing 30-day investigation outcomes, top review trigger gates, outbound Sent Watch health, and conversation identity maturity."
                       width="1280"
-                      height="988"
+                      height="1000"
                       fetchpriority="low"
                     >
                   </picture>
@@ -556,7 +558,7 @@
                       src="/assets/images/portal-mailbox-baselines.png"
                       alt="Mailbox Baselines screen showing mailbox profile cards, two-way ratio, normal arrival thresholds, and the conversation identity graph."
                       width="1280"
-                      height="768"
+                      height="735"
                       fetchpriority="low"
                     >
                   </picture>
@@ -669,8 +671,8 @@
         <article class="compat-card">
           <h3>Your choice of AI</h3>
           <ul>
-            <li><strong>100% local or cloud:</strong> Run models on your own GPU or connect OpenAI, OpenRouter, DeepInfra, or Ollama Cloud.</li>
-            <li><strong>Two-speed efficiency:</strong> Pair a fast, low-cost screening model with a deeper reasoning model for rare escalations.</li>
+            <li><strong>100% local or cloud:</strong> Run models on your own GPU or connect OpenAI, Anthropic (Claude API with prompt caching), OpenRouter, DeepInfra, or Ollama Cloud.</li>
+            <li><strong>Two-speed efficiency:</strong> Pair a fast, low-cost screening model with a deeper reasoning model — even across different providers — for rare escalations.</li>
             <li><strong>Personal context ready:</strong> Optionally ask your own self-hosted AI assistant whether you expect an invoice or delivery.</li>
           </ul>
         </article>
@@ -763,10 +765,10 @@
             <a id="guide-updating" href="https://github.com/rvleij/dokimasia/blob/main/docs/updating.md">Updating &amp; backups</a>
             <a id="guide-decision-flow" href="https://github.com/rvleij/dokimasia/blob/main/docs/decision-flow.md">Decision flow</a>
             <a id="guide-diagnostics" href="https://github.com/rvleij/dokimasia/blob/main/docs/case-diagnostics.md">Timeline &amp; diagnostics</a>
-            <a id="guide-release" href="https://github.com/rvleij/dokimasia/blob/main/docs/releases/v2026.12.24.1.md">v2026.12.24.1 release notes</a>
+            <a id="guide-release" href="https://github.com/rvleij/dokimasia/blob/main/docs/releases/v2026.12.26.md">v2026.12.26 release notes</a>
           </nav>
           <p class="release-note">
-            Free &amp; open-source software (AGPL-3.0-or-later) · Release v2026.12.24.1 · Ready for Linux &amp; ARM servers
+            Free &amp; open-source software (AGPL-3.0-or-later) · Release v2026.12.26 · Ready for Linux &amp; ARM servers
           </p>
         </div>
       </div>
@@ -918,7 +920,7 @@
         src="/assets/images/portal-overview.png"
         alt="Overview screen showing one open decision, active investigation counters, 14-day investigated warning bars, recent confirmation receipts, and three healthy protected mailboxes."
         width="1280"
-        height="981"
+        height="1070"
         fetchpriority="low"
       >
     </picture>

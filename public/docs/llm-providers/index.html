@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LLM Models &amp; Provider Guide — Dokimasia Docs</title>
-<meta name="description" content="Dokimasia works with any OpenAI-compatible Chat Completions API (/v1/chat/completions supporting JSON output) — cloud-hosted or 100% local. Deterministic…">
+<meta name="description" content="Dokimasia works with any OpenAI-compatible Chat Completions API (/v1/chat/completions) and natively with the Anthropic Messages API (/v1/messages) —…">
 <meta name="robots" content="index, follow">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f4ef">
@@ -17,7 +17,7 @@
 <link rel="alternate" type="text/markdown" href="/docs/llm-providers.md" title="Markdown version of LLM Models &amp; Provider Guide">
 <link rel="alternate" type="text/markdown" href="/llms.txt" title="LLM-friendly documentation index">
 <meta property="og:title" content="LLM Models &amp; Provider Guide — Dokimasia Docs">
-<meta property="og:description" content="Dokimasia works with any OpenAI-compatible Chat Completions API (/v1/chat/completions supporting JSON output) — cloud-hosted or 100% local. Deterministic…">
+<meta property="og:description" content="Dokimasia works with any OpenAI-compatible Chat Completions API (/v1/chat/completions) and natively with the Anthropic Messages API (/v1/messages) —…">
 <meta property="og:type" content="article">
 <meta property="og:locale" content="en_US">
 <meta property="og:site_name" content="Dokimasia">
@@ -25,16 +25,16 @@
 <meta property="og:image" content="https://dokimasia.dev/assets/images/portal-overview.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="LLM Models &amp; Provider Guide — Dokimasia Docs">
-<meta name="twitter:description" content="Dokimasia works with any OpenAI-compatible Chat Completions API (/v1/chat/completions supporting JSON output) — cloud-hosted or 100% local. Deterministic…">
+<meta name="twitter:description" content="Dokimasia works with any OpenAI-compatible Chat Completions API (/v1/chat/completions) and natively with the Anthropic Messages API (/v1/messages) —…">
 <meta name="twitter:image" content="https://dokimasia.dev/assets/images/portal-overview.png">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "TechArticle",
   "headline": "LLM Models & Provider Guide",
-  "description": "Dokimasia works with any OpenAI-compatible Chat Completions API (/v1/chat/completions supporting JSON output) \u2014 cloud-hosted or 100% local. Deterministic\u2026",
+  "description": "Dokimasia works with any OpenAI-compatible Chat Completions API (/v1/chat/completions) and natively with the Anthropic Messages API (/v1/messages) \u2014\u2026",
   "url": "https://dokimasia.dev/docs/llm-providers/",
-  "dateModified": "2026-12-29",
+  "dateModified": "2026-12-31",
   "inLanguage": "en",
   "isPartOf": {
     "@type": "WebSite",
@@ -195,7 +195,7 @@
         <p class="eyebrow">Getting started</p>
         <h1>LLM Models &amp; Provider Guide</h1>
         <div class="docs-meta">
-          <span>Synced from <code>rvleij/dokimasia@v2026.12.24.1 (fd064e8)</code> (2026-12-29)</span>
+          <span>Synced from <code>rvleij/dokimasia@v2026.12.26 (3730288)</code> (2026-12-31)</span>
           <span aria-hidden="true">·</span>
           <a href="/docs/llm-providers.md">View Markdown</a>
           <span aria-hidden="true">·</span>
@@ -218,7 +218,7 @@
 </details>
 
       <div class="docs-prose">
-<p>Dokimasia works with any <strong>OpenAI-compatible Chat Completions API</strong> (<code>/v1/chat/completions</code> supporting JSON output) — cloud-hosted or 100% local. Deterministic rules, baselines, and authenticated self-mail skips handle routine mail at zero token cost, so pairing the right model to each stage keeps triage fast and affordable.</p>
+<p>Dokimasia works with any <strong>OpenAI-compatible Chat Completions API</strong> (<code>/v1/chat/completions</code>) and natively with the <strong>Anthropic Messages API</strong> (<code>/v1/messages</code>) — cloud-hosted or 100% local. Deterministic rules, baselines, and authenticated self-mail skips handle routine mail at zero token cost, so pairing the right model to each stage keeps triage fast and affordable.</p>
 
 <hr>
 
@@ -246,8 +246,8 @@
 <table class="doc-table">
 <thead><tr><th scope="col">Profile</th><th scope="col"><code>[llm]</code> (Fast Intake)</th><th scope="col"><code>[investigator_llm]</code> (Deep Investigation)</th></tr></thead>
 <tbody>
-<tr><td><strong>Two-tier cloud (Recommended)</strong></td><td>Fast non-reasoning or <code>"low"</code>-effort flash model (<code>deepseek-v4.1-flash</code>, <code>gpt-4o-mini</code>)</td><td>Distinct model family reasoning model (<code>reasoning_effort = "medium"</code>/<code>"high"</code>, <code>max_tokens = 0</code>, <code>temperature = "omit"</code>)</td></tr>
-<tr><td><strong>Simple single-model cloud</strong></td><td>One fast model (<code>gpt-4o-mini</code>, <code>deepseek-v4.1-flash</code>)</td><td><em>(Omit — inherits <code>[llm]</code>)</em></td></tr>
+<tr><td><strong>Two-tier cloud (Recommended)</strong></td><td>Fast non-reasoning or <code>"low"</code>-effort flash model (<code>deepseek-v4.1-flash</code>, <code>gpt-4o-mini</code>, <code>claude-haiku-4-5</code>)</td><td>Distinct model family reasoning model (<code>claude-sonnet-4-6</code>, <code>o4-mini</code>, <code>glm-5.4</code> with <code>reasoning_effort = "medium"</code>/<code>"high"</code>, <code>max_tokens = 0</code>, <code>temperature = "omit"</code>)</td></tr>
+<tr><td><strong>Simple single-model cloud</strong></td><td>One fast model (<code>gpt-4o-mini</code>, <code>deepseek-v4.1-flash</code>, <code>claude-haiku-4-5</code>)</td><td><em>(Omit — inherits <code>[llm]</code>)</em></td></tr>
 <tr><td><strong>100% local / zero egress</strong></td><td>Local Ollama / vLLM 8B–14B (<code>qwen3:14b</code>)</td><td>Local 24B–32B+ <em>(or omit)</em></td></tr>
 <tr><td><strong>Single gateway key</strong></td><td>Fast flash model on OpenRouter or LiteLLM</td><td>Distinct frontier model on OpenRouter or LiteLLM</td></tr>
 </tbody>
@@ -264,14 +264,15 @@
 
 <div tabindex="0" role="region" aria-label="Documentation table" class="table-wrapper doc-table-wrap">
 <table class="doc-table">
-<thead><tr><th scope="col">Provider</th><th scope="col">OpenAI-compatible <code>base_url</code></th><th scope="col">Typical <code>key_env</code></th><th scope="col">Notes</th></tr></thead>
+<thead><tr><th scope="col">Provider</th><th scope="col"><code>base_url</code></th><th scope="col">Typical <code>key_env</code></th><th scope="col">Notes</th></tr></thead>
 <tbody>
 <tr><td><strong>Ollama Cloud</strong></td><td><code>https://ollama.com/v1</code></td><td><code>OLLAMA_API_KEY</code></td><td>Fast open-weight models (<code>deepseek-v4.1-flash</code>, Qwen, GLM)</td></tr>
 <tr><td><strong>OpenAI</strong></td><td><code>https://api.openai.com/v1</code></td><td><code>OPENAI_API_KEY</code></td><td>Automatic prefix caching, strong JSON and multilingual support</td></tr>
+<tr><td><strong>Anthropic (Claude API)</strong></td><td><code>https://api.anthropic.com/v1</code></td><td><code>ANTHROPIC_API_KEY</code></td><td>Native <code>/v1/messages</code> auto-detected (<code>api_format = "auto"</code>) with ephemeral system-prompt caching. Supports <strong>Anthropic Console Developer API keys</strong> (including monthly API credits from Max/Ultra/Team plans); <strong>Claude.ai / Claude Code subscription OAuth logins are NOT supported</strong></td></tr>
 <tr><td><strong>OpenRouter</strong></td><td><code>https://openrouter.ai/api/v1</code></td><td><code>OPENROUTER_API_KEY</code></td><td>Mix distinct model families under one key; supports ZDR routing</td></tr>
 <tr><td><strong>DeepInfra</strong></td><td><code>https://api.deepinfra.com/v1/openai</code></td><td><code>DEEPINFRA_API_KEY</code></td><td>Low-cost open-weight models plus <code>BAAI/bge-m3</code> embeddings</td></tr>
 <tr><td><strong>Local Ollama / vLLM</strong></td><td><code>http://&lt;lan-ip-or-service&gt;:11434/v1</code></td><td><code>OLLAMA_API_KEY</code> <em>(dummy value)</em></td><td><strong>Zero third-party egress</strong> (use a routable LAN IP or Compose service name — <code>127.0.0.1</code> inside containers refers to the container itself)</td></tr>
-<tr><td><strong>LiteLLM Proxy</strong></td><td><code>http://litellm:4000/v1</code></td><td><code>LITELLM_API_KEY</code></td><td>Centralizes keys, spend caps, and fallback providers</td></tr>
+<tr><td><strong>LiteLLM Proxy</strong></td><td><code>http://litellm:4000/v1</code></td><td><code>LITELLM_API_KEY</code></td><td>Centralizes keys, spend caps, and fallback providers (set <code>api_format = "anthropic"</code> for self-hosted Anthropic-compatible gateways)</td></tr>
 </tbody>
 </table>
 </div>
@@ -308,7 +309,8 @@ max_tokens = 0                         # prevent thinking tokens from truncating
 reasoning_effort = "high"              # "low" | "medium" | "high"
 temperature = "omit"                   # omit for reasoning endpoints that reject temperature
 max_steps = 8                          # up to 10
-wall_clock_s = 300.0                   # job leases scale automatically above wall_clock_s</code></pre>
+wall_clock_s = 300.0                   # job leases scale automatically above wall_clock_s
+# concurrency = 1                      # per-mailbox Stage-2 workers (1..4; default 1 — each mailbox runs in parallel)</code></pre>
 
 <h3 id="example-b--openai-direct">Example B — OpenAI Direct</h3>
 
@@ -331,7 +333,35 @@ temperature = "omit"
 max_steps = 8
 wall_clock_s = 300.0</code></pre>
 
-<h3 id="example-c--100-local-ollama-zero-egress">Example C — 100% Local Ollama (Zero Egress)</h3>
+<h3 id="example-c--anthropic-claude-api-mixed-provider-or-all-anthropic">Example C — Anthropic Claude API (Mixed-Provider or All-Anthropic)</h3>
+
+<p>Uses an <strong>Anthropic Console Developer API key</strong> (<code>ANTHROPIC_API_KEY</code>, including monthly API credits from Max/Ultra/Team plans). Claude.ai and Claude Code subscription OAuth logins are not supported.</p>
+
+<pre data-lang="toml"><code class="language-toml">[llm]
+# Fast intake (OpenAI, Ollama, or Anthropic Haiku)
+base_url = "https://api.anthropic.com/v1"
+model = "claude-haiku-4-5"
+key_env = "ANTHROPIC_API_KEY"
+timeout = 45
+max_body_chars = 24000
+max_tokens = 2000
+temperature = "omit"                   # recommended (auto-omitted when unset on Anthropic)
+
+[investigator_llm]
+# Can also pair a non-Anthropic [llm] above with Anthropic [investigator_llm] below
+base_url = "https://api.anthropic.com/v1"
+model = "claude-sonnet-4-6"
+key_env = "ANTHROPIC_API_KEY"
+# api_format = "auto"                  # auto-detects api.anthropic.com or */messages; set "anthropic" for custom gateways
+timeout = 180
+max_body_chars = 48000
+max_tokens = 0                         # sends 4096 and bumps to 8192/16384 on truncation retry
+reasoning_effort = "medium"            # maps to adaptive thinking + output_config.effort (omits temperature)
+temperature = "omit"
+max_steps = 8
+wall_clock_s = 300.0</code></pre>
+
+<h3 id="example-d--100-local-ollama-zero-egress">Example D — 100% Local Ollama (Zero Egress)</h3>
 
 <pre data-lang="toml"><code class="language-toml">[llm]
 base_url = "http://192.168.1.50:11434/v1"   # routable LAN IP or Compose service name
@@ -348,7 +378,8 @@ temperature = 0.0
 # max_body_chars = 48000
 # max_tokens = 0
 # max_steps = 6
-# wall_clock_s = 300.0</code></pre>
+# wall_clock_s = 300.0
+# concurrency = 1</code></pre>
 
 <hr>
 
@@ -357,9 +388,10 @@ temperature = 0.0
 <ol>
 <li><strong>Body size limits (<code>max_body_chars</code>) and over-limit behavior:</strong> When neither section sets <code>max_body_chars</code>, Stage 1 defaults to <strong><code>24,000</code> characters</strong> (<code>[llm].max_body_chars</code>) and Stage 2 defaults to <strong><code>48,000</code> characters</strong> (<code>[investigator_llm].max_body_chars</code>) against a <code>131,072</code>-character deterministic body scan ceiling (valid range <code>1..131072</code>). If you set <code>[llm].max_body_chars</code> explicitly (for example, to accommodate a small-context local model or tighter data-sharing bound) and omit <code>[investigator_llm].max_body_chars</code>, Stage 2 preserves your explicit <code>[llm].max_body_chars</code> cap verbatim; set <code>[investigator_llm].max_body_chars</code> explicitly if you want a larger Stage-2 budget. Whenever a message exceeds <code>[llm].max_body_chars</code>, Dokimasia never silently truncates and clears it: Stage 1 records <code>body_truncated_phase1</code> (<code>inspection_incomplete</code>) and routes the message to Stage 2, where the Investigator can inspect remaining body ranges via <code>read_email_body_segment</code>. Clearance is permitted only after contiguous <code>[0, total_chars)</code> coverage is confirmed; if any tail remains unread or exceeds the deterministic scan ceiling, the message stays fail-closed for human review.</li>
 <li><strong>Keep <code>[llm]</code> fast and non-reasoning:</strong> Hybrid models like <code>deepseek-v4.1-flash-1214</code> default to <code>high</code> thinking if <code>reasoning_effort</code> is omitted — set <code>reasoning_effort = "none"</code> or <code>"low"</code> explicitly in <code>[llm]</code>.</li>
-<li><strong>Use <code>max_tokens = 0</code> and <code>temperature = "omit"</code> in <code>[investigator_llm]</code>:</strong> Hidden thinking tokens count toward <code>max_tokens</code> and can truncate JSON (<code>finish_reason = "length"</code>). Start <code>reasoning_effort</code> at <code>"medium"</code> or <code>"high"</code> (<code>"max"</code>/<code>"xhigh"</code> can time out or fail on some proxies).</li>
+<li><strong>Use <code>max_tokens = 0</code> and <code>temperature = "omit"</code> in <code>[investigator_llm]</code>:</strong> Hidden thinking tokens count toward <code>max_tokens</code> and can truncate JSON (<code>finish_reason = "length"</code> / <code>stop_reason = "max_tokens"</code>). Start <code>reasoning_effort</code> at <code>"medium"</code> or <code>"high"</code> (<code>"max"</code>/<code>"xhigh"</code> can time out or fail on some proxies). On Anthropic endpoints, <code>reasoning_effort</code> (<code>"low"</code>..<code>"max"</code>, <code>"minimal"</code> -&gt; <code>"low"</code>) enables <code>thinking: {"type": "adaptive"}</code> + <code>output_config.effort</code> and automatically omits <code>temperature</code>; <code>"none"</code> sends <code>thinking: {"type": "disabled"}</code>.</li>
 <li><strong>Cross-family diversity &amp; low hallucination matter most:</strong> The Investigator runs a sequential one-JSON-object-per-turn loop and can clear soft warnings in the portal — pick low-hallucination models over pure coding-benchmark rank.</li>
-<li><strong>Prompt caching &amp; local sizing:</strong> Providers with prefix caching cut input cost significantly. For local models, <strong>8B–14B (Q4_K_M+)</strong> is the practical floor for <code>[llm]</code> (especially for <code>nl</code>/<code>de</code> accuracy), and <strong>24B–32B+</strong> for <code>[investigator_llm]</code>. Test new models in <code>mode = "dark"</code> for 24–48 hours first.</li>
+<li><strong>Per-mailbox Stage-2 concurrency (<code>[investigator_llm].concurrency</code>):</strong> Defaults to <strong><code>1</code></strong> read-only Investigator thread per mailbox (so a 3-mailbox deployment naturally runs up to 3 Stage-2 investigations in parallel across mailboxes). Operators with higher upstream inference session limits can raise <code>concurrency</code> up to <code>4</code> per mailbox; all IMAP mutations remain single-writer through <code>investigator_outbox</code>.</li>
+<li><strong>Prompt caching &amp; local sizing:</strong> Providers with prefix caching (OpenAI automatic caching and Anthropic ephemeral system-prompt caching built into Dokimasia) cut input cost significantly. For local models, <strong>8B–14B (Q4_K_M+)</strong> is the practical floor for <code>[llm]</code> (especially for <code>nl</code>/<code>de</code> accuracy), and <strong>24B–32B+</strong> for <code>[investigator_llm]</code>. Test new models in <code>mode = "dark"</code> for 24–48 hours first.</li>
 <li><strong>Why not classification-only models?</strong> They cannot output structured explanations, claimed orgs, or parsed invoice fields, nor drive multi-step tool calls.</li>
 </ol>
 
@@ -369,7 +401,7 @@ temperature = 0.0
 
 <ul>
 <li><strong>Semantic Tactic Memory (<code>BAAI/bge-m3</code>):</strong> Set <code>DOKIMASIA_RELATION_LIVE_KEY</code> (or <code>DEEPINFRA_API_KEY</code>) in <code>.env</code> and <code>[features].tactic_memory = true</code> (1.5s fail-open timeout; skips routine mail).</li>
-<li><strong>Batch Intent Labeling (<code>ops</code>):</strong> Only unmatched headers use this optional lane when <code>DOKIMASIA_RELATION_LABEL_BASE</code> and <code>DOKIMASIA_RELATION_LABEL_KEY</code> are set in <code>.env</code> (4/hr, 48/day cap; see <code>.env.example</code> / <code>deploy/env/ops</code>).</li>
+<li><strong>Batch Intent Labeling (<code>ops</code>):</strong> Only unmatched headers use this optional lane when <code>DOKIMASIA_RELATION_LABEL_BASE</code> and <code>DOKIMASIA_RELATION_LABEL_KEY</code> are set in <code>.env</code> (4/hr, 48/day cap; see <code>.env.example</code> / <code>deploy/env/ops</code>). Supports both OpenAI-compatible and Anthropic Messages endpoints (auto-detected from URL or via <code>DOKIMASIA_RELATION_LABEL_API_FORMAT</code>).</li>
 </ul>
 
 <hr>
@@ -398,9 +430,9 @@ temperature = 0.0
 
 <ul>
 <li><strong>Truncated JSON (<code>max_tokens</code>):</strong> Set <code>max_tokens = 0</code> in <code>[investigator_llm]</code> or use a non-reasoning model in <code>[llm]</code>.</li>
-<li><strong>HTTP <code>400</code> on <code>temperature</code>:</strong> Set <code>temperature = "omit"</code>.</li>
+<li><strong>HTTP <code>400</code> on <code>temperature</code>:</strong> Set <code>temperature = "omit"</code> (auto-omitted when unset on Anthropic endpoints).</li>
 <li><strong>Local Ollama fails (<code>OLLAMA_API_KEY not found</code> or <code>egress failure</code>):</strong> Set <code>OLLAMA_API_KEY=ollama</code> in <code>.env</code>, use a routable LAN IP/service hostname (not <code>127.0.0.1</code>), run <code>python3 -m dokimasia.service_env</code>, and recreate <code>egress-proxy dokimasia ops</code>.</li>
-<li><strong>Investigation timeouts:</strong> Lower <code>reasoning_effort</code> to <code>"medium"</code> or raise <code>timeout</code> and <code>wall_clock_s</code>.</li>
+<li><strong>Investigation timeouts:</strong> Lower <code>reasoning_effort</code> to <code>"medium"</code> or raise <code>timeout</code> and <code>wall_clock_s</code>. Queued Stage-2 jobs waiting behind an active worker are not expired by queue wait time alone; raise <code>[investigator_llm].concurrency</code> (up to <code>4</code>) only if your upstream provider supports additional parallel sessions per mailbox.</li>
 </ul>
       </div>
 

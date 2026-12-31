@@ -34,7 +34,7 @@
   "headline": "Getting Started & Installation",
   "description": "This guide gets a self-hosted Dokimasia stack running with Docker Compose in about 5 minutes.",
   "url": "https://dokimasia.dev/docs/getting-started/",
-  "dateModified": "2026-12-29",
+  "dateModified": "2026-12-31",
   "inLanguage": "en",
   "isPartOf": {
     "@type": "WebSite",
@@ -195,7 +195,7 @@
         <p class="eyebrow">Getting started</p>
         <h1>Getting Started &amp; Installation</h1>
         <div class="docs-meta">
-          <span>Synced from <code>rvleij/dokimasia@v2026.12.24.1 (fd064e8)</code> (2026-12-29)</span>
+          <span>Synced from <code>rvleij/dokimasia@v2026.12.26 (3730288)</code> (2026-12-31)</span>
           <span aria-hidden="true">·</span>
           <a href="/docs/getting-started.md">View Markdown</a>
           <span aria-hidden="true">·</span>
@@ -229,7 +229,7 @@
 <ol>
 <li><strong>Docker Engine + Docker Compose &gt;= 2.24.0</strong> (<code>docker compose version</code>).</li>
 <li><strong>An IMAP mailbox</strong> — standard IMAP (<code>Mailcow/Dovecot</code>, <code>Fastmail</code>, generic IMAP with an <strong>IMAP-only app password</strong>) or <strong>Gmail / Google Workspace</strong> (App Password). <em>(Outlook.com / Hotmail / Microsoft 365 requires OAuth2 and is not supported.)</em> See <a href="/docs/imap-providers/"><strong>IMAP Provider Setup</strong></a>.</li>
-<li><strong>An OpenAI-compatible LLM API key</strong> (Ollama Cloud, OpenAI, OpenRouter, DeepInfra, or local Ollama/vLLM). See <a href="/docs/llm-providers/"><strong>LLM Models &amp; Provider Guide</strong></a>.</li>
+<li><strong>An LLM API key</strong> — OpenAI-compatible (Ollama Cloud, OpenAI, OpenRouter, DeepInfra, or local Ollama/vLLM) or native <strong>Anthropic Messages API</strong> (<code>ANTHROPIC_API_KEY</code>). See <a href="/docs/llm-providers/"><strong>LLM Models &amp; Provider Guide</strong></a>.</li>
 </ol>
 
 <hr>
@@ -263,7 +263,7 @@ python3 -m dokimasia.init_cli --provider gmail</code></pre>
   -e PYTHONPATH=/app -v "$PWD:/work" -w /work \
   ghcr.io/rvleij/dokimasia:latest -m dokimasia.init_cli</code></pre>
 
-<p>Fill in your real <code>DOKIMASIA_IMAP_PW_PRIMARY</code> and <code>OPENAI_API_KEY</code> inside <code>.env</code>.</p>
+<p>Fill in your real <code>DOKIMASIA_IMAP_PW_PRIMARY</code> and your LLM API key (e.g. <code>OPENAI_API_KEY</code> or <code>ANTHROPIC_API_KEY</code>) inside <code>.env</code>.</p>
 
 <h3 id="manual-setup-alternative">Manual Setup (Alternative)</h3>
 
@@ -275,7 +275,7 @@ cp config/mailbox.example.toml config/mailboxes/primary.toml &amp;&amp; chmod 64
 <p>Update all three files before starting:</p>
 
 <ol>
-<li><strong><code>.env</code></strong>: replace every placeholder (<code>POSTGRES_PASSWORD</code>/<code>PGPASSWORD</code>, <code>DOKIMASIA_{CARDS,WORKER,OPS,MONITOR,BACKUP}_PGPASSWORD</code>, <code>DOKIMASIA_CARD_SECRET</code>, <code>DOKIMASIA_PORTAL_SESSION_SECRET</code>, <code>DOKIMASIA_IMAP_PW_PRIMARY</code>, <code>OPENAI_API_KEY</code>), set <code>DOKIMASIA_EGRESS_TOKEN_{WORKER,OPS,WATCHDOG,ADMIN}</code> (<code>openssl rand -hex 24</code> each), and generate a colon-delimited <code>scrypt</code> hash for <code>DOKIMASIA_PORTAL_PW_ADMIN</code>:
+<li><strong><code>.env</code></strong>: replace every placeholder (<code>POSTGRES_PASSWORD</code>/<code>PGPASSWORD</code>, <code>DOKIMASIA_{CARDS,WORKER,OPS,MONITOR,BACKUP}_PGPASSWORD</code>, <code>DOKIMASIA_CARD_SECRET</code>, <code>DOKIMASIA_PORTAL_SESSION_SECRET</code>, <code>DOKIMASIA_IMAP_PW_PRIMARY</code>, and your LLM key such as <code>OPENAI_API_KEY</code> or <code>ANTHROPIC_API_KEY</code>), set <code>DOKIMASIA_EGRESS_TOKEN_{WORKER,OPS,WATCHDOG,ADMIN}</code> (<code>openssl rand -hex 24</code> each), and generate a colon-delimited <code>scrypt</code> hash for <code>DOKIMASIA_PORTAL_PW_ADMIN</code>:
 <pre data-lang="bash"><code class="language-bash">python3 -m dokimasia.decision_access --hash-password</code></pre></li>
 <li><strong><code>config/instance.toml</code></strong>: set <code>[mailboxes.primary].address</code>, <code>[instance].timezone</code>, <code>[instance].language</code> (<code>en</code>, <code>nl</code>, or <code>de</code>), and <code>[portal].auth_mode</code>.</li>
 <li><strong><code>config/mailboxes/primary.toml</code></strong>: set <code>[imap].host</code>, <code>[imap].mailbox</code>, <strong><code>[imap].authserv_id</code></strong> (exact hostname before <code>;</code> in your provider's topmost <code>Authentication-Results</code> header), <code>[folders].spam</code> (<code>"auto"</code>, <code>"Spam"</code>, or <code>"Junk"</code>), and <code>[llm]</code>.</li>
@@ -316,7 +316,7 @@ docker compose ps -a</code></pre>
 
 <ol>
 <li><code>postgres</code> (<code>pgvector/pgvector:0.8.7-pg17-trixie</code>).</li>
-<li><code>migrate</code> (one-shot): creates least-privilege database roles and applies SQL migrations (<code>001</code>–<code>032</code>).</li>
+<li><code>migrate</code> (one-shot): creates least-privilege database roles and applies SQL migrations (<code>001</code>–<code>036</code>).</li>
 <li><code>egress-proxy</code>: internal-network allowlist proxy, <code>GET</code>-only lookup broker, and bounded <code>:5353</code> DNS forwarder.</li>
 <li><code>dokimasia</code>: per-mailbox worker (live <code>&lt; 2s</code> triage, 30-day catch-up, Investigator, <code>Sent</code> Watch, hourly <code>baseline</code>, 15-min <code>profile-backfill</code>).</li>
 <li><code>ops</code>: IMAP-free, socketless scheduler (digests, alerts, relation/tactic/intel/calibration jobs).</li>
@@ -357,7 +357,7 @@ PY</code></pre>
 <figure class="doc-figure">
   <picture>
     <source type="image/webp" srcset="/assets/images/portal-overview.webp">
-    <img src="/assets/images/portal-overview.png" alt="Dokimasia Portal Overview dashboard" width="1280" height="981" loading="lazy">
+    <img src="/assets/images/portal-overview.png" alt="Dokimasia Portal Overview dashboard" width="1280" height="1070" loading="lazy">
   </picture>
   <figcaption>Dokimasia Portal Overview dashboard (sample data).</figcaption>
 </figure>
@@ -432,7 +432,9 @@ docker compose up -d egress-proxy dokimasia</code></pre>
 
 <h3 id="custom-brand--detection-packs-optional">Custom Brand &amp; Detection Packs (Optional)</h3>
 
-<p>Place custom <code>[brands].custom_file</code> or <code>[detection_packs].custom_{saas,tactic,taxonomy}_file</code> packs under <code>config/custom/</code> and reference them with portable container paths (for example <code>/config/custom/brands-custom.toml</code>) or config-relative paths (<code>custom/brands-custom.toml</code>) rather than host-absolute paths. <code>config/custom/</code> is mounted read-only on <code>dokimasia</code> and <code>admin</code> only (and scoped per mailbox in <code>compose.isolated.yaml</code>).</p>
+<p>Built-in brand packs (<code>global</code>, <code>nl</code>, <code>de</code>) use the <strong>Brand Packs v2</strong> schema (<code>pack_version: 2</code>, <code>pack_type: "brands"</code>) separating exclusive sender <code>domains</code>, <code>shared_service_domains</code>, <code>shortener_domains</code>, risk <code>tier</code> (<code>critical</code>, <code>high</code>, <code>standard</code>), and built-in ICANN <code>.brand</code> TLDs (custom packs can never weaken built-in exclusive domains or assert arbitrary TLDs).</p>
+
+<p>Place custom <code>[brands].custom_file</code> or <code>[detection_packs].custom_{saas,tactic,taxonomy}_file</code> packs under <code>config/custom/</code> and reference them with portable container paths (for example <code>/config/custom/brands-custom.toml</code>) or config-relative paths (<code>custom/brands-custom.toml</code>) rather than host-absolute paths. <code>config/custom/</code> is mounted read-only on <code>dokimasia</code> and <code>admin</code> only (and scoped per mailbox in <code>compose.isolated.yaml</code>). Starting in <code>v2026.12.25</code>, per-mailbox inline <code>[brands]</code> additions (<code>names</code>, <code>[brands.domains]</code>) inherit <strong>additively</strong> on top of <code>instance.toml</code>'s <code>[brands]</code> (<code>packs</code> and <code>custom_file</code>) by default (including isolated worker mounts); set <code>replace_instance_packs = true</code> in a mailbox TOML only if you explicitly want legacy replacement semantics.</p>
 
 <h3 id="push-notifications--a2a-agents">Push Notifications &amp; A2A Agents</h3>
 

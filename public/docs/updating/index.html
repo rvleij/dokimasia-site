@@ -34,7 +34,7 @@
   "headline": "Updating and Recovering Dokimasia",
   "description": "Missed the .19.1 bridge? If your running version is older than 2026.12.19.1, install v2026.12.19.1 explicitly before upgrading to v2026.12.20+. Floating\u2026",
   "url": "https://dokimasia.dev/docs/updating/",
-  "dateModified": "2026-12-29",
+  "dateModified": "2026-12-31",
   "inLanguage": "en",
   "isPartOf": {
     "@type": "WebSite",
@@ -195,7 +195,7 @@
         <p class="eyebrow">Getting started</p>
         <h1>Updating and Recovering Dokimasia</h1>
         <div class="docs-meta">
-          <span>Synced from <code>rvleij/dokimasia@v2026.12.24.1 (fd064e8)</code> (2026-12-29)</span>
+          <span>Synced from <code>rvleij/dokimasia@v2026.12.26 (3730288)</code> (2026-12-31)</span>
           <span aria-hidden="true">·</span>
           <a href="/docs/updating.md">View Markdown</a>
           <span aria-hidden="true">·</span>
@@ -238,7 +238,7 @@
 <table class="doc-table">
 <thead><tr><th scope="col">Running installation</th><th scope="col">Next step</th></tr></thead>
 <tbody>
-<tr><td><strong>On <code>v2026.12.24</code>+</strong></td><td>Use normal tag checkout + <code>service_env</code> + <code>docker compose pull &amp;&amp; docker compose up -d</code> (or opt-in <code>auto_update</code>).</td></tr>
+<tr><td><strong>On <code>v2026.12.24</code>+</strong></td><td>Use normal tag checkout + <code>service_env</code> (required when adding new keys such as <code>ANTHROPIC_API_KEY</code> or custom packs) + <code>docker compose pull &amp;&amp; docker compose run --rm --no-deps migrate &amp;&amp; docker compose up -d</code> (or opt-in <code>auto_update</code>; <code>v2026.12.26</code> applies idempotent Migration <code>036</code> automatically).</td></tr>
 <tr><td><strong>On <code>v2026.12.20</code>–<code>v2026.12.23</code></strong></td><td>Standard manual upgrades work normally; hosts on <code>v2026.12.21.1</code>–<code>v2026.12.23</code> using <code>auto_update</code> (<code>mode = "apply"</code>) need <a href="#one-time-manual-cutover-from-v202612211-through-v20261223">one manual cutover to <code>v2026.12.24.1</code></a> across migrations <code>033</code>/<code>034</code>.</td></tr>
 <tr><td><strong>On <code>v2026.12.19.1</code> or <code>.19.2</code></strong></td><td>Follow <a href="#upgrading-to-v20261220-security-isolation-compose-schema-2-egress-proxy--mailbox-rls">Upgrading to <code>v2026.12.20</code></a> once to move from Schema 1 to Schema 2.</td></tr>
 <tr><td><strong>On <code>v2026.12.18</code> or <code>.19</code></strong></td><td>Install the <code>v2026.12.19.1</code> bridge first via <a href="#standard-compose-recovery">Standard Compose recovery</a> (or <a href="https://github.com/rvleij/dokimasia/blob/main/docs/release-playbook.md#install-the-bridge">Attested bridge</a>), then upgrade to <code>v2026.12.20</code>+.</td></tr>

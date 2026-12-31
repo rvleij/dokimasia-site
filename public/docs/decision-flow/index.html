@@ -34,7 +34,7 @@
   "headline": "Dokimasia Mail Processing Decision Flow",
   "description": "This document maps the exact end-to-end decision flow implemented across Stage 1 intake, the Doubt Gate, universal hold_phase1 alert holding, the unified\u2026",
   "url": "https://dokimasia.dev/docs/decision-flow/",
-  "dateModified": "2026-12-29",
+  "dateModified": "2026-12-31",
   "inLanguage": "en",
   "isPartOf": {
     "@type": "WebSite",
@@ -195,7 +195,7 @@
         <p class="eyebrow">Security, privacy &amp; detection</p>
         <h1>Dokimasia Mail Processing Decision Flow</h1>
         <div class="docs-meta">
-          <span>Synced from <code>rvleij/dokimasia@v2026.12.24.1 (fd064e8)</code> (2026-12-29)</span>
+          <span>Synced from <code>rvleij/dokimasia@v2026.12.26 (3730288)</code> (2026-12-31)</span>
           <span aria-hidden="true">·</span>
           <a href="/docs/decision-flow.md">View Markdown</a>
           <span aria-hidden="true">·</span>
@@ -272,6 +272,8 @@
 <tr><td><code>[actions].monitor_folder_moves</code></td><td>Mailbox TOML (default <code>true</code>)</td><td>Default-on background folder-move monitor (<code>profile_behavior</code>) for all non-dark mailboxes. Watches <code>Junk</code>/<code>Spam</code>, <code>Archive</code>, and Portal-approved <strong>Context + Learning</strong> custom folders (<code>034</code>) via read-only <code>BODY.PEEK</code> to update relation baselines (<code>contact.in_junk</code>, authenticated non-hard <code>contact.in_n</code> via owned synthetic copies) and tactic/calibration learning, while running hybrid discovery for optional Portal consent.</td></tr>
 <tr><td><code>[folders].context_extra</code> / <code>context_exclude</code></td><td>Mailbox TOML + Portal <code>/leren</code></td><td>Up to 5 custom IMAP folders merged from TOML and Portal approvals for read-only Stage-2 history and digest-verified refetch (opaque folder roles in prompts; <code>Trash</code>/<code>Junk</code>/<code>Drafts</code> always excluded; Portal Exclude vetoes duplicate TOML extras).</td></tr>
 <tr><td><code>mark_checked</code></td><td><code>cfg.actions.mark_checked</code></td><td>Stamps <code>Dokimasia-Checked</code> on final clean mail (skipped in <code>dark</code> / <code>card_only</code> or when writes are paused). Even when <code>false</code>, Stage-2 clears remove Dokimasia-owned <code>level &gt;= 1</code> warnings and expire the open Decision Card.</td></tr>
+<tr><td><code>[mailbox_profile].newsletter_payment_reassessment</code></td><td>Mailbox TOML (<code>enabled</code> / <code>shadow</code> / <code>disabled</code>, default <code>enabled</code>)</td><td>Allows narrow Round-2 reassessment of promotional newsletters misclassified by Stage 1 as payment requests when deterministic checks confirm clean sender/brand links and zero IBANs, invoices, attachments (<code>has_any_attachment</code>, ignoring inline CID logos), or payment-portal demands. Cleared disputed asks (<code>disputed_asks_cleared</code>) are filtered from deferred learning.</td></tr>
+<tr><td><code>[investigator_llm].concurrency</code></td><td>Mailbox TOML (<code>1..4</code>, default <code>1</code>)</td><td>Read-only Stage-2 worker threads per mailbox (prioritizing human-requested and live mail ahead of catch-up; catch-up yields at <code>max(8, concurrency * 4)</code> pending jobs). All IMAP mutations remain single-writer through <code>investigator_outbox</code>.</td></tr>
 </tbody>
 </table>
 </div>
@@ -348,7 +350,7 @@
   <div class="doc-diagram-stage">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="/assets/diagrams/decision-flow-3-dark.svg">
-      <img src="/assets/diagrams/decision-flow-3-light.svg" alt="Dokimasia Mail Processing Decision Flow flowchart 3" width="1957" height="5041" loading="lazy">
+      <img src="/assets/diagrams/decision-flow-3-light.svg" alt="Dokimasia Mail Processing Decision Flow flowchart 3" width="2337" height="6261" loading="lazy">
     </picture>
   </div>
   <figcaption class="doc-diagram-actions">
@@ -357,8 +359,8 @@
   <details class="doc-diagram-source">
     <summary>View Mermaid source</summary>
     <pre data-lang="mermaid"><code class="language-mermaid">flowchart TD
-    Job["Claimed investigator_job (refetch raw message via read-only IMAP; verify delivery digest + snapshot)"] --&gt; Prompt["Build blinded IndependentModelView (round_handoff): deterministic facts, pre-model observations &amp; 48,000-char body WITHOUT Round-1 AI verdict/reasons; expose verify_sender_website_iban ONLY when auth.dmarc == pass"]
-    Prompt --&gt; Loop["Bounded multi-step LLM loop (up to max_steps / wall_clock_s, 11 read-only tools incl. read_email_body_segment, pre-delivery PG baselines, Sent OR TO/CC search, 7-path canonical IBAN proof)"]
+    Job["Claimed investigator_job (priority: human/live &gt; catch-up; refetch raw message via read-only IMAP; verify delivery digest + snapshot)"] --&gt; Prompt["Build blinded IndependentModelView (round_handoff): deterministic facts, neutralized clipped-link labels, pre-model observations &amp; 48,000-char body WITHOUT Round-1 AI verdict/reasons; expose verify_sender_website_iban ONLY when auth.dmarc == pass"]
+    Prompt --&gt; Loop["Bounded multi-step LLM loop (up to max_steps / wall_clock_s, Step-N evidence nudge, 11 read-only tools incl. read_email_body_segment, pre-delivery PG baselines, Sent OR TO/CC search, 7-path canonical IBAN proof)"]
     Loop --&gt; Val{"Valid independent verdict, asks_for &amp; confidence?"}
 
     Val --&gt;|"Error / malformed / timeout"| ErrKeep["keep_human (or fallback_alert if hold_alert=true)"]
@@ -366,8 +368,8 @@
     Val --&gt;|"verdict != safe or conf &lt; 0.85"| LowKeep["keep_human (low_confidence)"]
     Val --&gt;|"safe and conf &gt;= 0.85"| HardGuards{"Hard Lowering Guards (Python retains authoritative Round-1 floors/vetoes)?"}
 
-    HardGuards --&gt;|"pivot_detected, unresolved_sensitive_ask, inspection_incomplete (unless body_truncated_phase1 achieved full contiguous [0, total_chars) coverage or payment_link_text_clipped reconstructed), elevated_phase1_level (non-model-only), hard_signal_floor, rdap_young, ct_young_with_ask, public_intel_match, learned_spam_floor, payment_anchor_changed (incl. live PG revocation)"| GuardKeep["keep_human (non-overridable)"]
-    HardGuards --&gt;|"Clear"| Compound["Compute shared_compound_vetoes (dmarc_failed, dkim_failed_unaligned, reply_redirect_sensitive_ask, off_channel_sensitive_ask, external_payment_link, brand_mismatch_risk)"]
+    HardGuards --&gt;|"pivot_detected, unresolved_sensitive_ask, inspection_incomplete (unless body_truncated_phase1 achieved full contiguous [0, total_chars) coverage or payment_link_text_clipped/payment_links_clipped reconstructed &lt;=500 links), elevated_phase1_level (non-model-only), hard_signal_floor, rdap_young, ct_young_with_ask, public_intel_match (exact URL / corroborated host / legacy; soft disposable or single-feed bare/multi-tenant host requires host- or sender-specific grounding), learned_spam_floor, payment_anchor_changed (incl. live PG revocation)"| GuardKeep["keep_human (non-overridable)"]
+    HardGuards --&gt;|"Clear"| Compound["Compute shared_compound_vetoes (dmarc_failed, dkim_failed_unaligned, reply_redirect_sensitive_ask, off_channel_sensitive_ask [clearable only on authenticated user-initiated Sent callback], external_payment_link, brand_mismatch_risk)"]
 
     Compound --&gt; Identity{"impersonation or lookalike signal?"}
     Identity --&gt;|"Yes and blockers present"| ImpKeep["keep_human (impersonation_guard_blocked)"]

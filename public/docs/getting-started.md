@@ -10,7 +10,7 @@ Dokimasia uses **PostgreSQL 17 + pgvector** (bundled in [`compose.yaml`](https:/
 
 1. **Docker Engine + Docker Compose >= 2.24.0** (`docker compose version`).
 2. **An IMAP mailbox** — standard IMAP (`Mailcow/Dovecot`, `Fastmail`, generic IMAP with an **IMAP-only app password**) or **Gmail / Google Workspace** (App Password). *(Outlook.com / Hotmail / Microsoft 365 requires OAuth2 and is not supported.)* See [**IMAP Provider Setup**](/docs/imap-providers.md).
-3. **An OpenAI-compatible LLM API key** (Ollama Cloud, OpenAI, OpenRouter, DeepInfra, or local Ollama/vLLM). See [**LLM Models & Provider Guide**](/docs/llm-providers.md).
+3. **An LLM API key** — OpenAI-compatible (Ollama Cloud, OpenAI, OpenRouter, DeepInfra, or local Ollama/vLLM) or native **Anthropic Messages API** (`ANTHROPIC_API_KEY`). See [**LLM Models & Provider Guide**](/docs/llm-providers.md).
 
 ---
 
@@ -46,7 +46,7 @@ docker run --rm -it --entrypoint python --user "$(id -u):$(id -g)" \
   ghcr.io/rvleij/dokimasia:latest -m dokimasia.init_cli
 ```
 
-Fill in your real `DOKIMASIA_IMAP_PW_PRIMARY` and `OPENAI_API_KEY` inside `.env`.
+Fill in your real `DOKIMASIA_IMAP_PW_PRIMARY` and your LLM API key (e.g. `OPENAI_API_KEY` or `ANTHROPIC_API_KEY`) inside `.env`.
 
 ### Manual Setup (Alternative)
 
@@ -58,7 +58,7 @@ cp config/mailbox.example.toml config/mailboxes/primary.toml && chmod 644 config
 ```
 
 Update all three files before starting:
-1. **`.env`**: replace every placeholder (`POSTGRES_PASSWORD`/`PGPASSWORD`, `DOKIMASIA_{CARDS,WORKER,OPS,MONITOR,BACKUP}_PGPASSWORD`, `DOKIMASIA_CARD_SECRET`, `DOKIMASIA_PORTAL_SESSION_SECRET`, `DOKIMASIA_IMAP_PW_PRIMARY`, `OPENAI_API_KEY`), set `DOKIMASIA_EGRESS_TOKEN_{WORKER,OPS,WATCHDOG,ADMIN}` (`openssl rand -hex 24` each), and generate a colon-delimited `scrypt` hash for `DOKIMASIA_PORTAL_PW_ADMIN`:
+1. **`.env`**: replace every placeholder (`POSTGRES_PASSWORD`/`PGPASSWORD`, `DOKIMASIA_{CARDS,WORKER,OPS,MONITOR,BACKUP}_PGPASSWORD`, `DOKIMASIA_CARD_SECRET`, `DOKIMASIA_PORTAL_SESSION_SECRET`, `DOKIMASIA_IMAP_PW_PRIMARY`, and your LLM key such as `OPENAI_API_KEY` or `ANTHROPIC_API_KEY`), set `DOKIMASIA_EGRESS_TOKEN_{WORKER,OPS,WATCHDOG,ADMIN}` (`openssl rand -hex 24` each), and generate a colon-delimited `scrypt` hash for `DOKIMASIA_PORTAL_PW_ADMIN`:
    ```bash
    python3 -m dokimasia.decision_access --hash-password
    ```
@@ -97,7 +97,7 @@ docker compose ps -a
 
 On startup, Docker Compose runs:
 1. `postgres` (`pgvector/pgvector:0.8.7-pg17-trixie`).
-2. `migrate` (one-shot): creates least-privilege database roles and applies SQL migrations (`001`–`032`).
+2. `migrate` (one-shot): creates least-privilege database roles and applies SQL migrations (`001`–`036`).
 3. `egress-proxy`: internal-network allowlist proxy, `GET`-only lookup broker, and bounded `:5353` DNS forwarder.
 4. `dokimasia`: per-mailbox worker (live `< 2s` triage, 30-day catch-up, Investigator, `Sent` Watch, hourly `baseline`, 15-min `profile-backfill`).
 5. `ops`: IMAP-free, socketless scheduler (digests, alerts, relation/tactic/intel/calibration jobs).
@@ -222,7 +222,9 @@ docker compose exec ops python scripts/seed_tactic_memory.py --packs global-en,n
 
 ### Custom Brand & Detection Packs (Optional)
 
-Place custom `[brands].custom_file` or `[detection_packs].custom_{saas,tactic,taxonomy}_file` packs under `config/custom/` and reference them with portable container paths (for example `/config/custom/brands-custom.toml`) or config-relative paths (`custom/brands-custom.toml`) rather than host-absolute paths. `config/custom/` is mounted read-only on `dokimasia` and `admin` only (and scoped per mailbox in `compose.isolated.yaml`).
+Built-in brand packs (`global`, `nl`, `de`) use the **Brand Packs v2** schema (`pack_version: 2`, `pack_type: "brands"`) separating exclusive sender `domains`, `shared_service_domains`, `shortener_domains`, risk `tier` (`critical`, `high`, `standard`), and built-in ICANN `.brand` TLDs (custom packs can never weaken built-in exclusive domains or assert arbitrary TLDs).
+
+Place custom `[brands].custom_file` or `[detection_packs].custom_{saas,tactic,taxonomy}_file` packs under `config/custom/` and reference them with portable container paths (for example `/config/custom/brands-custom.toml`) or config-relative paths (`custom/brands-custom.toml`) rather than host-absolute paths. `config/custom/` is mounted read-only on `dokimasia` and `admin` only (and scoped per mailbox in `compose.isolated.yaml`). Starting in `v2026.12.25`, per-mailbox inline `[brands]` additions (`names`, `[brands.domains]`) inherit **additively** on top of `instance.toml`'s `[brands]` (`packs` and `custom_file`) by default (including isolated worker mounts); set `replace_instance_packs = true` in a mailbox TOML only if you explicitly want legacy replacement semantics.
 
 ### Push Notifications & A2A Agents
 
